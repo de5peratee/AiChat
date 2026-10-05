@@ -64,6 +64,27 @@
 - [x] TICKET-023 — Модерация/NSFW/жалобы/кредиты (DONE 2026-10-05)
 - [x] TICKET-024 — Релиз-приёмка (DONE 2026-10-05, 243 теста)
 
+## Sprint 5 — Провайдеры (LLM registry → backoffice → выбор) → `tickets/ai-engineer/` + `tickets/backend/`
+- [ ] TICKET-025 — Provider Registry: таблица, драйверы, ping, internal API — `tickets/ai-engineer/TICKET-025.md`
+- [ ] TICKET-026 — Backoffice «AI-провайдеры» (MoonShine) — `tickets/backend/TICKET-026.md`
+- [ ] TICKET-027 — Выбор провайдера + сброс на дефолт — `tickets/backend/TICKET-027.md`
+
+## Sprint 6 — Надёжность и память → `tickets/backend/` + `tickets/frontend/` + `tickets/ai-engineer/`
+- [ ] TICKET-028 — Асинхронные гарантированные операции сообщений — `tickets/backend/TICKET-028.md`
+- [ ] TICKET-029 — UI операций (статусы/ретраи/WS) — `tickets/frontend/TICKET-029.md`
+- [ ] TICKET-030 — Гибкая стратегия контекста + бюджет — `tickets/ai-engineer/TICKET-030.md`
+
+## Sprint 7 — Free/Pro → `tickets/backend/` + `tickets/frontend/`
+- [ ] TICKET-031 — Матрица прав Free/Pro + enforcement — `tickets/backend/TICKET-031.md`
+- [ ] TICKET-032 — UI плашки Free/Pro и лимитов — `tickets/frontend/TICKET-032.md`
+
+## Sprint 8 — Фронт-гибкость и надёжность → `tickets/frontend/` + `tickets/backend/`
+- [ ] TICKET-033 — Гарантированное отображение чатов и миров — `tickets/frontend/TICKET-033.md`
+- [ ] TICKET-034 — Удаление мира: guard по чатам + force — `tickets/backend/TICKET-034.md`
+- [ ] TICKET-035 — Редактирование чата/мира из сайдбара + модалка удаления — `tickets/frontend/TICKET-035.md`
+- [ ] TICKET-036 — Голосовой ввод — `tickets/frontend/TICKET-036.md`
+- [ ] TICKET-037 — Конструктор промптов — `tickets/frontend/TICKET-037.md`
+
 ## Техдолг
 
 Реестр осознанно отложенного: `tickets/TECH_DEBT.md` (TD-001 — доменные статусы через backed-enum вместо мапперов).
