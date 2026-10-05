@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\ReportRecord;
 use App\Services\ReportModerator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,6 +34,19 @@ final class ReportAdminController extends Controller
     public function reject(int $report): RedirectResponse
     {
         return $this->run($report, 'rejected');
+    }
+
+    /** Вернуть жалобу в работу (повторная модерация). */
+    public function reopen(int $report): RedirectResponse
+    {
+        $record = ReportRecord::query()->findOrFail($report);
+        $record->status = 'open';
+        $record->save();
+
+        return back()->with('toast', [
+            'type' => 'success',
+            'message' => "Жалоба #{$record->getKey()} возвращена в работу",
+        ]);
     }
 
     private function run(int $report, string $status): RedirectResponse

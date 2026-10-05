@@ -7,15 +7,20 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /** Read-only проекция chats из chat_db: связывает жалобы/AI-запросы с диалогами. */
 final class ChatRecord extends Model
 {
+    use SoftDeletes;
+
     protected $connection = 'chat_db';
 
     protected $table = 'chats';
 
     public $timestamps = false;
+
+    protected $guarded = [];
 
     protected $hidden = ['prompt_snapshot', 'settings', 'summary'];
 
@@ -27,6 +32,7 @@ final class ChatRecord extends Model
             'last_message_at' => 'immutable_datetime',
             'created_at' => 'immutable_datetime',
             'updated_at' => 'immutable_datetime',
+            'deleted_at' => 'immutable_datetime',
         ];
     }
 

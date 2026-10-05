@@ -15,6 +15,8 @@ final class CreditsLedgerRecord extends Model
 
     public $timestamps = false;
 
+    protected $guarded = [];
+
     protected function casts(): array
     {
         return ['created_at' => 'immutable_datetime'];

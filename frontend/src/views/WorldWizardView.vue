@@ -168,7 +168,7 @@ async function finish(): Promise<void> {
           <li :class="step >= 3 ? 'text-accent' : ''">3 · Персона и локации</li>
         </ol>
 
-        <div v-if="step === 1" class="card space-y-3 p-4">
+        <div v-if="step === 1" data-tour="wizard-basics" class="card space-y-3 p-4">
           <label class="block text-sm">Название <input v-model="draft.title" class="input mt-1" maxlength="150" placeholder="Неоновый Эдо" /></label>
           <label class="block text-sm">Tagline <input v-model="draft.tagline" class="input mt-1" maxlength="120" placeholder="Хук-билборд до 120 символов" /></label>
           <div class="grid gap-3 sm:grid-cols-2">
@@ -182,7 +182,7 @@ async function finish(): Promise<void> {
           <label class="block text-sm">Теги (через запятую) <input v-model="draft.tags" class="input mt-1" placeholder="cozy-mystery, enemies-to-lovers" /></label>
         </div>
 
-        <div v-else-if="step === 2" class="card space-y-3 p-4">
+        <div v-else-if="step === 2" data-tour="wizard-lore" class="card space-y-3 p-4">
           <label class="block text-sm">Описание мира
             <textarea v-model="draft.description" class="input mt-1 min-h-32" placeholder="Город, где таверна у канала прячет древний сервер…" />
           </label>
@@ -199,7 +199,7 @@ async function finish(): Promise<void> {
           </div>
         </div>
 
-        <div v-else class="space-y-4">
+        <div v-else data-tour="wizard-persona" class="space-y-4">
           <div class="card space-y-3 p-4">
             <h3 class="font-semibold">Персона</h3>
             <div class="grid gap-3 sm:grid-cols-2">
@@ -255,7 +255,7 @@ async function finish(): Promise<void> {
 
         <div class="mt-5 flex justify-between">
           <button class="btn-ghost" :disabled="step === 1" @click="step--"><ChevronLeft class="h-4 w-4" /> Назад</button>
-          <button class="btn-primary" :disabled="saving || (step === 3 && tokenZone === 'over')" @click="goNext">
+          <button class="btn-primary" data-tour="wizard-submit" :disabled="saving || (step === 3 && tokenZone === 'over')" @click="goNext">
             {{ step === 3 ? (saving ? 'Создаём…' : 'Создать мир и начать чат') : 'Далее' }}<ChevronRight v-if="step < 3" class="h-4 w-4" />
           </button>
         </div>

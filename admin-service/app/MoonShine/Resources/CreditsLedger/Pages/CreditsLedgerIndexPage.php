@@ -10,6 +10,9 @@ use App\MoonShine\Resources\PlatformUser\PlatformUserResource;
 use MoonShine\Laravel\Fields\Relationships\BelongsTo;
 use MoonShine\Laravel\Pages\Crud\IndexPage;
 use MoonShine\Support\Enums\Color;
+use MoonShine\Support\Enums\HttpMethod;
+use MoonShine\Support\ListOf;
+use MoonShine\UI\Components\ActionButton;
 use MoonShine\UI\Fields\Date;
 use MoonShine\UI\Fields\ID;
 use MoonShine\UI\Fields\Number;
@@ -44,5 +47,26 @@ final class CreditsLedgerIndexPage extends IndexPage
                 ->badge(fn (int $value): Color => $value > 0 ? Color::SUCCESS : Color::ERROR),
             Date::make('Когда', 'created_at')->format('d.m.Y H:i')->sortable(),
         ];
+    }
+
+    protected function topRightButtons(): ListOf
+    {
+        return parent::topRightButtons()->add(
+            ActionButton::make('Начислить')
+                ->setUrl(route('admin.credits.topup'))
+                ->withConfirm(
+                    'Начислить кредиты',
+                    'Баланс увеличится, в журнале появится запись.',
+                    'Начислить',
+                    fields: [
+                        Number::make('ID пользователя', 'user_id')->required(),
+                        Number::make('Сумма', 'amount')->required()->default(100),
+                        Text::make('Причина', 'reason')->nullable(),
+                    ],
+                    method: HttpMethod::POST,
+                )
+                ->primary()
+                ->icon('plus'),
+        );
     }
 }

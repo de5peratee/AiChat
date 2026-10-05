@@ -55,7 +55,7 @@ function loadMore(): void {
         <select v-model="worlds.filters.genre" class="input max-w-40" aria-label="Жанр">
           <option v-for="genre in genres" :key="genre.value" :value="genre.value">{{ genre.label }}</option>
         </select>
-        <RouterLink to="/worlds/new" class="btn-primary ml-auto"><Plus class="h-4 w-4" /> Создать мир</RouterLink>
+        <RouterLink to="/worlds/new" data-tour="create-world" class="btn-primary ml-auto"><Plus class="h-4 w-4" /> Создать мир</RouterLink>
       </div>
 
       <SkeletonWorldGrid v-if="worlds.loading && !worlds.items.length" :count="6" />

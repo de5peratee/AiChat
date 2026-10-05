@@ -12,6 +12,9 @@ use App\MoonShine\Resources\World\WorldResource;
 use MoonShine\Laravel\Fields\Relationships\BelongsTo;
 use MoonShine\Laravel\Pages\Crud\IndexPage;
 use MoonShine\Support\Enums\Color;
+use MoonShine\Support\Enums\HttpMethod;
+use MoonShine\Support\ListOf;
+use MoonShine\UI\Components\ActionButton;
 use MoonShine\UI\Fields\Date;
 use MoonShine\UI\Fields\ID;
 use MoonShine\UI\Fields\Select;
@@ -64,5 +67,28 @@ final class ChatIndexPage extends IndexPage
                 ->options([1 => 'Да', 0 => 'Нет'])
                 ->nullable(),
         ];
+    }
+
+    protected function buttons(): ListOf
+    {
+        return parent::buttons()->add(
+            ActionButton::make('Пин')
+                ->setUrl(fn ($item): string => route('admin.chats.pin', $item->getKey()))
+                ->withConfirm('Закрепить/открепить чат?', null, 'Переключить', method: HttpMethod::POST)
+                ->secondary()
+                ->icon('bookmark'),
+
+            ActionButton::make('Архив')
+                ->setUrl(fn ($item): string => route('admin.chats.archive', $item->getKey()))
+                ->withConfirm('Убрать/вернуть из архива?', null, 'Переключить', method: HttpMethod::POST)
+                ->secondary()
+                ->icon('archive-box'),
+
+            ActionButton::make('Удалить')
+                ->setUrl(fn ($item): string => route('admin.chats.destroy', $item->getKey()))
+                ->withConfirm('Удалить чат?', 'Soft delete: данные можно восстановить.', 'Удалить', method: HttpMethod::DELETE)
+                ->error()
+                ->icon('trash'),
+        );
     }
 }

@@ -91,7 +91,7 @@ function swipe(direction: -1 | 1): void {
       </template>
     </div>
 
-    <div class="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
+    <div data-tour="message-actions" class="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
       <template v-if="isUser">
         <button class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 transition hover:bg-edge/40 hover:text-ink" @click="startEdit"><Pencil class="h-3.5 w-3.5" /> edit</button>
         <button class="rounded px-1.5 py-0.5 transition hover:bg-edge/40 hover:text-rose-400" aria-label="Удалить" @click="emit('remove')"><Trash2 class="h-3.5 w-3.5" /></button>

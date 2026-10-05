@@ -6,6 +6,7 @@ namespace App\MoonShine\Resources\World;
 
 use App\Models\WorldRecord;
 use App\MoonShine\Resources\World\Pages\WorldDetailPage;
+use App\MoonShine\Resources\World\Pages\WorldFormPage;
 use App\MoonShine\Resources\World\Pages\WorldIndexPage;
 use MoonShine\Laravel\Resources\ModelResource;
 use MoonShine\MenuManager\Attributes\Group;
@@ -44,13 +45,14 @@ final class WorldResource extends ModelResource
 
     protected function activeActions(): ListOf
     {
-        return parent::activeActions()->except(Action::CREATE, Action::UPDATE, Action::DELETE, Action::MASS_DELETE);
+        return parent::activeActions()->except(Action::CREATE, Action::DELETE, Action::MASS_DELETE);
     }
 
     protected function pages(): array
     {
         return [
             WorldIndexPage::class,
+            WorldFormPage::class,
             WorldDetailPage::class,
         ];
     }

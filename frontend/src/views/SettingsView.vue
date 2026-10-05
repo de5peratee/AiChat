@@ -84,7 +84,7 @@ async function addPersona(): Promise<void> {
         </div>
 
         <p class="mt-4 text-sm font-medium">Палитра</p>
-        <div class="mt-2 flex flex-wrap items-center gap-2">
+        <div data-tour="palette" class="mt-2 flex flex-wrap items-center gap-2">
           <button
             v-for="option in PALETTES"
             :key="option.id"
@@ -109,7 +109,7 @@ async function addPersona(): Promise<void> {
         <p v-else class="mt-2 inline-flex items-center gap-1 text-sm text-emerald-500"><Check class="h-4 w-4" /> Подтверждено</p>
       </section>
 
-      <section class="card p-4">
+      <section class="card p-4" data-tour="personas">
         <h2 class="font-semibold">Мои персоны ({{ auth.personas.length }})</h2>
         <p class="mt-1 text-sm text-muted">Кем вы являетесь в чатах: имя, вайб, бэкстори. Default-персона подставляется в новые чаты.</p>
 
@@ -138,7 +138,7 @@ async function addPersona(): Promise<void> {
       <section class="card p-4">
         <h2 class="flex items-center gap-2 font-semibold"><Compass class="h-4 w-4 text-accent" /> Туториал</h2>
         <p class="mt-1 text-sm text-muted">Короткая экскурсия с подсветкой: где чаты, миры, поиск, тема, профиль и настройки.</p>
-        <button class="btn-primary mt-3" @click="ui.startTour()"><Play class="h-4 w-4" /> Запустить туториал</button>
+        <button class="btn-primary mt-3" data-tour="tour" @click="ui.startTour()"><Play class="h-4 w-4" /> Запустить туториал</button>
       </section>
 
       <section class="card p-4">

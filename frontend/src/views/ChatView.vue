@@ -195,7 +195,7 @@ async function togglePinChat(): Promise<void> {
           </button>
           <button class="btn-ghost ml-auto px-2 py-1 text-xs" @click="openShare"><Link2 class="h-3.5 w-3.5" /> Share</button>
           <button class="btn-ghost px-2 py-1 text-xs" @click="chat.exportChat()"><Download class="h-3.5 w-3.5" /> Экспорт</button>
-          <button class="btn-ghost px-2 py-1 text-xs" @click="memoryOpen = true"><Brain class="h-3.5 w-3.5" /> Память</button>
+          <button class="btn-ghost px-2 py-1 text-xs" data-tour="memory" @click="memoryOpen = true"><Brain class="h-3.5 w-3.5" /> Память</button>
           <button class="btn-ghost px-2 py-1 text-xs lg:hidden" @click="mobilePanelOpen = true"><Globe2 class="h-3.5 w-3.5" /> Мир</button>
         </div>
 
@@ -264,7 +264,7 @@ async function togglePinChat(): Promise<void> {
           <ArrowDown class="mr-1 inline h-3.5 w-3.5" />вниз
         </button>
 
-        <ChatComposer :streaming="chat.isStreaming" :queued-count="chat.queue.length" @send="send" @stop="chat.stopGeneration()" />
+        <ChatComposer data-tour="composer" :streaming="chat.isStreaming" :queued-count="chat.queue.length" @send="send" @stop="chat.stopGeneration()" />
       </section>
 
       <div class="hidden lg:block">

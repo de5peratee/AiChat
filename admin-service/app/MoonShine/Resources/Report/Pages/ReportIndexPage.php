@@ -77,6 +77,13 @@ final class ReportIndexPage extends IndexPage
                 ->secondary()
                 ->icon('arrow-top-right-on-square'),
 
+            ActionButton::make('Вернуть')
+                ->setUrl(fn (ReportRecord $item): string => route('admin.reports.reopen', $item->getKey()))
+                ->withConfirm('Вернуть жалобу в работу?', 'Статус снова станет «открыта».', 'Вернуть', method: HttpMethod::POST)
+                ->warning()
+                ->icon('arrow-path')
+                ->canSee(fn (ReportRecord $item): bool => $item->status !== 'open'),
+
             ActionButton::make('Принять')
                 ->setUrl(fn (ReportRecord $item): string => route('admin.reports.approve', $item->getKey()))
                 ->withConfirm('Принять жалобу?', 'Контент будет скрыт, статус — «принята».', 'Принять', method: HttpMethod::POST)

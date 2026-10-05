@@ -15,6 +15,8 @@ final class PlatformUser extends Model
 
     public $timestamps = false;
 
+    protected $guarded = ['email', 'password'];
+
     protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array

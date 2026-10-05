@@ -1,32 +1,24 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight, X } from 'lucide-vue-next';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { buildTourSteps, type TourStep } from '@/components/tourSteps';
 import { useUiStore } from '@/stores/ui';
-
-interface TourStep {
-  selector: string;
-  title: string;
-  text: string;
-}
-
-const STEPS: TourStep[] = [
-  { selector: '[data-tour="new-chat"]', title: 'Новый чат', text: 'Создайте чат в любом из миров — персонаж сразу вступит в роль.' },
-  { selector: '[data-tour="chats"]', title: 'Ваши чаты', text: 'Важные диалоги закрепляйте булавкой — они поднимутся наверх. Список сам обновляется после ответов ИИ.' },
-  { selector: '[data-tour="worlds"]', title: 'Миры', text: 'Здесь живут ваши вселенные: персоны, лор, локации и промпты.' },
-  { selector: '[data-tour="search"]', title: 'Поиск', text: 'Ctrl+K — мгновенный поиск по чатам и мирам из любого места.' },
-  { selector: '[data-tour="theme"]', title: 'Тема', text: 'Светлая и тёмная тема — переключается одной кнопкой и запоминается.' },
-  { selector: '[data-tour="profile"]', title: 'Профиль', text: 'Имя, аватар, статистика — здесь же выход из аккаунта.' },
-  { selector: '[data-tour="settings"]', title: 'Настройки', text: 'Оформление (7 палитр, включая чёрно-белую), персоны и повторный запуск этого туториала.' },
-];
+import { useChatStore } from '@/stores/chat';
 
 const ui = useUiStore();
+const chat = useChatStore();
+const router = useRouter();
+const route = useRoute();
+
+const steps = ref<TourStep[]>([]);
 const index = ref(0);
 const rect = ref<DOMRect | null>(null);
 const tooltip = ref<HTMLElement | null>(null);
 const tooltipPos = ref({ top: 0, left: 0 });
 
-const step = computed(() => STEPS[index.value]);
-const isLast = computed(() => index.value === STEPS.length - 1);
+const step = computed(() => steps.value[index.value] ?? null);
+const isLast = computed(() => index.value === steps.value.length - 1);
 
 function positionTooltip(): void {
   const pad = 12;
@@ -44,10 +36,32 @@ function positionTooltip(): void {
 }
 
 function measure(): void {
-  if (!ui.tourOpen) return;
-  const el = document.querySelector(step.value.selector);
+  if (!ui.tourOpen || !step.value) return;
+  const selector = step.value.selector;
+  const el = selector ? document.querySelector(selector) : null;
   rect.value = el ? el.getBoundingClientRect() : null;
   positionTooltip();
+}
+
+async function waitForSelector(selector: string, timeout = 1500): Promise<void> {
+  if (!selector) return;
+  const started = Date.now();
+  while (!document.querySelector(selector) && Date.now() - started < timeout) {
+    await new Promise((resolve) => window.setTimeout(resolve, 60));
+  }
+}
+
+async function goTo(): Promise<void> {
+  const current = step.value;
+  if (!current) return;
+
+  if (current.path && route.path !== current.path) {
+    await router.push(current.path);
+  }
+  await nextTick();
+  await waitForSelector(current.selector);
+  await nextTick();
+  measure();
 }
 
 function onKeydown(event: KeyboardEvent): void {
@@ -57,19 +71,16 @@ function onKeydown(event: KeyboardEvent): void {
   if (event.key === 'ArrowLeft' && index.value > 0) index.value--;
 }
 
-watch(index, async () => {
-  await nextTick();
-  measure();
-});
+watch(index, () => void goTo());
 
 watch(
   () => ui.tourOpen,
   async (open) => {
-    if (open) {
-      index.value = 0;
-      await nextTick();
-      measure();
-    }
+    if (!open) return;
+    index.value = 0;
+    steps.value = buildTourSteps(chat.current?.id ?? chat.chats[0]?.id ?? null);
+    await nextTick();
+    await goTo();
   },
 );
 
@@ -92,7 +103,7 @@ function next(): void {
 
 <template>
   <Teleport to="body">
-    <div v-if="ui.tourOpen" class="fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-label="Туториал">
+    <div v-if="ui.tourOpen && step" class="fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-label="Туториал">
       <div class="absolute inset-0" @click="ui.closeTour()" />
 
       <div
@@ -119,7 +130,7 @@ function next(): void {
         </div>
         <p class="mt-1.5 text-sm text-muted">{{ step.text }}</p>
         <div class="mt-3 flex items-center justify-between">
-          <span class="text-xs text-muted">{{ index + 1 }} / {{ STEPS.length }}</span>
+          <span class="text-xs text-muted">{{ index + 1 }} / {{ steps.length }}</span>
           <div class="flex items-center gap-2">
             <button v-if="index > 0" class="btn-ghost px-2 py-1 text-xs" @click="index--">
               <ChevronLeft class="h-3.5 w-3.5" /> Назад

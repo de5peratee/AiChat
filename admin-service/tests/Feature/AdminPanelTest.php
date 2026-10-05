@@ -6,6 +6,8 @@ namespace Tests\Feature;
 
 use App\Models\AdminUser;
 use App\Models\AiRequestRecord;
+use App\Models\ChatRecord;
+use App\Models\CreditBalanceRecord;
 use App\Models\CreditsLedgerRecord;
 use App\Models\ModerationRecord;
 use App\Models\PlatformUser;
@@ -216,6 +218,119 @@ final class AdminPanelTest extends TestCase
 
         Http::assertSent(fn ($request): bool => str_ends_with($request->url(), '/api/v1/internal/reports/8/moderate')
             && $request['status'] === 'rejected');
+    }
+
+    public function test_management_actions_toggle_entities(): void
+    {
+        $this->seed();
+        $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
+
+        $user = PlatformUser::query()->forceCreate([
+            'name' => 'Тестовый Юзер',
+            'email' => 'manage+'.uniqid().'@demo.local',
+            'password' => 'x',
+            'plan' => 'free',
+            'age_confirmed' => false,
+            'is_admin' => false,
+        ]);
+        $world = WorldRecord::query()->create([
+            'owner_id' => 1, 'title' => 'Управляемый мир '.uniqid(), 'genre' => 'fantasy',
+            'description' => 'Мир для теста управления.', 'system_prompt' => 'Ты — мастер.',
+            'visibility' => 'private', 'nsfw' => false, 'is_featured' => false,
+        ]);
+        $chat = ChatRecord::query()->create([
+            'user_id' => 1, 'world_id' => $world->getKey(), 'title' => 'Управляемый чат', 'is_pinned' => false, 'is_archived' => false,
+        ]);
+        $report = ReportRecord::query()->create([
+            'reporter_id' => 1, 'subject_type' => 'world', 'subject_id' => $world->getKey(),
+            'reason' => 'spam', 'status' => 'approved',
+        ]);
+
+        try {
+            $this->actingAs($admin, 'moonshine')->post("/admin-manage/users/{$user->getKey()}/plan")->assertRedirect();
+            $this->actingAs($admin, 'moonshine')->post("/admin-manage/users/{$user->getKey()}/age")->assertRedirect();
+            $this->actingAs($admin, 'moonshine')->post("/admin-manage/users/{$user->getKey()}/admin")->assertRedirect();
+            $fresh = $user->fresh();
+            $this->assertSame('pro', $fresh->plan);
+            $this->assertTrue($fresh->age_confirmed);
+            $this->assertTrue($fresh->is_admin);
+
+            $this->actingAs($admin, 'moonshine')->post("/admin-manage/worlds/{$world->getKey()}/visibility")->assertRedirect();
+            $this->actingAs($admin, 'moonshine')->post("/admin-manage/worlds/{$world->getKey()}/nsfw")->assertRedirect();
+            $this->actingAs($admin, 'moonshine')->post("/admin-manage/worlds/{$world->getKey()}/featured")->assertRedirect();
+            $fresh = $world->fresh();
+            $this->assertSame('public', $fresh->visibility);
+            $this->assertTrue($fresh->nsfw);
+            $this->assertTrue($fresh->is_featured);
+
+            $this->actingAs($admin, 'moonshine')->post("/admin-manage/chats/{$chat->getKey()}/pin")->assertRedirect();
+            $this->actingAs($admin, 'moonshine')->post("/admin-manage/chats/{$chat->getKey()}/archive")->assertRedirect();
+            $fresh = $chat->fresh();
+            $this->assertTrue($fresh->is_pinned);
+            $this->assertTrue($fresh->is_archived);
+
+            $this->actingAs($admin, 'moonshine')->delete("/admin-manage/chats/{$chat->getKey()}")->assertRedirect();
+            $this->assertSoftDeleted($chat);
+
+            $this->actingAs($admin, 'moonshine')->post("/admin-moderation/reports/{$report->getKey()}/reopen")->assertRedirect();
+            $this->assertSame('open', $report->fresh()->status);
+        } finally {
+            $report->delete();
+            $chat->forceDelete();
+            $world->forceDelete();
+            $user->delete();
+        }
+    }
+
+    public function test_credits_topup_adds_balance_and_ledger(): void
+    {
+        $this->seed();
+        $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
+        $userId = random_int(100000, 999999);
+
+        try {
+            $this->actingAs($admin, 'moonshine')
+                ->post('/admin-manage/credits/topup', ['user_id' => $userId, 'amount' => 250, 'reason' => 'тест'])
+                ->assertRedirect();
+
+            $this->assertSame(250, (int) CreditBalanceRecord::query()->where('user_id', $userId)->value('balance'));
+
+            $ledger = CreditsLedgerRecord::query()->where('user_id', $userId)->latest('id')->firstOrFail();
+            $this->assertSame(250, (int) $ledger->delta);
+            $this->assertSame(250, (int) $ledger->balance_after);
+            $this->assertSame('admin', $ledger->ref_type);
+        } finally {
+            CreditsLedgerRecord::query()->where('user_id', $userId)->delete();
+            CreditBalanceRecord::query()->where('user_id', $userId)->delete();
+        }
+    }
+
+    public function test_form_pages_render_for_editable_resources(): void
+    {
+        $this->seed();
+        $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
+
+        $user = PlatformUser::query()->forceCreate([
+            'name' => 'Форма Юзер', 'email' => 'form+'.uniqid().'@demo.local', 'password' => 'x',
+            'plan' => 'free', 'age_confirmed' => false, 'is_admin' => false,
+        ]);
+        $world = WorldRecord::query()->create([
+            'owner_id' => 1, 'title' => 'Форма мир '.uniqid(), 'genre' => 'fantasy',
+            'description' => 'Мир для формы.', 'system_prompt' => 'Ты — мастер.',
+        ]);
+        $chat = ChatRecord::query()->create([
+            'user_id' => 1, 'world_id' => $world->getKey(), 'title' => 'Форма чат',
+        ]);
+
+        try {
+            $this->actingAs($admin, 'moonshine')->get("/admin/resource/users/form/{$user->getKey()}")->assertOk();
+            $this->actingAs($admin, 'moonshine')->get("/admin/resource/worlds/form/{$world->getKey()}")->assertOk();
+            $this->actingAs($admin, 'moonshine')->get("/admin/resource/chats/form/{$chat->getKey()}")->assertOk();
+        } finally {
+            $chat->forceDelete();
+            $world->forceDelete();
+            $user->delete();
+        }
     }
 
     public function test_cross_db_models_point_to_service_databases(): void

@@ -10,6 +10,9 @@ use App\MoonShine\Resources\World\WorldResource;
 use MoonShine\Laravel\Fields\Relationships\BelongsTo;
 use MoonShine\Laravel\Pages\Crud\IndexPage;
 use MoonShine\Support\Enums\Color;
+use MoonShine\Support\Enums\HttpMethod;
+use MoonShine\Support\ListOf;
+use MoonShine\UI\Components\ActionButton;
 use MoonShine\UI\Fields\Date;
 use MoonShine\UI\Fields\ID;
 use MoonShine\UI\Fields\Number;
@@ -78,5 +81,28 @@ final class WorldIndexPage extends IndexPage
                 ->options(['private' => 'Приватный', 'public' => 'Публичный', 'unlisted' => 'По ссылке'])
                 ->nullable(),
         ];
+    }
+
+    protected function buttons(): ListOf
+    {
+        return parent::buttons()->add(
+            ActionButton::make('Доступ')
+                ->setUrl(fn ($item): string => route('admin.worlds.visibility', $item->getKey()))
+                ->withConfirm('Изменить доступ?', 'Публичный ↔ Приватный.', 'Переключить', method: HttpMethod::POST)
+                ->secondary()
+                ->icon('eye'),
+
+            ActionButton::make('18+')
+                ->setUrl(fn ($item): string => route('admin.worlds.nsfw', $item->getKey()))
+                ->withConfirm('Изменить метку 18+?', null, 'Переключить', method: HttpMethod::POST)
+                ->secondary()
+                ->icon('shield-exclamation'),
+
+            ActionButton::make('Избранное')
+                ->setUrl(fn ($item): string => route('admin.worlds.featured', $item->getKey()))
+                ->withConfirm('Изменить избранное?', null, 'Переключить', method: HttpMethod::POST)
+                ->secondary()
+                ->icon('star'),
+        );
     }
 }

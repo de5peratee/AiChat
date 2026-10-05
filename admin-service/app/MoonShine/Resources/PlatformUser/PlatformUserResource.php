@@ -6,6 +6,7 @@ namespace App\MoonShine\Resources\PlatformUser;
 
 use App\Models\PlatformUser;
 use App\MoonShine\Resources\PlatformUser\Pages\PlatformUserDetailPage;
+use App\MoonShine\Resources\PlatformUser\Pages\PlatformUserFormPage;
 use App\MoonShine\Resources\PlatformUser\Pages\PlatformUserIndexPage;
 use MoonShine\Laravel\Resources\ModelResource;
 use MoonShine\MenuManager\Attributes\Group;
@@ -44,13 +45,14 @@ final class PlatformUserResource extends ModelResource
 
     protected function activeActions(): ListOf
     {
-        return parent::activeActions()->except(Action::CREATE, Action::UPDATE, Action::DELETE, Action::MASS_DELETE);
+        return parent::activeActions()->except(Action::CREATE, Action::DELETE, Action::MASS_DELETE);
     }
 
     protected function pages(): array
     {
         return [
             PlatformUserIndexPage::class,
+            PlatformUserFormPage::class,
             PlatformUserDetailPage::class,
         ];
     }

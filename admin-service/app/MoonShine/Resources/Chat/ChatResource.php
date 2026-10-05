@@ -6,6 +6,7 @@ namespace App\MoonShine\Resources\Chat;
 
 use App\Models\ChatRecord;
 use App\MoonShine\Resources\Chat\Pages\ChatDetailPage;
+use App\MoonShine\Resources\Chat\Pages\ChatFormPage;
 use App\MoonShine\Resources\Chat\Pages\ChatIndexPage;
 use MoonShine\Laravel\Resources\ModelResource;
 use MoonShine\MenuManager\Attributes\Group;
@@ -44,13 +45,14 @@ final class ChatResource extends ModelResource
 
     protected function activeActions(): ListOf
     {
-        return parent::activeActions()->except(Action::CREATE, Action::UPDATE, Action::DELETE, Action::MASS_DELETE);
+        return parent::activeActions()->except(Action::CREATE, Action::DELETE, Action::MASS_DELETE);
     }
 
     protected function pages(): array
     {
         return [
             ChatIndexPage::class,
+            ChatFormPage::class,
             ChatDetailPage::class,
         ];
     }
