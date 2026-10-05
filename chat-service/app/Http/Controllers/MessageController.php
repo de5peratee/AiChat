@@ -12,13 +12,17 @@ use App\Http\Resources\MessageResource;
 use App\Models\Chat;
 use App\Models\Message;
 use App\Services\MessageService;
+use App\Services\SendGateService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 final class MessageController extends Controller
 {
-    public function __construct(private readonly MessageService $messages) {}
+    public function __construct(
+        private readonly MessageService $messages,
+        private readonly SendGateService $gate,
+    ) {}
 
     /** Keyset-пагинация по id (ASC для ленты): активные варианты + variants_count. */
     public function index(Request $request, Chat $chat): JsonResponse
@@ -67,6 +71,7 @@ final class MessageController extends Controller
         if (Gate::forUser($identity)->denies('send', [Message::class, $chat])) {
             abort(403);
         }
+        $this->gate->assertCanSend($chat, $identity);
 
         $result = $this->messages->send($chat, $request->validated());
 

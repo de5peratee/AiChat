@@ -11,6 +11,7 @@ use App\Http\Resources\ChatResource;
 use App\Models\Chat;
 use App\Services\ChatPresenter;
 use App\Services\ChatService;
+use App\Services\SendGateService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -20,6 +21,7 @@ final class ChatController extends Controller
     public function __construct(
         private readonly ChatService $chats,
         private readonly ChatPresenter $presenter,
+        private readonly SendGateService $gate,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -58,6 +60,7 @@ final class ChatController extends Controller
     {
         /** @var ServiceIdentity $identity */
         $identity = $request->attributes->get('identity');
+        $this->gate->assertCanCreateChat((int) $request->validated()['world_id'], $identity);
         $result = $this->chats->create($identity, $request->validated());
 
         return response()->json(['data' => new ChatResource($this->presenter->present($result['chat']))], 201);

@@ -5,6 +5,7 @@ import { useUiStore } from '@/stores/ui';
 import { useChatStore } from '@/stores/chat';
 import { useWorldsStore } from '@/stores/worlds';
 import { useAuthStore } from '@/stores/auth';
+import { errorCode } from '@/api/client';
 import ModalDialog from '@/components/ModalDialog.vue';
 
 const ui = useUiStore();
@@ -31,6 +32,12 @@ async function createChatIn(worldId: number): Promise<void> {
     newChatOpen.value = false;
     await chat.loadChats();
     await router.push({ name: 'chat', params: { id: data.data.id } });
+  } catch (error) {
+    if (errorCode(error) === 'AGE_CONFIRMATION_REQUIRED') {
+      ui.openAgeGate(async () => createChatIn(worldId));
+    } else {
+      ui.toast('Не удалось создать чат — попробуйте ещё раз.', 'error');
+    }
   } finally {
     creating.value = false;
   }

@@ -179,6 +179,7 @@ async function send(content: string): Promise<void> {
             </div>
             <span v-if="contextTokens / contextLimit > 0.8">скоро саммари</span>
           </div>
+          <span v-if="chat.usage?.limit" class="chip hidden text-xs sm:inline-flex">{{ chat.usage.used }}/{{ chat.usage.limit }} сегодня</span>
           <button class="btn-ghost ml-auto px-2 py-1 text-xs" @click="openShare">🔗 Share</button>
           <button class="btn-ghost px-2 py-1 text-xs" @click="chat.exportChat()">⭳ Экспорт</button>
           <button class="btn-ghost px-2 py-1 text-xs" @click="memoryOpen = true">🧠 Память</button>

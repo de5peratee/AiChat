@@ -37,6 +37,50 @@ open http://localhost:8080/docs   # OpenAPI gateway
 open http://localhost:5173        # SPA (профиль frontend)
 ```
 
+## Архитектура (монорепо)
+
+```
+                       browser ── HTTP :8080 ── gateway (Sanctum introspect, rate-limit, CORS)
+                       browser ── WS   :8085 ── realtime-service (Reverb)
+                                                   ▲
+ infra/docker-compose.yml                          │ broadcast (Horizon queue `broadcasts`)
+ ┌──────────────┬──────────────┬──────────────┬───┴──────────┬─────────────┐
+ │ auth :8081   │ world :8082  │ chat :8083   │ ai :8084     │ realtime    │
+ │ auth_db      │ world_db     │ chat_db      │ ai_db        │ (channels)  │
+ │ users        │ worlds       │ chats        │ ai_requests  │             │
+ │ personas юзера│ personas     │ messages     │ credits      │             │
+ │ activity_log │ locations    │ location_evt │ (LLM-шлюз)   │             │
+ │              │ lore, shares │ pins, reports│              │             │
+ └──────┬───────┴──────┬───────┴──────┬───────┴──────┬───────┴─────────────┘
+        └── Redis (кэш, очереди, SSE-handoff) ── Horizon (chat-service) ── Postgres 16 + pgvector
+```
+
+- **chat-service** владеет чатами и очередями (`ai-replies`, `location-detect`, `summaries`, `broadcasts`), **ai-orchestrator** — LLM-шлюз (провайдеры, ретраи, `ai_requests`).
+- Публичные маршруты: `POST /register|/login`, `GET /s/{token}`, `GET /shared/chats/{token}`, WS-подписки через `POST /broadcasting/auth`; остальное — Bearer Sanctum (gateway introspect).
+
+## Переменные окружения (основные)
+
+| Ключ | Где | Назначение |
+|---|---|---|
+| `INTERNAL_SECRET` | все сервисы | X-Internal-Token между сервисами |
+| `AI_PROVIDER`, `AI_API_KEY`, `AI_BASE_URL` | ai-orchestrator | провайдер (fake/openai/ollama/anthropic) |
+| `AI_MODEL_DEFAULT`, `AI_MODEL_CHEAP`, `AI_FALLBACK_MODEL` | ai/chat | модели ответов/служебных вызовов |
+| `LOCATION_CHECK_EVERY`, `LOCATION_CONFIDENCE_MIN` | chat | частота и порог детекта локации |
+| `SUMMARY_EVERY`, `FREE_DAILY_MESSAGES` | chat | память и дневной лимит Free (обе стороны) |
+| `MODERATION_LLM`, `REPORTS_HIDE_THRESHOLD` | chat | LLM-проверка и порог скрытия по жалобам |
+| `REVERB_*` | chat/realtime/gateway | WS-каналы и подпись |
+| `DB_*`, `REDIS_*`, `S3_*` | все | инфраструктура (секреты — только `.env`) |
+
+## Демо за 5 минут
+
+```bash
+make up-all
+make seed          # идемпотентно: demo-юзеры, 6 миров, демо-чат «Таверна у эфира», балансы
+open http://localhost:5173   # user@demo.local / password123
+```
+
+Демо-чат содержит 12 сообщений, смену локации Таверна→Тёмный лес (таймлайн в правой панели), вариант ответа для свайпов, лайк и два пина памяти. Postman: импортируйте `postman_collection.json`, env `gateway_url=http://localhost:8080`, запустите Runner — 52 запроса с проверками.
+
 Демо-юзеры (после `make seed`): `admin@demo.local` / `user@demo.local`, пароль `password123`.
 
 ## Полезное

@@ -1,7 +1,7 @@
 # TICKET-023 — Модерация + NSFW-gate + credits-ledger
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-05, тесты 8+2+5+4; фронт NSFW-модалка и счётчик)
 Sprint: 4
 Depends: TICKET-011, TICKET-003, TICKET-005
 Skills: laravel-specialist, clean-code
@@ -54,3 +54,14 @@ CREATE INDEX idx_reports_subject ON reports(subject_type, subject_id, status);
 - [ ] `GET /admin/usage` не-админу → 403; админу — дни с токенами по purpose + топ-5 (сидированные ai_requests в тесте).
 - [ ] Report создаёт запись + инкремент счётчика; 5-й report скрывает мир из public-выдачи; approve/reject меняет статус.
 - [ ] Лимит считает обе стороны; 429 приходит ДО генерации (не mid-sentence) с `Retry-After`.
+
+
+## Итог выполнения
+- Дата: 2026-10-05. Тесты: chat `ModerationAndReportsTest` 8, world hidden 2, ai `CreditsAndUsageTest` 5, gateway admin-routing 1; всего затронуто 16 сценариев.
+- Модерация: config `moderation.php` (blocklists по категориям + warn), keyword pre-check в `MessageService::send`; block → 422 + `moderations(action=block)` без сохранения и без job'а; warn → проходит с флагом; опциональный LLM (`MODERATION_LLM`, fail-open); админ `GET /moderations` (пагинация, `X-User-Is-Admin`).
+- NSFW-gate: `SendGateService` (world.nsfw + `age_confirmed`) на создание чата и отправку → 403 `AGE_CONFIRMATION_REQUIRED`; фронт-модалка 18+ с автоповтором действия; `PATCH /me {age_confirmed}`.
+- Лимит Free: считаются обе стороны (`user`+`assistant` за сегодня, join chats), проверка ДО генерации → честный 429 `DAILY_LIMIT_EXCEEDED` + `Retry-After`; `GET /chats/usage` + счётчик в хедере чата.
+- Жалобы: `reports` (chat-service) для world/persona/chat/message; порог `REPORTS_HIDE_THRESHOLD=5` → internal-вызов world-service `hidden=true`; reject снимает при возврате ниже порога; админ `GET/PATCH /admin/reports`.
+- Кредиты: `credit_balances` + `credits_ledger` (ai-orchestrator), списание -1/сообщение в транзакции с `FOR UPDATE`, `balance_after`, overdraft → лог без блокировки (TODO v2-block); chat-service дёргает через `CreditsClient` (сбой не блокирует чат).
+- Аналитика: `GET /admin/usage` (ai-orchestrator) — дни × purpose (запросы/токены), движения кредитов, топ-5 юзеров по тратам; кэш 5 мин; не-админу 403. BYOK-заглушка `user_api_keys` (auth-service) + TODO v2.
+- Отклонение (осознанное): одна таблица `reports` в chat-service вместо двух по БД (кросс-сервисные subject_id), скрытие world/persona — `is_hidden` в world-service; в admin/usage «сообщения» представлены счётчиком `ai_requests` (chat_db не агрегируется из ai-orchestrator).

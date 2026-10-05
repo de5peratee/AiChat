@@ -34,9 +34,9 @@
 - [x] TICKET-021 — Frontend-мир: правая панель + визард + локации — `tickets/frontend/TICKET-021.md` (DONE 2026-10-05, typecheck/lint/build)
 
 ## Sprint 4 — Релиз → `tickets/backend/` + `tickets/release-qa/`
-- [ ] TICKET-022 — Сиды + Postman + OpenAPI-доки — `tickets/release-qa/TICKET-022.md`
-- [ ] TICKET-023 — Модерация + NSFW-gate + credits-ledger — `tickets/backend/TICKET-023.md`
-- [ ] TICKET-024 — Финальный прогон: тесты + линт + polish — `tickets/release-qa/TICKET-024.md`
+- [x] TICKET-022 — Сиды + Postman + OpenAPI-доки — `tickets/release-qa/TICKET-022.md` (DONE 2026-10-05, Postman 52)
+- [x] TICKET-023 — Модерация + NSFW-gate + credits-ledger — `tickets/backend/TICKET-023.md` (DONE 2026-10-05, tests 16)
+- [x] TICKET-024 — Финальный прогон: тесты + линт + polish — `tickets/release-qa/TICKET-024.md` (DONE 2026-10-05, 243 теста, coverage 90–98%)
 
 ## DONE (заполняет ИИ)
 - [x] TICKET-001 — Infra (DONE 2026-10-05, 6/6 health 200)
@@ -60,6 +60,9 @@
 - [x] TICKET-019 — Frontend-каркас (DONE 2026-10-05, typecheck/lint/build)
 - [x] TICKET-020 — Frontend-чат (DONE 2026-10-05, vitest 2)
 - [x] TICKET-021 — Frontend-мир (DONE 2026-10-05, wizard+panel+share)
+- [x] TICKET-022 — Сиды + Postman (DONE 2026-10-05, идемпотентно)
+- [x] TICKET-023 — Модерация/NSFW/жалобы/кредиты (DONE 2026-10-05)
+- [x] TICKET-024 — Релиз-приёмка (DONE 2026-10-05, 243 теста)
 
 ## BLOCKED
 _Пусто (chat-share из 009 реализован в 010)._

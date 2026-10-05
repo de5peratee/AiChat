@@ -37,4 +37,7 @@ return [
     'fake_location_result' => env('AI_FAKE_LOCATION_RESULT') !== null
         ? json_decode((string) env('AI_FAKE_LOCATION_RESULT'), true)
         : null,
+
+    // Кредиты (TICKET-023): стартовый баланс demo-юзеров
+    'start_balance' => (int) env('START_CREDITS_BALANCE', 1000),
 ];

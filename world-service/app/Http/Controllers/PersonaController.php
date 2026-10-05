@@ -28,7 +28,12 @@ final class PersonaController extends Controller
             abort(404);
         }
 
-        return response()->json(['data' => PersonaResource::collection($world->personas()->latest()->get())]);
+        $query = $world->personas()->latest();
+        if (! $world->isOwnedBy($identity)) {
+            $query->where('is_hidden', false);
+        }
+
+        return response()->json(['data' => PersonaResource::collection($query->get())]);
     }
 
     public function store(StorePersonaRequest $request, World $world): JsonResponse

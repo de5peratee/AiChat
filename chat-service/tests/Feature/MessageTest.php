@@ -9,6 +9,7 @@ use App\Models\Chat;
 use App\Models\Message;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -16,6 +17,22 @@ use Tests\TestCase;
 final class MessageTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Http::preventStrayRequests();
+        Http::fake([
+            'http://world-service:8000/api/v1/internal/worlds/*' => Http::response(['data' => ['world' => [
+                'id' => 5, 'owner_id' => 2, 'visibility' => 'public', 'nsfw' => false,
+            ], 'start_location' => null]]),
+            'http://auth-service:8000/api/v1/internal/users/*' => Http::response(['data' => [
+                'user' => ['id' => 2, 'name' => 'Алиса', 'plan' => 'free', 'age_confirmed' => true],
+                'persona' => null,
+            ]]),
+            'http://ai-orchestrator:8000/*' => Http::response(['data' => ['balance_after' => 999]]),
+        ]);
+    }
 
     /** @return array<string, string> */
     private function asUser(int $id): array

@@ -36,6 +36,7 @@ final class World extends Model
         'visibility',
         'nsfw',
         'is_featured',
+        'is_hidden',
         'chats_count',
     ];
 
@@ -45,6 +46,7 @@ final class World extends Model
             'tags' => PgTextArray::class,
             'nsfw' => 'boolean',
             'is_featured' => 'boolean',
+            'is_hidden' => 'boolean',
         ];
     }
 
@@ -94,7 +96,10 @@ final class World extends Model
     public function scopeVisibleTo(Builder $query, ?ServiceIdentity $identity): Builder
     {
         return $query->where(function (Builder $q) use ($identity): void {
-            $q->where('visibility', 'public');
+            // Скрытое по жалобам (is_hidden) не показываем публично, владелец видит своё
+            $q->where(function (Builder $public): void {
+                $public->where('visibility', 'public')->where('is_hidden', false);
+            });
             if ($identity !== null) {
                 $q->orWhere('owner_id', $identity->id);
             }

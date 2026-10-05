@@ -34,6 +34,8 @@ final class InternalWorldController extends Controller
                 'tone' => $world->tone,
                 'system_prompt' => $world->system_prompt,
                 'visibility' => $world->visibility,
+                'nsfw' => $world->nsfw,
+                'is_hidden' => $world->is_hidden,
                 'updated_at' => $world->updated_at?->toIso8601String(),
             ],
             'start_location' => $start === null ? null : [
@@ -112,5 +114,23 @@ final class InternalWorldController extends Controller
         $world->save();
 
         return response()->json(['data' => ['chats_count' => $world->chats_count]]);
+    }
+
+    /** Скрытие/возврат мира по жалобам (TICKET-023). */
+    public function setHidden(Request $request, World $world): JsonResponse
+    {
+        $validated = $request->validate(['hidden' => ['required', 'boolean']]);
+        $world->update(['is_hidden' => $validated['hidden']]);
+
+        return response()->json(['data' => ['id' => $world->id, 'is_hidden' => $world->is_hidden]]);
+    }
+
+    /** Скрытие/возврат персоны по жалобам (TICKET-023). */
+    public function setPersonaHidden(Request $request, Persona $persona): JsonResponse
+    {
+        $validated = $request->validate(['hidden' => ['required', 'boolean']]);
+        $persona->update(['is_hidden' => $validated['hidden']]);
+
+        return response()->json(['data' => ['id' => $persona->id, 'is_hidden' => $persona->is_hidden]]);
     }
 }

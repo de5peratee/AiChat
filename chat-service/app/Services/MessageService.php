@@ -17,6 +17,11 @@ use Illuminate\Validation\ValidationException;
  */
 final class MessageService
 {
+    public function __construct(
+        private readonly ModerationService $moderation,
+        private readonly CreditsClient $credits,
+    ) {}
+
     public const MAX_CONTENT = 8000;
 
     public const STOP_TTL_SECONDS = 60;
@@ -34,6 +39,14 @@ final class MessageService
             return ['message' => $existing, 'created' => false];
         }
 
+        // Pre-check модерации: block — 422 без записи сообщения и без job'а (TICKET-023)
+        $verdict = $this->moderation->check($data['content']);
+        if ($verdict['action'] === 'block') {
+            $this->moderation->record((int) $chat->id, null, $verdict);
+
+            throw ValidationException::withMessages(['content' => ['Сообщение отклонено модерацией.']]);
+        }
+
         $parentId = Message::forChat($chat->id)->active()->max('id');
 
         $message = $chat->messages()->create([
@@ -44,7 +57,12 @@ final class MessageService
             'parent_id' => $parentId,
         ]);
 
+        if ($verdict['action'] === 'warn') {
+            $this->moderation->record((int) $chat->id, $message->id, $verdict);
+        }
+
         $chat->update(['last_message_at' => now()]);
+        $this->credits->spendMessage((int) $chat->user_id, $message);
 
         GenerateAiReply::dispatch($chat->id, $message->id);
 

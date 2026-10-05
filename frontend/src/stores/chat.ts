@@ -1,6 +1,6 @@
 import { computed, reactive, ref } from 'vue';
 import { defineStore } from 'pinia';
-import { api, apiErrorMessage } from '@/api/client';
+import { api, apiErrorMessage, errorCode } from '@/api/client';
 import { openChatStream, type StreamHandle } from '@/composables/useChatStream';
 import { useUiStore } from '@/stores/ui';
 import type {
@@ -38,6 +38,7 @@ export const useChatStore = defineStore('chat', () => {
   const summary = ref<string | null>(null);
   const variants = reactive<Record<number, MessageVariant[]>>({});
   const selectedVariant = reactive<Record<number, number>>({});
+  const usage = ref<{ used: number; limit: number | null; plan: string } | null>(null);
 
   let streamHandle: StreamHandle | null = null;
 
@@ -66,7 +67,7 @@ export const useChatStore = defineStore('chat', () => {
     const { data } = await api.get<{ data: Chat }>(`/chats/${id}`);
     current.value = data.data;
     await loadMessages(id);
-    await Promise.all([loadPins(), loadSummary(), loadLocationHistory()]);
+    await Promise.all([loadPins(), loadSummary(), loadLocationHistory(), loadUsage()]);
   }
 
   async function loadMessages(id: number): Promise<void> {
@@ -119,8 +120,24 @@ export const useChatStore = defineStore('chat', () => {
       startStream(payload.clientMessageId);
     } catch (error) {
       const index = messages.value.findIndex((m) => m.client_message_id === payload.clientMessageId);
-      if (index !== -1) messages.value[index] = { ...messages.value[index], status: 'failed', error: apiErrorMessage(error) };
+      if (index !== -1) messages.value.splice(index, 1);
+      // NSFW-gate (023): модалка 18+, после подтверждения действие повторяется
+      if (errorCode(error) === 'AGE_CONFIRMATION_REQUIRED') {
+        ui.openAgeGate(async () => {
+          await dispatchSend(payload);
+        });
+        return;
+      }
       ui.toast(apiErrorMessage(error), 'error');
+    }
+  }
+
+  async function loadUsage(): Promise<void> {
+    try {
+      const { data } = await api.get<{ data: { used: number; limit: number | null; plan: string } }>('/chats/usage');
+      usage.value = data.data;
+    } catch {
+      usage.value = null;
     }
   }
 
@@ -148,6 +165,7 @@ export const useChatStore = defineStore('chat', () => {
     streamHandle = null;
     streaming.value = null;
     if (current.value) await loadMessages(current.value.id);
+    await loadUsage();
     await flushQueue();
   }
 
@@ -306,7 +324,7 @@ export const useChatStore = defineStore('chat', () => {
 
   return {
     chats, chatsLoading, current, messages, messagesLoading, streaming, queue, isStreaming,
-    locationEvents, pins, summary, variants, selectedVariant,
+    locationEvents, pins, summary, variants, selectedVariant, usage,
     loadChats, searchChats, openChat, loadMessages, sendMessage, stopGeneration,
     regenerate, editMessage, rateMessage, unrateMessage, deleteMessage, forkMessage,
     loadVariants, selectVariant, displayedVariant, exportChat, importChat, shareChat,

@@ -1,0 +1,29 @@
+# CHANGELOG — AI-Chat RPG MVP
+
+## MVP (тикеты 001–024) — что умеет
+
+- **Инфраструктура**: `docker compose up` поднимает Postgres 16 + pgvector, Redis, MinIO (профиль `media`), MailHog, 6 сервисов, Horizon и фронт; `make up-all` + `make seed` — демо за 5 минут.
+- **Auth**: регистрация/логин (Sanctum, токен 30 дней), профиль, возрастное подтверждение, user-персоны (default подставляется в чаты), `activity_log`.
+- **Миры**: CRUD с tagline/tags/тоном/видимостью, FTS-поиск (GIN), фильтры, fork, публичный шаринг `/s/{token}` (питч без «кухни»), скрытие по жалобам.
+- **Персоны**: поля уровня C.AI (tagline, поведенческий характер, стиль, питч, examples, до 5 greetings), definition-сборщик (front-load), аватары, feedback-агрегат.
+- **Локации и лор**: локации со стартом и реордером, World-Info lore-записи по ключевым словам (always_on/priority/бюджет 800 токенов).
+- **Промт-шаблоны**: 5 системных + свои, preview с плейсхолдерами и token-бюджетом.
+- **Чаты**: snapshot системного промта, смена модели/шаблона mid-chat, стриминг SSE, очередь сообщений во время стрима, Stop → partial, regenerate со свайпами вариантов, edit&resubmit, rate, delete, поиск, пины/архив, export/import, fork-from-message.
+- **AI-оркестратор**: OpenAI/Ollama/Fake за единым интерфейсом, ретраи с backoff, fallback-модель, circuit-breaker, лог `ai_requests`, JSON-классификатор локаций, саммари/rename/lore-idea.
+- **Память**: авто-саммари каждые 20 сообщений + AI-пины, ручная правка саммари и пины, pgvector-заглушка `memory_embeddings`.
+- **Реалтайм**: Reverb-каналы `private-chat.*`/`private-world.*`, события `message.chunk/completed`, `location.changed` (и в мир), `chat.summarized`, авторизация каналов через gateway (pusher-подпись, кэш 30с).
+- **Модерация/безопасность**: keyword + опциональный LLM pre-check (block → 422, warn → флаг), NSFW-gate 18+, жалобы с порогом скрытия, честный лимит Free (обе стороны) с 429/Retry-After, кредиты-заглушка (`credits_ledger`, 1/сообщение), `user_api_keys` под BYOK.
+- **Frontend**: SPA (Vue 3 + TS strict + Pinia + Tailwind) — авторизация, витрина миров, визард с ИИ-лором и токен-метром, чат с оптимистичным UI, свайпами, Memories hub, usage-бар, правая панель с живой локацией, Ctrl+K, тёмная/светлая тема, мобильный drawer/bottom-sheet.
+- **QA**: 239 backend-тестов (покрытие 90–98% по сервисам), vitest, pint/eslint/typecheck/build чистые, Postman-коллекция (52 запроса), CHECKLIST.md.
+
+## v2 (заложены таблицы/поля, логики нет)
+
+TTS/голос и звонки; генерация изображений в чате и обложек (кредиты); групповые чаты (`chat_participants`); RAG/векторная память (`memory_embeddings`); web search с цитированием; automations; SSO/OIDC + RBAC; Canvas/артефакты; маркетплейс миров и выплаты создателям; подписки/биллинг (честный block при overdraft); BYOK; мобильные приложения. Обоснование — `RESEARCH.md`.
+
+## Отклонения MVP
+
+- Laravel 12 вместо 11 (11.x EOL, Composer blocked advisories).
+- Job'ы очередей — в chat-service (владелец `chat_db`), ai-orchestrator — LLM-шлюз.
+- MinIO за профилем `media` (локальный public-диск для аватаров).
+- shadcn-vue не подключён — UI-примитивы на Tailwind-токенах.
+- `system_prompt` live-превью в визарде и `context_estimate` usage-бара считаются на клиенте.

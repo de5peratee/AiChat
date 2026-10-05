@@ -10,6 +10,7 @@ use App\Models\PromptTemplate;
 use App\Models\World;
 use App\Models\WorldLoreEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 final class InternalWorldApiTest extends TestCase
@@ -102,5 +103,41 @@ final class InternalWorldApiTest extends TestCase
         $this->withHeaders($this->internal())
             ->postJson("/api/v1/internal/worlds/{$world->id}/chats-count", ['delta' => -1])
             ->assertOk()->assertJsonPath('data.chats_count', 5);
+    }
+
+    public function test_hidden_world_is_removed_from_public_listing_but_visible_to_owner(): void
+    {
+        $world = World::factory()->public()->create(['owner_id' => 2]);
+
+        $this->withHeaders($this->internal())
+            ->postJson("/api/v1/internal/worlds/{$world->id}/hidden", ['hidden' => true])
+            ->assertOk()->assertJsonPath('data.is_hidden', true);
+
+        // Гость не видит скрытый мир, владелец видит
+        $this->getJson('/api/v1/worlds')->assertOk()->assertJsonCount(0, 'data');
+        $this->withHeaders(['X-User-Id' => '2', 'X-User-Is-Admin' => '0'])
+            ->getJson('/api/v1/worlds')->assertOk()->assertJsonCount(1, 'data');
+        $this->flushHeaders(); // withHeaders липнет к следующему запросу
+        $this->getJson("/api/v1/worlds/{$world->id}")->assertNotFound();
+
+        // Возврат
+        $this->withHeaders($this->internal())
+            ->postJson("/api/v1/internal/worlds/{$world->id}/hidden", ['hidden' => false])->assertOk();
+        Cache::flush(); // публичный каталог кэшируется 60с
+        $this->getJson('/api/v1/worlds')->assertOk()->assertJsonCount(1, 'data');
+    }
+
+    public function test_hidden_persona_is_excluded_for_guests(): void
+    {
+        $world = World::factory()->public()->create(['owner_id' => 2]);
+        $persona = Persona::factory()->for($world)->create();
+
+        $this->withHeaders($this->internal())
+            ->postJson("/api/v1/internal/personas/{$persona->id}/hidden", ['hidden' => true])
+            ->assertOk()->assertJsonPath('data.is_hidden', true);
+
+        $this->getJson("/api/v1/worlds/{$world->id}/personas")->assertOk()->assertJsonCount(0, 'data');
+        $this->withHeaders(['X-User-Id' => '2', 'X-User-Is-Admin' => '0'])
+            ->getJson("/api/v1/worlds/{$world->id}/personas")->assertOk()->assertJsonCount(1, 'data');
     }
 }

@@ -26,6 +26,7 @@ final class WorldResource extends JsonResource
             'visibility' => $this->visibility,
             'nsfw' => $this->nsfw,
             'is_featured' => $this->is_featured,
+            'is_hidden' => $this->is_hidden,
             'chats_count' => $this->chats_count,
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),

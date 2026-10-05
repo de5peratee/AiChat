@@ -41,11 +41,23 @@ final class DownstreamRouter
             'chats' => 'chat',
             'messages' => 'chat',
             'shared' => 'chat',
+            'reports' => 'chat',
+            'moderations' => 'chat',
             // ai-orchestrator
             'ai' => 'ai',
         ];
 
         $service = $map[$resource] ?? null;
+
+        // /admin/* маршрутизируется по под-ресурсу: usage — ai, reports — chat (TICKET-023)
+        if ($resource === 'admin') {
+            $service = match ($segments[2] ?? '') {
+                'usage' => 'ai',
+                'reports' => 'chat',
+                default => null,
+            };
+        }
+
         if ($service === null) {
             return null;
         }

@@ -56,6 +56,14 @@ api.interceptors.response.use(
   },
 );
 
+export function errorCode(error: unknown): string | null {
+  if (error instanceof AxiosError) {
+    const data = error.response?.data as { code?: string } | undefined;
+    return data?.code ?? null;
+  }
+  return null;
+}
+
 export function apiErrorMessage(error: unknown): string {
   if (error instanceof AxiosError) {
     const data = error.response?.data as { message?: string; errors?: Record<string, string[]> } | undefined;

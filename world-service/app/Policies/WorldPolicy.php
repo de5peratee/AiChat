@@ -16,7 +16,8 @@ final class WorldPolicy
 
     public function view(?ServiceIdentity $identity, World $world): bool
     {
-        return $world->visibility === 'public' || $world->isOwnedBy($identity);
+        return $world->isOwnedBy($identity)
+            || ($world->visibility === 'public' && ! $world->is_hidden);
     }
 
     public function create(ServiceIdentity $identity): bool

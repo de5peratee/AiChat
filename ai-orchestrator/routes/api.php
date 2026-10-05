@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\AdminUsageController;
+use App\Http\Controllers\InternalCreditsController;
 use App\Http\Controllers\InternalLlmController;
 use App\Http\Controllers\PublicAiController;
 use Illuminate\Support\Facades\Route;
@@ -11,10 +13,14 @@ Route::prefix('v1')->group(function (): void {
     Route::post('/ai/lore-idea', [PublicAiController::class, 'loreIdea']);
 
     Route::middleware('internal.token')->prefix('internal')->group(function (): void {
+        Route::post('/credits/spend', [InternalCreditsController::class, 'spend']);
         Route::post('/llm/stream', [InternalLlmController::class, 'stream']);
         Route::post('/llm/once', [InternalLlmController::class, 'once']);
         Route::post('/llm/classify-location', [InternalLlmController::class, 'classifyLocation']);
         Route::post('/llm/summarize', [InternalLlmController::class, 'summarize']);
         Route::post('/llm/rename', [InternalLlmController::class, 'rename']);
     });
+
+    // Админ-аналитика (X-User-Is-Admin проверяет контроллер; auth — на gateway)
+    Route::get('/admin/usage', [AdminUsageController::class, 'usage']);
 });

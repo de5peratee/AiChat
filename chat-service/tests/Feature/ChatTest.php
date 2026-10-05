@@ -43,6 +43,7 @@ final class ChatTest extends TestCase
             'tone' => 'dark',
             'system_prompt' => 'Ты ведёшь историю.',
             'visibility' => 'public',
+            'nsfw' => false,
             'updated_at' => '2026-10-05T00:00:00+00:00',
         ], $world);
 
@@ -58,6 +59,10 @@ final class ChatTest extends TestCase
             self::WORLD_URL.'/personas/7' => $persona !== null
                 ? Http::response(['data' => ['persona' => $persona]])
                 : Http::response(['message' => 'Not found'], 404),
+            'http://auth-service:8000/api/v1/internal/users/*' => Http::response(['data' => [
+                'user' => ['id' => 2, 'name' => 'Алиса', 'plan' => 'free', 'age_confirmed' => true],
+                'persona' => null,
+            ]]),
         ];
         Http::fake($fakes);
     }

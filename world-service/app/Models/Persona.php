@@ -34,6 +34,7 @@ final class Persona extends Model
         'dialogue_examples',
         'greetings',
         'voice_notes',
+        'is_hidden',
     ];
 
     protected function casts(): array
@@ -42,6 +43,7 @@ final class Persona extends Model
             'tags' => PgTextArray::class,
             'dialogue_examples' => 'array',
             'greetings' => 'array',
+            'is_hidden' => 'boolean',
         ];
     }
 

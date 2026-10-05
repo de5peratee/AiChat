@@ -28,6 +28,8 @@ final class AuthClient
                     'id' => (int) $response->json('data.user.id'),
                     'name' => (string) $response->json('data.user.name'),
                     'persona_name' => $response->json('data.persona.name'),
+                    'plan' => (string) ($response->json('data.user.plan') ?? 'free'),
+                    'age_confirmed' => (bool) $response->json('data.user.age_confirmed', false),
                 ];
             } catch (\Throwable $e) {
                 Log::warning('chat.auth_user_failed', ['user' => $userId, 'error' => $e->getMessage()]);

@@ -105,6 +105,35 @@ final class WorldClient
         }
     }
 
+    /** Скрытие мира по жалобам (TICKET-023). */
+    public function setWorldHidden(int $worldId, bool $hidden): bool
+    {
+        return $this->postOk("/api/v1/internal/worlds/{$worldId}/hidden", ['hidden' => $hidden], "world:{$worldId}");
+    }
+
+    /** Скрытие персоны по жалобам (TICKET-023). */
+    public function setPersonaHidden(int $personaId, bool $hidden): bool
+    {
+        return $this->postOk("/api/v1/internal/personas/{$personaId}/hidden", ['hidden' => $hidden], "persona:{$personaId}");
+    }
+
+    /** @param array<string, mixed> $payload */
+    private function postOk(string $path, array $payload, string $logRef): bool
+    {
+        try {
+            $response = $this->request()->post($this->base().$path, $payload);
+            if (! $response->successful()) {
+                return false;
+            }
+
+            return true;
+        } catch (\Throwable $e) {
+            Log::warning('chat.world_post_failed', ['ref' => $logRef, 'error' => $e->getMessage()]);
+
+            return false;
+        }
+    }
+
     /** @param array<string, mixed> $query
      *  @return array<string, mixed>|null */
     private function get(string $path, array $query = []): ?array

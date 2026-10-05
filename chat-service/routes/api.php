@@ -9,7 +9,10 @@ use App\Http\Controllers\ChatMemoryController;
 use App\Http\Controllers\ChatShareController;
 use App\Http\Controllers\InternalChatController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\ModerationAdminController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StreamController;
+use App\Http\Controllers\UsageController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -28,6 +31,7 @@ Route::prefix('v1')->group(function (): void {
     // Статические сегменты — до {chat}, иначе model binding съест 'search'/'import'
     Route::get('/chats/search', [ChatManageController::class, 'search']);
     Route::post('/chats/import', [ChatManageController::class, 'import']);
+    Route::get('/chats/usage', [UsageController::class, 'show']);
 
     Route::get('/chats/{chat}', [ChatController::class, 'show']);
     Route::patch('/chats/{chat}', [ChatController::class, 'update']);
@@ -40,6 +44,12 @@ Route::prefix('v1')->group(function (): void {
     Route::get('/chats/{chat}/export', [ChatManageController::class, 'export']);
     Route::post('/messages/{message}/regenerate', [ChatManageController::class, 'regenerate']);
     Route::post('/messages/{message}/fork', [ChatManageController::class, 'forkFromMessage']);
+
+    // Жалобы и админ-модерация (TICKET-023)
+    Route::post('/reports', [ReportController::class, 'store']);
+    Route::get('/moderations', [ModerationAdminController::class, 'index']);
+    Route::get('/admin/reports', [ReportController::class, 'adminIndex']);
+    Route::patch('/admin/reports/{report}', [ReportController::class, 'moderate']);
 
     Route::post('/chats/{chat}/share', [ChatShareController::class, 'store']);
     Route::delete('/chats/{chat}/share', [ChatShareController::class, 'destroy']);

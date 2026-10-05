@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Models\Message;
+
+/**
+ * Дневной лимит Free-плана (TICKET-023): считаются ОБЕ стороны (как SpicyChat),
+ * проверка ДО генерации — честный 429 с Retry-After, без обрыва ответа mid-sentence.
+ */
+final class UsageService
+{
+    public function __construct(private readonly AuthClient $auth) {}
+
+    /** @return array{used: int, limit: int|null, plan: string, retry_after: int|null} */
+    public function usage(int $userId): array
+    {
+        $plan = $this->auth->user($userId)['plan'] ?? 'free';
+        $used = Message::query()
+            ->join('chats', 'chats.id', '=', 'messages.chat_id')
+            ->where('chats.user_id', $userId)
+            ->whereIn('messages.role', ['user', 'assistant'])
+            ->where('messages.created_at', '>=', now()->startOfDay())
+            ->count();
+
+        $limit = $plan === 'pro' ? null : (int) config('moderation.free_daily_messages');
+
+        return [
+            'used' => $used,
+            'limit' => $limit,
+            'plan' => $plan,
+            'retry_after' => $limit !== null && $used >= $limit ? (int) now()->diffInSeconds(now()->endOfDay()) : null,
+        ];
+    }
+
+    public function exceeded(int $userId): ?int
+    {
+        $usage = $this->usage($userId);
+
+        return $usage['retry_after'];
+    }
+}

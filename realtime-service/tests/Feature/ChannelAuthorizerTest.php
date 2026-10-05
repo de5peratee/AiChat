@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Services\ChannelAuthorizer;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -110,5 +111,25 @@ final class ChannelAuthorizerTest extends TestCase
 
         $this->assertTrue($this->auth->canViewWorld(['id' => 9, 'is_admin' => false], 3));
         $this->assertFalse($this->auth->canViewWorld(['id' => 5, 'is_admin' => false], 4));
+    }
+
+    public function test_world_owner_sees_private_world(): void
+    {
+        Http::fake([
+            'http://world-service:8000/*' => Http::response([
+                'data' => ['world' => ['visibility' => 'private', 'owner_id' => 5]],
+            ], 200),
+        ]);
+
+        $this->assertTrue($this->auth->canViewWorld(['id' => 5, 'is_admin' => false], 3));
+    }
+
+    public function test_transport_failures_deny_closed(): void
+    {
+        Http::fake(fn () => throw new ConnectionException('down'));
+
+        $this->assertNull($this->auth->userFromToken('token'));
+        $this->assertFalse($this->auth->canJoinChat(['id' => 5, 'is_admin' => false], 11));
+        $this->assertFalse($this->auth->canViewWorld(['id' => 5, 'is_admin' => false], 3));
     }
 }

@@ -21,6 +21,8 @@ final class InternalUserController extends Controller
             'user' => [
                 'id' => $user->id,
                 'name' => $user->name,
+                'plan' => $user->plan,
+                'age_confirmed' => $user->age_confirmed,
             ],
             'persona' => $persona === null ? null : [
                 'name' => $persona->name,

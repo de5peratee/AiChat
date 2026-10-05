@@ -20,6 +20,8 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/worlds/{world}/locations', [InternalWorldController::class, 'locations']);
         Route::post('/worlds/{world}/lore-matches', [InternalWorldController::class, 'loreMatches']);
         Route::post('/worlds/{world}/chats-count', [InternalWorldController::class, 'chatsCount']);
+        Route::post('/worlds/{world}/hidden', [InternalWorldController::class, 'setHidden']);
+        Route::post('/personas/{persona}/hidden', [InternalWorldController::class, 'setPersonaHidden']);
     });
 
     // Публичная витрина по токену — без авторизации

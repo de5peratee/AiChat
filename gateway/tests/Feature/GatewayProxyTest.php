@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -178,5 +179,75 @@ final class GatewayProxyTest extends TestCase
             'socket_id' => '1.1',
             'channel_name' => 'private-chat.11',
         ])->assertUnauthorized();
+    }
+
+    public function test_admin_routes_split_between_ai_and_chat(): void
+    {
+        Http::fake([
+            'http://auth-service:8000/api/v1/internal/me' => Http::response([
+                'data' => ['user' => ['id' => 5, 'is_admin' => true]],
+            ], 200),
+            'http://ai-orchestrator:8000/*' => Http::response(['data' => ['from' => 'ai']], 200),
+            'http://chat-service:8000/*' => Http::response(['data' => ['from' => 'chat']], 200),
+        ]);
+
+        $this->withToken('good-token')->getJson('/api/v1/admin/usage')->assertOk()->assertJsonPath('data.from', 'ai');
+        $this->withToken('good-token')->getJson('/api/v1/admin/reports')->assertOk()->assertJsonPath('data.from', 'chat');
+        $this->withToken('good-token')->getJson('/api/v1/reports')->assertOk()->assertJsonPath('data.from', 'chat');
+
+        Http::assertSent(fn ($request): bool => str_starts_with($request->url(), 'http://ai-orchestrator:8000/api/v1/admin/usage'));
+        Http::assertSent(fn ($request): bool => str_starts_with($request->url(), 'http://chat-service:8000/api/v1/admin/reports'));
+    }
+
+    public function test_health_deep_reports_service_statuses(): void
+    {
+        Http::fake([
+            'http://auth-service:8000/health' => Http::response(['status' => 'ok'], 200),
+            'http://world-service:8000/health' => Http::response('down', 500),
+            'http://chat-service:8000/health' => Http::response('down', 500),
+            'http://ai-orchestrator:8000/health' => Http::response('down', 500),
+        ]);
+
+        $response = $this->getJson('/health/deep');
+
+        $response->assertOk()
+            ->assertJsonPath('services.auth-service', 'ok')
+            ->assertJsonPath('services.world-service', 'unreachable')
+            ->assertJsonPath('services.chat-service', 'unreachable');
+    }
+
+    public function test_introspect_transport_failure_returns_401(): void
+    {
+        Http::fake(fn () => throw new ConnectionException('down'));
+
+        $this->withToken('any')->getJson('/api/v1/worlds')->assertUnauthorized();
+    }
+
+    public function test_upstream_unavailable_returns_502(): void
+    {
+        $this->fakeIntrospect();
+        Http::fake([
+            'http://auth-service:8000/api/v1/internal/me' => Http::response([
+                'data' => ['user' => ['id' => 5, 'is_admin' => false]],
+            ], 200),
+            'http://world-service:8000/*' => fn () => throw new ConnectionException('down'),
+        ]);
+
+        $this->withToken('good-token')->getJson('/api/v1/worlds')->assertStatus(502);
+    }
+
+    public function test_broadcast_auth_downstream_transport_failure_is_403(): void
+    {
+        $this->fakeIntrospect(5);
+        Http::fake([
+            'http://auth-service:8000/api/v1/internal/me' => Http::response([
+                'data' => ['user' => ['id' => 5, 'is_admin' => false]],
+            ], 200),
+            'http://chat-service:8000/*' => fn () => throw new ConnectionException('down'),
+        ]);
+
+        $this->withToken('good-token')->postJson('/api/v1/broadcasting/auth', [
+            'socket_id' => '1.1', 'channel_name' => 'private-chat.11',
+        ])->assertForbidden();
     }
 }

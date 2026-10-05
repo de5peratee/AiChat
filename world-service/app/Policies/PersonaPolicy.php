@@ -12,7 +12,11 @@ final class PersonaPolicy
 {
     public function view(?ServiceIdentity $identity, Persona $persona): bool
     {
-        return $persona->world->visibility === 'public' || $persona->world->isOwnedBy($identity);
+        if ($persona->world->isOwnedBy($identity)) {
+            return true;
+        }
+
+        return $persona->world->visibility === 'public' && ! $persona->is_hidden && ! $persona->world->is_hidden;
     }
 
     public function manage(ServiceIdentity $identity, Persona $persona): bool

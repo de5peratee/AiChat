@@ -1,4 +1,5 @@
 import { ref } from 'vue';
+import { useAuthStore } from '@/stores/auth';
 import { defineStore } from 'pinia';
 
 export type ToastKind = 'info' | 'success' | 'error';
@@ -19,6 +20,8 @@ export const useUiStore = defineStore('ui', () => {
   const mobileSidebarOpen = ref(false);
   const commandPaletteOpen = ref(false);
   const toasts = ref<Toast[]>([]);
+  const ageGateOpen = ref(false);
+  let ageGateRetry: (() => Promise<void>) | null = null;
   let toastSeq = 0;
 
   function applyTheme(): void {
@@ -46,8 +49,28 @@ export const useUiStore = defineStore('ui', () => {
     toasts.value = toasts.value.filter((t) => t.id !== id);
   }
 
+  /** NSFW-gate (TICKET-023): после подтверждения автоматически повторяем действие. */
+  function openAgeGate(retry: () => Promise<void>): void {
+    ageGateRetry = retry;
+    ageGateOpen.value = true;
+  }
+
+  async function acceptAgeGate(): Promise<void> {
+    await useAuthStore().confirmAge();
+    ageGateOpen.value = false;
+    const retry = ageGateRetry;
+    ageGateRetry = null;
+    if (retry) await retry();
+  }
+
+  function declineAgeGate(): void {
+    ageGateOpen.value = false;
+    ageGateRetry = null;
+  }
+
   return {
-    theme, sidebarCollapsed, mobileSidebarOpen, commandPaletteOpen, toasts,
+    theme, sidebarCollapsed, mobileSidebarOpen, commandPaletteOpen, toasts, ageGateOpen,
     applyTheme, toggleTheme, toggleSidebar, toast, dismissToast,
+    openAgeGate, acceptAgeGate, declineAgeGate,
   };
 });
