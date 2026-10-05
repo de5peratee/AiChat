@@ -72,6 +72,21 @@ describe('chat store: очередь отправки во время стрим
     expect(store.isStreaming).toBe(true); // вторая генерация стартовала
   });
 
+  it('deleteChat удаляет чат из списка и очищает текущий', async () => {
+    mocks.del.mockResolvedValue({ data: null });
+    const store = useChatStore();
+    store.chats = [{ id: 1, title: 'Первый' }, { id: 2, title: 'Второй' }] as never;
+    store.current = { id: 1, title: 'Первый' } as never;
+    store.messages = [{ id: 10 }] as never;
+
+    await store.deleteChat(1);
+
+    expect(mocks.del).toHaveBeenCalledWith('/chats/1');
+    expect(store.chats.map((c) => c.id)).toEqual([2]);
+    expect(store.current).toBeNull();
+    expect(store.messages).toEqual([]);
+  });
+
   it('дельты стрима накапливаются по client_message_id', async () => {
     mocks.post.mockResolvedValueOnce({ data: { data: userMessage(1, 'uuid-1', 'Привет') } });
     const store = useChatStore();

@@ -168,6 +168,22 @@ export const useChatStore = defineStore('chat', () => {
     ui.toast(pinned ? 'Чат закреплён' : 'Чат откреплён', 'success');
   }
 
+  async function deleteChat(id: number): Promise<void> {
+    await api.delete(`/chats/${id}`);
+    chats.value = chats.value.filter((c) => c.id !== id);
+
+    if (current.value?.id === id) {
+      stopStream();
+      current.value = null;
+      messages.value = [];
+      pins.value = [];
+      locationEvents.value = [];
+      summary.value = null;
+    }
+
+    ui.toast('Чат удалён', 'success');
+  }
+
   async function finishStream(clientMessageId: string): Promise<void> {
     if (streaming.value?.clientMessageId !== clientMessageId) return;
     streamHandle?.close();
@@ -339,6 +355,6 @@ export const useChatStore = defineStore('chat', () => {
     regenerate, editMessage, rateMessage, unrateMessage, deleteMessage, forkMessage,
     loadVariants, selectVariant, displayedVariant, exportChat, importChat, shareChat,
     moveToLocation, loadLocationHistory, loadPins, addPin, deletePin, loadSummary, updateSummary,
-    applyRealtimeCompletion, applyLocationChange, stopStream, finishStream, togglePin,
+    applyRealtimeCompletion, applyLocationChange, stopStream, finishStream, togglePin, deleteChat,
   };
 });

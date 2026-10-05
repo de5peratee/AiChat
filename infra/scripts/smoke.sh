@@ -71,6 +71,8 @@ check "lore idea (AI)" "200" "$(code -X POST "$API/ai/lore-idea" "${AUTH[@]}" -d
 echo "== Chat & streaming =="
 CHAT_ID=$(json -X POST "$API/chats" "${AUTH[@]}" -d "{\"world_id\":$WORLD_ID,\"persona_id\":$PERSONA_ID}" | jqget "['data']['id']")
 check "chat created with location" "$LOCATION_ID" "$(json "$API/chats/$CHAT_ID" "${AUTH[@]}" | jqget "['data']['current_location']['id']")"
+DEL_CHAT=$(json -X POST "$API/chats" "${AUTH[@]}" -d "{\"world_id\":$WORLD_ID,\"persona_id\":$PERSONA_ID}" | jqget "['data']['id']")
+check "delete chat" "204" "$(code -X DELETE "$API/chats/$DEL_CHAT" "${AUTH[@]}")"
 UUID=$(python3 -c 'import uuid;print(uuid.uuid4())')
 check "send message 202" "202" "$(code -X POST "$API/chats/$CHAT_ID/messages" "${AUTH[@]}" -d "{\"content\":\"Выхожу из таверны в тёмный лес\",\"client_message_id\":\"$UUID\"}")"
 check "idempotent repeat 200" "200" "$(code -X POST "$API/chats/$CHAT_ID/messages" "${AUTH[@]}" -d "{\"content\":\"Выхожу из таверны в тёмный лес\",\"client_message_id\":\"$UUID\"}")"
