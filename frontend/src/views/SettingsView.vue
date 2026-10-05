@@ -186,6 +186,12 @@ async function addPersona(): Promise<void> {
         <button class="btn-ghost mt-2 border-rose-500/40 text-rose-400" @click="auth.logout()">Выйти</button>
       </section>
 
+      <section class="card p-4">
+        <h2 class="font-semibold">Конструктор промптов</h2>
+        <p class="mt-1 text-sm text-muted">Соберите свой системный промпт с плейсхолдерами и примерами — и выберите его в чате.</p>
+        <RouterLink :to="{ name: 'prompts' }" class="btn-ghost mt-2">Открыть конструктор</RouterLink>
+      </section>
+
       <EmptyState
         title="BYOK — скоро"
         description="Свой API-ключ (v2) появится в этом разделе: подключите OpenAI-совместимый провайдер и платите только за использование."

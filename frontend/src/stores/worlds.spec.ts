@@ -72,3 +72,45 @@ describe('worlds store: удаление с force (TICKET-035)', () => {
     expect(store.items).toHaveLength(0);
   });
 });
+
+describe('worlds store: конструктор промптов (TICKET-037)', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    vi.clearAllMocks();
+  });
+
+  it('create/update/delete шаблона обновляют список', async () => {
+    const { api } = await import('@/api/client');
+    const post = api.post as unknown as ReturnType<typeof vi.fn>;
+    const patch = api.patch as unknown as ReturnType<typeof vi.fn>;
+    const del = api.delete as unknown as ReturnType<typeof vi.fn>;
+
+    post.mockResolvedValueOnce({ data: { data: { id: 1, name: 'Мой' } } });
+    patch.mockResolvedValueOnce({ data: { data: { id: 1, name: 'Мой+' } } });
+    del.mockResolvedValueOnce({ data: null });
+    mocks.get.mockResolvedValue({ data: { data: [{ id: 1, name: 'Мой' }], meta: { current_page: 1, last_page: 1, total: 1, per_page: 20 } } });
+
+    const store = useWorldsStore();
+    await store.createTemplate({ name: 'Мой' });
+    expect(post).toHaveBeenCalledWith('/prompt-templates', { name: 'Мой' });
+
+    await store.updateTemplate(1, { name: 'Мой+' });
+    expect(patch).toHaveBeenCalledWith('/prompt-templates/1', { name: 'Мой+' });
+
+    await store.deleteTemplate(1);
+    expect(del).toHaveBeenCalledWith('/prompt-templates/1');
+    expect(store.templates).toHaveLength(1);
+  });
+
+  it('previewTemplate возвращает рендер и бюджет', async () => {
+    const { api } = await import('@/api/client');
+    const post = api.post as unknown as ReturnType<typeof vi.fn>;
+    post.mockResolvedValueOnce({ data: { data: { rendered: 'Ты — мастер.', tokens: 120, zone: 'ok' } } });
+
+    const store = useWorldsStore();
+    const result = await store.previewTemplate(7, { world_id: 5 });
+
+    expect(post).toHaveBeenCalledWith('/prompt-templates/7/preview', { world_id: 5 });
+    expect(result).toEqual({ rendered: 'Ты — мастер.', tokens: 120, zone: 'ok' });
+  });
+});

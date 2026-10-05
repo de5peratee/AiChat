@@ -75,6 +75,35 @@ export const useWorldsStore = defineStore('worlds', () => {
     templates.value = data.data;
   }
 
+  async function createTemplate(payload: Partial<PromptTemplate>): Promise<PromptTemplate> {
+    const { data } = await api.post<{ data: PromptTemplate }>('/prompt-templates', payload);
+    await loadTemplates();
+    return data.data;
+  }
+
+  async function updateTemplate(id: number, payload: Partial<PromptTemplate>): Promise<PromptTemplate> {
+    const { data } = await api.patch<{ data: PromptTemplate }>(`/prompt-templates/${id}`, payload);
+    await loadTemplates();
+    return data.data;
+  }
+
+  async function deleteTemplate(id: number): Promise<void> {
+    await api.delete(`/prompt-templates/${id}`);
+    await loadTemplates();
+  }
+
+  /** Превью рендера шаблона (TICKET-037): мир/персона/локация + бюджет токенов. */
+  async function previewTemplate(
+    id: number,
+    payload: { world_id: number; persona_id?: number | null; location_id?: number | null },
+  ): Promise<{ rendered: string; tokens: number; zone: string }> {
+    const { data } = await api.post<{ data: { rendered: string; tokens: number; zone: string } }>(
+      `/prompt-templates/${id}/preview`,
+      payload,
+    );
+    return data.data;
+  }
+
   async function create(payload: Partial<World>): Promise<World> {
     const { data } = await api.post<{ data: World }>('/worlds', payload);
     return data.data;
@@ -123,6 +152,7 @@ export const useWorldsStore = defineStore('worlds', () => {
 
   return {
     error, retry,
+    createTemplate, updateTemplate, deleteTemplate, previewTemplate,
     items, meta, loading, filters, current, personas, locations, lore, templates,
     load, open, loadPersonas, loadLocations, loadLore, loadTemplates,
     create, update, remove, fork, share, revokeShare, createPersona, createLocation, createLore,
