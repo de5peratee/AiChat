@@ -8,6 +8,7 @@ import ChatComposer from '@/components/ChatComposer.vue';
 import RightPanel from '@/components/RightPanel.vue';
 import MemoryDrawer from '@/components/MemoryDrawer.vue';
 import EmptyState from '@/components/EmptyState.vue';
+import ErrorState from '@/components/ErrorState.vue';
 import SkeletonChat from '@/components/SkeletonChat.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useChatStore } from '@/stores/chat';
@@ -230,6 +231,12 @@ async function togglePinChat(): Promise<void> {
 
         <div ref="list" class="min-h-0 flex-1 space-y-4 overflow-y-auto p-4" @scroll="onScroll">
           <SkeletonChat v-if="chat.messagesLoading && !visibleMessages.length" :count="5" />
+
+          <ErrorState
+            v-else-if="chat.messagesError"
+            title="Сообщения не загрузились"
+            @retry="chat.retryMessages()"
+          />
 
           <EmptyState
             v-else-if="!visibleMessages.length"

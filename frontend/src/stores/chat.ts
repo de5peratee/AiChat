@@ -30,9 +30,12 @@ export const useChatStore = defineStore('chat', () => {
 
   const chats = ref<Chat[]>([]);
   const chatsLoading = ref(false);
+  const chatsError = ref(false);
+  const chatsMeta = reactive({ current_page: 1, last_page: 1, total: 0, per_page: 30 });
   const current = ref<Chat | null>(null);
   const messages = ref<ChatMessage[]>([]);
   const messagesLoading = ref(false);
+  const messagesError = ref(false);
   const streaming = ref<StreamingState | null>(null);
   const queue = ref<PendingMessage[]>([]);
   const locationEvents = ref<LocationEvent[]>([]);
@@ -46,15 +49,29 @@ export const useChatStore = defineStore('chat', () => {
 
   const isStreaming = computed(() => streaming.value !== null);
 
-  async function loadChats(archived = false, worldId?: number): Promise<void> {
+  async function loadChats(archived = false, worldId?: number, page = 1): Promise<void> {
     chatsLoading.value = true;
+    chatsError.value = false;
     try {
       const { data } = await api.get<Paginated<Chat>>('/chats', {
-        params: { archived: archived ? 1 : 0, world_id: worldId, per_page: 30 },
+        params: { archived: archived ? 1 : 0, world_id: worldId, page, per_page: 30 },
       });
-      chats.value = data.data;
+      chats.value = page > 1 ? [...chats.value, ...data.data] : data.data;
+      Object.assign(chatsMeta, data.meta);
+    } catch {
+      chatsError.value = true;
     } finally {
       chatsLoading.value = false;
+    }
+  }
+
+  async function retryChats(): Promise<void> {
+    await loadChats(false, undefined, 1);
+  }
+
+  async function loadMoreChats(): Promise<void> {
+    if (chatsMeta.current_page < chatsMeta.last_page) {
+      await loadChats(false, undefined, chatsMeta.current_page + 1);
     }
   }
 
@@ -66,8 +83,14 @@ export const useChatStore = defineStore('chat', () => {
 
   async function openChat(id: number): Promise<void> {
     stopStream();
-    const { data } = await api.get<{ data: Chat }>(`/chats/${id}`);
-    current.value = data.data;
+    messagesError.value = false;
+    try {
+      const { data } = await api.get<{ data: Chat }>(`/chats/${id}`);
+      current.value = data.data;
+    } catch {
+      messagesError.value = true;
+      return;
+    }
     await loadMessages(id);
     await Promise.all([loadPins(), loadSummary(), loadLocationHistory(), loadUsage()]);
   }
@@ -77,9 +100,16 @@ export const useChatStore = defineStore('chat', () => {
     try {
       const { data } = await api.get<{ data: ChatMessage[] }>(`/chats/${id}/messages`, { params: { per_page: 100 } });
       messages.value = data.data;
+      messagesError.value = false;
+    } catch {
+      messagesError.value = true;
     } finally {
       messagesLoading.value = false;
     }
+  }
+
+  async function retryMessages(): Promise<void> {
+    if (current.value) await loadMessages(current.value.id);
   }
 
   /** Отправка с optimistic-UI и очередью во время стрима (TICKET-020). */
@@ -338,13 +368,21 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   async function rateMessage(messageId: number, value: 1 | -1): Promise<void> {
-    const { data } = await api.post<{ data: ChatMessage }>(`/messages/${messageId}/rate`, { value });
-    patchMessage(data.data);
+    try {
+      const { data } = await api.post<{ data: ChatMessage }>(`/messages/${messageId}/rate`, { value });
+      patchMessage(data.data);
+    } catch (error) {
+      ui.toast(apiErrorMessage(error), 'error');
+    }
   }
 
   async function unrateMessage(messageId: number): Promise<void> {
-    const { data } = await api.delete<{ data: ChatMessage }>(`/messages/${messageId}/rate`);
-    patchMessage(data.data);
+    try {
+      const { data } = await api.delete<{ data: ChatMessage }>(`/messages/${messageId}/rate`);
+      patchMessage(data.data);
+    } catch (error) {
+      ui.toast(apiErrorMessage(error), 'error');
+    }
   }
 
   async function deleteMessage(messageId: number): Promise<void> {
@@ -472,7 +510,7 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   return {
-    chats, chatsLoading, current, messages, messagesLoading, streaming, queue, isStreaming,
+    chats, chatsLoading, chatsError, chatsMeta, current, messages, messagesLoading, messagesError, streaming, queue, isStreaming,
     locationEvents, pins, summary, variants, selectedVariant, usage,
     loadChats, searchChats, openChat, loadMessages, sendMessage, stopGeneration,
     regenerate, editMessage, rateMessage, unrateMessage, deleteMessage, forkMessage,
@@ -480,5 +518,6 @@ export const useChatStore = defineStore('chat', () => {
     moveToLocation, loadLocationHistory, loadPins, addPin, deletePin, loadSummary, updateSummary,
     applyRealtimeCompletion, applyLocationChange, stopStream, finishStream, togglePin, deleteChat,
     operations, activeOperations, failedOperations, applyOperationUpdate, retryOperation, clearOperationTimers,
+    retryChats, loadMoreChats, retryMessages,
   };
 });

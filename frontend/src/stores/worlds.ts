@@ -13,6 +13,7 @@ export const useWorldsStore = defineStore('worlds', () => {
   const items = ref<World[]>([]);
   const meta = reactive({ current_page: 1, last_page: 1, total: 0, per_page: 20 });
   const loading = ref(false);
+  const error = ref(false);
   const filters = reactive<WorldFilters>({ genre: '', tag: '', search: '' });
 
   const current = ref<World | null>(null);
@@ -23,6 +24,7 @@ export const useWorldsStore = defineStore('worlds', () => {
 
   async function load(page = 1): Promise<void> {
     loading.value = true;
+    error.value = false;
     try {
       const { data } = await api.get<Paginated<World>>('/worlds', {
         params: {
@@ -33,11 +35,18 @@ export const useWorldsStore = defineStore('worlds', () => {
           search: filters.search || undefined,
         },
       });
-      items.value = data.data;
+      // Страницы 2+ добавляем — «Показать ещё» больше не затирает сетку
+      items.value = page > 1 ? [...items.value, ...data.data] : data.data;
       Object.assign(meta, data.meta);
+    } catch {
+      error.value = true;
     } finally {
       loading.value = false;
     }
+  }
+
+  async function retry(): Promise<void> {
+    await load(1);
   }
 
   async function open(id: number): Promise<World> {
@@ -113,6 +122,7 @@ export const useWorldsStore = defineStore('worlds', () => {
   }
 
   return {
+    error, retry,
     items, meta, loading, filters, current, personas, locations, lore, templates,
     load, open, loadPersonas, loadLocations, loadLore, loadTemplates,
     create, update, remove, fork, share, revokeShare, createPersona, createLocation, createLore,

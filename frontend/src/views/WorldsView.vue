@@ -4,6 +4,7 @@ import { onMounted, ref, watch } from 'vue';
 import AppShell from '@/components/AppShell.vue';
 import WorldCard from '@/components/WorldCard.vue';
 import EmptyState from '@/components/EmptyState.vue';
+import ErrorState from '@/components/ErrorState.vue';
 import SkeletonWorldGrid from '@/components/SkeletonWorldGrid.vue';
 import { useWorldsStore } from '@/stores/worlds';
 import type { WorldGenre } from '@/api/types';
@@ -59,6 +60,12 @@ function loadMore(): void {
       </div>
 
       <SkeletonWorldGrid v-if="worlds.loading && !worlds.items.length" :count="6" />
+
+      <ErrorState
+        v-else-if="worlds.error"
+        title="Миры не загрузились"
+        @retry="worlds.retry()"
+      />
 
       <EmptyState
         v-else-if="!worlds.items.length"

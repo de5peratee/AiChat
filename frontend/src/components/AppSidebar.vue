@@ -7,6 +7,7 @@ import { useChatStore } from '@/stores/chat';
 import { useWorldsStore } from '@/stores/worlds';
 import { useAuthStore } from '@/stores/auth';
 import { errorCode } from '@/api/client';
+import ErrorState from '@/components/ErrorState.vue';
 import LoadingSkeleton from '@/components/LoadingSkeleton.vue';
 import ModalDialog from '@/components/ModalDialog.vue';
 import type { Chat } from '@/api/types';
@@ -123,6 +124,13 @@ function planLabel(): string {
             </h3>
 
             <LoadingSkeleton v-if="chat.chatsLoading && !chat.chats.length" :rows="4" variant="line" />
+
+            <ErrorState
+              v-else-if="chat.chatsError"
+              title="Чаты не загрузились"
+              class="!py-4"
+              @retry="chat.retryChats()"
+            />
 
             <p v-else-if="!chat.chats.length" class="px-1 text-xs text-muted">Начните первый диалог — он появится здесь.</p>
 

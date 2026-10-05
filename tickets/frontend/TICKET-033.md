@@ -1,7 +1,7 @@
 # TICKET-033 — Гарантированное отображение чатов и миров
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, vitest 25 passed, +4)
 Sprint: 8
 Depends: —
 Skills: —
@@ -36,3 +36,9 @@ Estimate: M
 
 ## Follow-ups
 - Виртуализация длинных лент (>100 сообщений) — отдельный тикет, если понадобится.
+
+## Итог выполнения
+- Дата: 2026-10-06.
+- Что сделано: `ErrorState.vue`; chat-store — `chatsError`/`messagesError`, пагинация чатов (append + meta), `retryChats`/`loadMoreChats`/`retryMessages`, тосты на rate/unrate; worlds-store — `error`/`retry`, вторая страница добавляется (фикс «Показать ещё»); UI: ошибка+повтор в сайдбаре/мирах/ленте, «Показать ещё» для чатов, try/catch в WorldDetailView, тост вместо тихого проглатывания в ProfileView.
+- Проверки: typecheck/lint/`vitest` 25 passed (+4).
+- Follow-ups: виртуализация >100 сообщений — отдельный тикет при необходимости.

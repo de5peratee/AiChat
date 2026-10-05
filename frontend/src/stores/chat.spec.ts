@@ -161,3 +161,42 @@ describe('chat store: асинхронные операции (TICKET-029)', () 
     store.clearOperationTimers();
   });
 });
+
+describe('chat store: надёжность списка (TICKET-033)', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    vi.clearAllMocks();
+  });
+
+  it('ошибка загрузки выставляет chatsError, retry повторяет запрос', async () => {
+    mocks.get.mockRejectedValueOnce(new Error('network'));
+    const store = useChatStore();
+
+    await store.loadChats();
+    expect(store.chatsError).toBe(true);
+
+    mocks.get.mockResolvedValueOnce({
+      data: { data: [{ id: 1 }], meta: { current_page: 1, last_page: 2, total: 31, per_page: 30 } },
+    });
+    await store.retryChats();
+
+    expect(store.chatsError).toBe(false);
+    expect(store.chats).toHaveLength(1);
+    expect(store.chatsMeta.last_page).toBe(2);
+  });
+
+  it('loadMoreChats добавляет страницу, не затирая список', async () => {
+    mocks.get.mockResolvedValueOnce({
+      data: { data: [{ id: 1 }], meta: { current_page: 1, last_page: 2, total: 2, per_page: 30 } },
+    });
+    const store = useChatStore();
+    await store.loadChats();
+
+    mocks.get.mockResolvedValueOnce({
+      data: { data: [{ id: 2 }], meta: { current_page: 2, last_page: 2, total: 2, per_page: 30 } },
+    });
+    await store.loadMoreChats();
+
+    expect(store.chats.map((chat) => chat.id)).toEqual([1, 2]);
+  });
+});

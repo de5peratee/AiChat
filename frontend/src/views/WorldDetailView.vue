@@ -35,8 +35,13 @@ const isOwner = computed(() => worlds.current?.owner_id === auth.user?.id);
 const worldChats = computed(() => chats.chats.filter((c) => c.world_id === worldId.value));
 
 onMounted(async () => {
-  await worlds.open(worldId.value);
-  await Promise.all([worlds.loadPersonas(worldId.value), worlds.loadLocations(worldId.value), worlds.loadLore(worldId.value), worlds.loadTemplates(), chats.loadChats(false, worldId.value)]);
+  try {
+    await worlds.open(worldId.value);
+    await Promise.all([worlds.loadPersonas(worldId.value), worlds.loadLocations(worldId.value), worlds.loadLore(worldId.value), worlds.loadTemplates(), chats.loadChats(false, worldId.value)]);
+  } catch {
+    ui.toast('Не удалось загрузить мир', 'error');
+    return;
+  }
   if (worlds.current) {
     Object.assign(editDraft, {
       title: worlds.current.title,

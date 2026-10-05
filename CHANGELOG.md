@@ -20,6 +20,13 @@
 
 TTS/голос и звонки; генерация изображений в чате и обложек (кредиты); групповые чаты (`chat_participants`); RAG/векторная память (`memory_embeddings`); web search с цитированием; automations; SSO/OIDC + RBAC; Canvas/артефакты; маркетплейс миров и выплаты создателям; подписки/биллинг (честный block при overdraft); BYOK; мобильные приложения. Обоснование — `RESEARCH.md`.
 
+## Frontend: надёжное отображение чатов и миров (TICKET-033) — 2026-10-06
+
+- ErrorState + error/retry в сайдбаре, каталоге миров, ленте чата; тосты вместо тихих сбоев.
+- Чаты: пагинация с append и meta, «Показать ещё»; миры: вторая страница больше не затирает сетку.
+- Убраны unhandled rejections в rate/unrate, WorldDetail, Profile.
+- Vitest 25 passed (+4), typecheck/lint зелёные.
+
 ## Frontend: Free/Pro плашка и лимиты (TICKET-032) — 2026-10-06
 
 - auth-store: entitlements/isPro/loadEntitlements/can; подхват из /me.

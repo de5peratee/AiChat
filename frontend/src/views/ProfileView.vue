@@ -20,7 +20,7 @@ const saving = ref(false);
 onMounted(() => {
   name.value = auth.user?.name ?? '';
   avatarUrl.value = auth.user?.avatar_url ?? '';
-  void Promise.all([auth.loadPersonas(), worlds.load(), chat.loadChats()]).catch(() => undefined);
+  void Promise.all([auth.loadPersonas(), worlds.load(), chat.loadChats()]).catch(() => ui.toast('Не удалось загрузить профиль', 'error'));
 });
 
 const initials = computed(() => (auth.user?.name ?? '?').trim().charAt(0).toUpperCase() || '?');
