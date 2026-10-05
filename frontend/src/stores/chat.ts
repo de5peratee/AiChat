@@ -8,6 +8,8 @@ import type {
   ChatMessage,
   LocationEvent,
   MemoryPin,
+  MessageOperation,
+  MessageOperationStatus,
   MessageVariant,
   Paginated,
 } from '@/api/types';
@@ -210,12 +212,119 @@ export const useChatStore = defineStore('chat', () => {
     await api.post(`/chats/${current.value.id}/stop`);
   }
 
+  const operations = ref<Record<string, MessageOperation>>({});
+  const operationRetries = new Map<string, () => Promise<void>>();
+  const operationTimers = new Map<string, number>();
+
+  const activeOperations = computed(() =>
+    Object.values(operations.value).filter((op) => op.status === 'queued' || op.status === 'running'),
+  );
+  const failedOperations = computed(() =>
+    Object.values(operations.value).filter((op) => op.status === 'failed'),
+  );
+
+  function trackOperation(op: MessageOperation, retry: () => Promise<void>): void {
+    operations.value[op.operation_id] = op;
+    operationRetries.set(op.operation_id, retry);
+    scheduleOperationPoll(op.chat_id, op.operation_id);
+  }
+
+  function scheduleOperationPoll(chatId: number, operationId: string, attempt = 0): void {
+    const existing = operationTimers.get(operationId);
+    if (existing) window.clearTimeout(existing);
+
+    const timer = window.setTimeout(async () => {
+      try {
+        const { data } = await api.get<{ data: MessageOperation }>(`/chats/${chatId}/operations/${operationId}`);
+        applyOperationUpdate(data.data);
+        if ((data.data.status === 'queued' || data.data.status === 'running') && attempt < 12) {
+          scheduleOperationPoll(chatId, operationId, attempt + 1);
+        }
+      } catch {
+        if (attempt < 12) scheduleOperationPoll(chatId, operationId, attempt + 1);
+      }
+    }, 2000);
+
+    operationTimers.set(operationId, timer);
+  }
+
+  function applyOperationUpdate(op: MessageOperation): void {
+    operations.value[op.operation_id] = op;
+
+    if (op.status !== 'done' && op.status !== 'failed') return;
+
+    const timer = operationTimers.get(op.operation_id);
+    if (timer) {
+      window.clearTimeout(timer);
+      operationTimers.delete(op.operation_id);
+    }
+
+    if (op.status === 'done') {
+      if (current.value && current.value.id === op.chat_id) void loadMessages(op.chat_id);
+      void loadChats();
+    }
+  }
+
+  async function waitForOperation(chatId: number, operationId: string, timeoutMs = 30000): Promise<MessageOperation> {
+    const started = Date.now();
+    while (Date.now() - started < timeoutMs) {
+      const op = operations.value[operationId];
+      if (op && (op.status === 'done' || op.status === 'failed')) return op;
+      await new Promise((resolve) => window.setTimeout(resolve, 500));
+    }
+
+    const { data } = await api.get<{ data: MessageOperation }>(`/chats/${chatId}/operations/${operationId}`);
+    applyOperationUpdate(data.data);
+    return data.data;
+  }
+
+  async function retryOperation(operationId: string): Promise<void> {
+    const retry = operationRetries.get(operationId);
+    if (!retry) return;
+    delete operations.value[operationId];
+    operationRetries.delete(operationId);
+    await retry();
+  }
+
+  function clearOperationTimers(): void {
+    operationTimers.forEach((timer) => window.clearTimeout(timer));
+    operationTimers.clear();
+  }
+
+  async function startOperation(
+    messageId: number,
+    type: MessageOperation['type'],
+    retry: () => Promise<void>,
+  ): Promise<MessageOperation | null> {
+    const chatId = current.value?.id;
+    if (!chatId) return null;
+
+    const operationId = crypto.randomUUID();
+    const response = type === 'delete'
+      ? await api.delete<{ data: { operation_id: string; status: MessageOperationStatus } }>(`/messages/${messageId}`)
+      : await api.post<{ data: { operation_id: string; status: MessageOperationStatus } }>(`/messages/${messageId}/${type}`, { operation_id: operationId });
+    const { data } = response;
+
+    const operation: MessageOperation = {
+      operation_id: data.data.operation_id,
+      chat_id: chatId,
+      message_id: messageId,
+      type,
+      status: data.data.status,
+      result: null,
+      error: null,
+      created_at: null,
+      updated_at: null,
+    };
+    trackOperation(operation, retry);
+    return operation;
+  }
+
   async function regenerate(messageId: number): Promise<void> {
-    await api.post(`/messages/${messageId}/regenerate`);
-    // Ответ появится через WS message.completed; страховочный polling (TICKET-020)
-    if (current.value) {
-      window.setTimeout(() => void loadMessages(current.value!.id), 1500);
-      window.setTimeout(() => void loadMessages(current.value!.id), 4000);
+    try {
+      await startOperation(messageId, 'regenerate', () => regenerate(messageId));
+    } catch (error) {
+      ui.toast(apiErrorMessage(error), 'error');
     }
   }
 
@@ -239,13 +348,27 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   async function deleteMessage(messageId: number): Promise<void> {
-    await api.delete(`/messages/${messageId}`);
-    if (current.value) await loadMessages(current.value.id);
+    try {
+      await startOperation(messageId, 'delete', () => deleteMessage(messageId));
+    } catch (error) {
+      ui.toast(apiErrorMessage(error), 'error');
+    }
   }
 
   async function forkMessage(messageId: number): Promise<number> {
-    const { data } = await api.post<{ data: Chat }>(`/messages/${messageId}/fork`);
-    return data.data.id;
+    const operation = await startOperation(messageId, 'fork', async () => { await forkMessage(messageId); });
+    if (!operation) throw new Error('Нет активного чата');
+
+    const finished = await waitForOperation(operation.chat_id, operation.operation_id);
+    if (finished.status === 'failed') {
+      ui.toast(finished.error ?? 'Не удалось создать форк', 'error');
+      throw new Error(finished.error ?? 'fork failed');
+    }
+
+    const newChatId = Number((finished.result as { chat_id?: number } | null)?.chat_id ?? 0);
+    if (!newChatId) throw new Error('Форк не создан');
+
+    return newChatId;
   }
 
   /** Свайпы: все варианты цепочки + выбор отображаемого. */
@@ -356,5 +479,6 @@ export const useChatStore = defineStore('chat', () => {
     loadVariants, selectVariant, displayedVariant, exportChat, importChat, shareChat,
     moveToLocation, loadLocationHistory, loadPins, addPin, deletePin, loadSummary, updateSummary,
     applyRealtimeCompletion, applyLocationChange, stopStream, finishStream, togglePin, deleteChat,
+    operations, activeOperations, failedOperations, applyOperationUpdate, retryOperation, clearOperationTimers,
   };
 });

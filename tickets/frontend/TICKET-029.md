@@ -1,7 +1,7 @@
 # TICKET-029 — UI асинхронных операций: статусы, ретраи, события
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, vitest 19 passed, +3)
 Sprint: 6
 Depends: TICKET-028
 Skills: —
@@ -33,3 +33,9 @@ Estimate: M
 
 ## Follow-ups
 - —
+
+## Итог выполнения
+- Дата: 2026-10-06.
+- Что сделано: типы `MessageOperation`; chat-store — `operations`, `activeOperations`, `failedOperations`, `applyOperationUpdate` (done → refetch сообщений/списка), `waitForOperation` (WS + polling каждые 2 c, лимит 12), `retryOperation`, `clearOperationTimers`; regenerate/delete/fork шлют `operation_id` (uuid) и ждут статус; fork возвращает id созданного чата; realtime-стор слушает `message.operation.updated`; в ChatView — баннеры «Перегенерация/Форк/Удаление…» и failed с кнопкой «Повторить»; таймеры чистятся на unmount.
+- Проверки: `npm run typecheck`, `npm run lint`, `npm run test` (19 passed, +3) — зелёные.
+- Follow-ups: —

@@ -100,3 +100,64 @@ describe('chat store: очередь отправки во время стрим
     expect(store.streaming?.clientMessageId).toBe(mocks.streamClientId);
   });
 });
+
+describe('chat store: асинхронные операции (TICKET-029)', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    vi.clearAllMocks();
+    mocks.get.mockResolvedValue({ data: { data: [] } });
+  });
+
+  it('regenerate создаёт операцию и закрывает её по WS-событию', async () => {
+    mocks.post.mockResolvedValueOnce({ data: { data: { operation_id: 'op-1', status: 'queued' } } });
+    const store = useChatStore();
+    store.current = { id: 1, title: 'Чат' } as never;
+
+    await store.regenerate(5);
+
+    expect(mocks.post).toHaveBeenCalledWith('/messages/5/regenerate', { operation_id: expect.any(String) });
+    expect(store.activeOperations).toHaveLength(1);
+
+    store.applyOperationUpdate({
+      operation_id: 'op-1', chat_id: 1, message_id: 5, type: 'regenerate',
+      status: 'done', result: null, error: null, created_at: null, updated_at: null,
+    });
+
+    expect(store.activeOperations).toHaveLength(0);
+    expect(store.failedOperations).toHaveLength(0);
+    store.clearOperationTimers();
+  });
+
+  it('failed-операция показывает ошибку и повторяет действие', async () => {
+    mocks.post.mockResolvedValueOnce({ data: { data: { operation_id: 'op-1', status: 'queued' } } });
+    const store = useChatStore();
+    store.current = { id: 1 } as never;
+    await store.regenerate(5);
+
+    store.applyOperationUpdate({
+      operation_id: 'op-1', chat_id: 1, message_id: 5, type: 'regenerate',
+      status: 'failed', result: null, error: 'провайдер упал', created_at: null, updated_at: null,
+    });
+    expect(store.failedOperations).toHaveLength(1);
+    expect(store.failedOperations[0].error).toBe('провайдер упал');
+
+    mocks.post.mockResolvedValueOnce({ data: { data: { operation_id: 'op-2', status: 'queued' } } });
+    await store.retryOperation('op-1');
+
+    expect(store.failedOperations).toHaveLength(0);
+    expect(mocks.post).toHaveBeenCalledTimes(2);
+    store.clearOperationTimers();
+  });
+
+  it('deleteMessage шлёт DELETE и фиксирует операцию', async () => {
+    mocks.del.mockResolvedValueOnce({ data: { data: { operation_id: 'op-d', status: 'queued' } } });
+    const store = useChatStore();
+    store.current = { id: 1 } as never;
+
+    await store.deleteMessage(9);
+
+    expect(mocks.del).toHaveBeenCalledWith('/messages/9');
+    expect(store.activeOperations[0].type).toBe('delete');
+    store.clearOperationTimers();
+  });
+});

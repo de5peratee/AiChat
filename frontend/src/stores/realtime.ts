@@ -43,6 +43,9 @@ export const useRealtimeStore = defineStore('realtime', () => {
       })
       .listen('.chat.summarized', (payload: { summary: string }) => {
         chat.summary = payload.summary;
+      })
+      .listen('.message.operation.updated', (payload: import('@/api/types').MessageOperation) => {
+        chat.applyOperationUpdate(payload);
       });
 
     echo.connector.pusher.connection.bind('connected', onResync);

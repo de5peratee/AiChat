@@ -65,7 +65,18 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   realtime.unsubscribe();
   chat.stopStream();
+  chat.clearOperationTimers();
 });
+
+const OPERATION_LABELS: Record<string, string> = {
+  regenerate: 'Перегенерация ответа',
+  fork: 'Создание форка',
+  delete: 'Удаление сообщения',
+};
+
+function operationLabel(type: string): string {
+  return OPERATION_LABELS[type] ?? 'Операция';
+}
 
 watch(
   () => route.params.id,
@@ -263,6 +274,25 @@ async function togglePinChat(): Promise<void> {
         >
           <ArrowDown class="mr-1 inline h-3.5 w-3.5" />вниз
         </button>
+
+        <div v-if="chat.activeOperations.length || chat.failedOperations.length" class="mb-3 space-y-2">
+          <div
+            v-for="operation in chat.activeOperations"
+            :key="operation.operation_id"
+            class="flex items-center gap-2 rounded-xl border border-edge bg-surface/80 px-3 py-2 text-xs"
+          >
+            <span class="inline-block h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent" />
+            <span>{{ operationLabel(operation.type) }}…</span>
+          </div>
+          <div
+            v-for="operation in chat.failedOperations"
+            :key="operation.operation_id"
+            class="flex items-center justify-between gap-3 rounded-xl border border-red-400/40 bg-red-500/10 px-3 py-2 text-xs"
+          >
+            <span>{{ operationLabel(operation.type) }} — {{ operation.error || 'ошибка' }}</span>
+            <button class="btn btn-sm" @click="chat.retryOperation(operation.operation_id)">Повторить</button>
+          </div>
+        </div>
 
         <ChatComposer data-tour="composer" :streaming="chat.isStreaming" :queued-count="chat.queue.length" @send="send" @stop="chat.stopGeneration()" />
       </section>

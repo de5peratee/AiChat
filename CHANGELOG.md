@@ -20,6 +20,13 @@
 
 TTS/голос и звонки; генерация изображений в чате и обложек (кредиты); групповые чаты (`chat_participants`); RAG/векторная память (`memory_embeddings`); web search с цитированием; automations; SSO/OIDC + RBAC; Canvas/артефакты; маркетплейс миров и выплаты создателям; подписки/биллинг (честный block при overdraft); BYOK; мобильные приложения. Обоснование — `RESEARCH.md`.
 
+## Frontend: UI асинхронных операций (TICKET-029) — 2026-10-06
+
+- Chat-store: операции regenerate/fork/delete с operation_id, ожидание статуса (WS + polling), повтор failed-операций, очистка таймеров.
+- Realtime: подписка на `message.operation.updated`.
+- ChatView: индикаторы активных операций и баннер ошибки с «Повторить».
+- Vitest 19 passed (+3), typecheck/lint зелёные.
+
 ## Chat: асинхронные гарантированные операции (TICKET-028) — 2026-10-06
 
 - `message_operations`: идемпотентный operation_id, статусы queued/running/done/failed, result/error.

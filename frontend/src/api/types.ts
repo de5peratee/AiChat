@@ -111,6 +111,8 @@ export interface Chat {
   messages_count?: number;
   last_message?: string | null;
   prompt_snapshot?: PromptSnapshot;
+  provider?: string | null;
+  provider_reset?: boolean;
   context_estimate?: { tokens: number; limit: number } | null;
   created_at: string;
 }
@@ -136,6 +138,22 @@ export interface ChatMessage {
   client_message_id: string;
   error?: string | null;
   created_at: string;
+}
+
+export type MessageOperationType = 'regenerate' | 'fork' | 'delete';
+
+export type MessageOperationStatus = 'queued' | 'running' | 'done' | 'failed';
+
+export interface MessageOperation {
+  operation_id: string;
+  chat_id: number;
+  message_id: number | null;
+  type: MessageOperationType;
+  status: MessageOperationStatus;
+  result: Record<string, unknown> | null;
+  error: string | null;
+  created_at: string | null;
+  updated_at: string | null;
 }
 
 export interface MessageVariant {
