@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Auth\ServiceIdentity;
+use App\Http\Requests\StoreWorldRequest;
+use App\Http\Requests\UpdateWorldRequest;
+use App\Http\Resources\WorldResource;
+use App\Models\World;
+use App\Services\WorldService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Gate;
+
+final class WorldController extends Controller
+{
+    public function __construct(private readonly WorldService $worlds) {}
+
+    public function index(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'genre' => ['sometimes', 'string', 'in:'.implode(',', World::GENRES)],
+            'tag' => ['sometimes', 'string', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
+            'search' => ['sometimes', 'string', 'max:200'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:50'],
+        ]);
+
+        /** @var ServiceIdentity|null $identity */
+        $identity = $request->attributes->get('identity');
+
+        // Public-каталог для гостей кэшируем 60с; личные выборки — всегда свежие
+        $cacheKey = $identity === null
+            ? 'worlds:public:'.md5(json_encode($validated))
+            : null;
+
+        $load = function () use ($validated, $identity) {
+            $query = World::query()->visibleTo($identity)->latest('id');
+            if (! empty($validated['genre'])) {
+                $query->where('genre', $validated['genre']);
+            }
+            if (! empty($validated['tag'])) {
+                $query->withTag($validated['tag']);
+            }
+            if (! empty($validated['search'])) {
+                $query->search($validated['search']);
+            }
+
+            return $query->paginate($validated['per_page'] ?? 20);
+        };
+
+        $page = $cacheKey !== null
+            ? Cache::remember($cacheKey, 60, $load)
+            : $load();
+
+        return WorldResource::collection($page)->response();
+    }
+
+    public function store(StoreWorldRequest $request): JsonResponse
+    {
+        /** @var ServiceIdentity $identity */
+        $identity = $request->attributes->get('identity');
+        Gate::forUser($identity)->authorize('create', World::class);
+
+        $world = $this->worlds->create($identity->id, $request->validated());
+
+        return response()->json(['data' => new WorldResource($world)], 201);
+    }
+
+    public function show(Request $request, World $world): JsonResponse
+    {
+        /** @var ServiceIdentity|null $identity */
+        $identity = $request->attributes->get('identity');
+        if (Gate::forUser($identity)->denies('view', $world)) {
+            abort(404); // чужой private неотличим от несуществующего
+        }
+
+        return response()->json(['data' => new WorldResource($world)]);
+    }
+
+    public function update(UpdateWorldRequest $request, World $world): JsonResponse
+    {
+        /** @var ServiceIdentity|null $identity */
+        $identity = $request->attributes->get('identity');
+        if ($identity === null || Gate::forUser($identity)->denies('manage', $world)) {
+            abort(403);
+        }
+
+        return response()->json(['data' => new WorldResource($this->worlds->update($world, $request->validated()))]);
+    }
+
+    public function destroy(Request $request, World $world): JsonResponse
+    {
+        /** @var ServiceIdentity|null $identity */
+        $identity = $request->attributes->get('identity');
+        if ($identity === null || Gate::forUser($identity)->denies('manage', $world)) {
+            abort(403);
+        }
+        $world->delete(); // soft delete + каскад персон/локаций (FK cascade)
+
+        return response()->json(null, 204);
+    }
+}

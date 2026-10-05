@@ -1,0 +1,56 @@
+<script setup lang="ts">
+import { computed, nextTick, ref } from 'vue';
+
+defineProps<{ streaming: boolean; queuedCount: number }>();
+const emit = defineEmits<{ send: [content: string]; stop: [] }>();
+
+const draft = ref('');
+const textarea = ref<HTMLTextAreaElement | null>(null);
+const MAX = 8000;
+
+const remaining = computed(() => MAX - draft.value.length);
+
+async function autosize(): Promise<void> {
+  await nextTick();
+  const el = textarea.value;
+  if (!el) return;
+  el.style.height = 'auto';
+  el.style.height = `${Math.min(el.scrollHeight, 220)}px`;
+}
+
+function submit(): void {
+  const content = draft.value.trim();
+  if (content === '' || content.length > MAX) return;
+  emit('send', content);
+  draft.value = '';
+  void autosize();
+}
+</script>
+
+<template>
+  <div class="border-t border-edge bg-canvas/80 p-3">
+    <p v-if="queuedCount > 0" class="pb-1.5 text-xs text-amber-400">
+      В очереди: {{ queuedCount }} — отправится следом за текущим ответом.
+    </p>
+    <div class="card flex items-end gap-2 p-2">
+      <button class="btn-ghost px-2 py-1.5" disabled title="Прикрепить файл — v2 (TICKET-023+)">📎</button>
+      <textarea
+        ref="textarea"
+        v-model="draft"
+        rows="1"
+        class="max-h-[220px] flex-1 resize-none bg-transparent px-1 py-1.5 text-sm outline-none"
+        placeholder="Опишите действие или реплику… (Enter — отправить, Shift+Enter — новая строка)"
+        aria-label="Сообщение"
+        @input="autosize"
+        @keydown.enter.exact.prevent="submit"
+      />
+      <button class="btn-ghost px-2 py-1.5" disabled title="Голосовой ввод — v2">🎤</button>
+      <button v-if="streaming" class="btn-ghost border-rose-500/50 text-rose-400" @click="emit('stop')">■ Stop</button>
+      <button v-else class="btn-primary" :disabled="draft.trim() === ''" @click="submit">Отправить</button>
+    </div>
+    <div class="flex items-center justify-between px-1 pt-1 text-[11px] text-muted">
+      <span>Мир реагирует на ваши слова — попробуйте «иду в тёмный лес».</span>
+      <span :class="{ 'text-rose-400': remaining < 500 }">{{ remaining }}</span>
+    </div>
+  </div>
+</template>

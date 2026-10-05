@@ -1,0 +1,113 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+import AppShell from '@/components/AppShell.vue';
+import EmptyState from '@/components/EmptyState.vue';
+import { useAuthStore } from '@/stores/auth';
+import { useUiStore } from '@/stores/ui';
+import { api, apiErrorMessage } from '@/api/client';
+
+const auth = useAuthStore();
+const ui = useUiStore();
+
+const name = ref(auth.user?.name ?? '');
+const newPersonaName = ref('');
+const newPersonaDetails = ref('');
+const saving = ref(false);
+
+onMounted(() => void auth.loadPersonas());
+
+async function saveProfile(): Promise<void> {
+  saving.value = true;
+  try {
+    const { data } = await api.patch<{ data: { user: typeof auth.user } }>('/me', { name: name.value });
+    if (data.data.user) {
+      auth.user = data.data.user;
+      ui.toast('Профиль сохранён', 'success');
+    }
+  } catch (error) {
+    ui.toast(apiErrorMessage(error), 'error');
+  } finally {
+    saving.value = false;
+  }
+}
+
+async function addPersona(): Promise<void> {
+  if (newPersonaName.value.trim().length < 2 || newPersonaDetails.value.trim().length < 2) {
+    ui.toast('Имя и описание персоны — минимум 2 символа.', 'error');
+    return;
+  }
+  try {
+    await auth.createPersona(newPersonaName.value.trim(), newPersonaDetails.value.trim());
+    newPersonaName.value = '';
+    newPersonaDetails.value = '';
+    ui.toast('Персона добавлена — она подставится в новые чаты.', 'success');
+  } catch (error) {
+    ui.toast(apiErrorMessage(error), 'error');
+  }
+}
+</script>
+
+<template>
+  <AppShell>
+    <template #header>
+      <h1 class="truncate text-sm font-semibold">Настройки</h1>
+    </template>
+
+    <div class="mx-auto max-w-2xl space-y-5 overflow-y-auto p-4">
+      <section class="card p-4">
+        <h2 class="font-semibold">Профиль</h2>
+        <label class="mt-3 block text-sm">Имя
+          <input v-model="name" class="input mt-1" minlength="2" />
+        </label>
+        <p class="mt-2 text-sm text-muted">Тариф: <span class="chip">{{ auth.user?.plan === 'pro' ? 'Pro' : 'Free' }}</span></p>
+        <button class="btn-primary mt-3" :disabled="saving" @click="saveProfile">{{ saving ? 'Сохраняем…' : 'Сохранить' }}</button>
+      </section>
+
+      <section class="card p-4">
+        <h2 class="font-semibold">Возрастное подтверждение</h2>
+        <p class="mt-1 text-sm text-muted">Нужно для NSFW-миров. Подтвердите, что вам 18+.</p>
+        <button v-if="!auth.user?.age_confirmed" class="btn-ghost mt-3" @click="auth.confirmAge(); ui.toast('Возраст подтверждён', 'success')">
+          Мне 18+ — включить NSFW-миры
+        </button>
+        <p v-else class="mt-2 text-sm text-emerald-400">✓ Подтверждено</p>
+      </section>
+
+      <section class="card p-4">
+        <h2 class="font-semibold">Мои персоны ({{ auth.personas.length }})</h2>
+        <p class="mt-1 text-sm text-muted">Кем вы являетесь в чатах: имя, вайб, бэкстори. Default-персона подставляется в новые чаты.</p>
+
+        <ul class="mt-3 space-y-2">
+          <li v-for="persona in auth.personas" :key="persona.id" class="flex items-start gap-3 rounded-xl border border-edge p-3">
+            <div class="min-w-0 flex-1">
+              <p class="font-medium">
+                {{ persona.name }}
+                <span v-if="persona.is_default" class="chip ml-1">default</span>
+              </p>
+              <p class="text-sm text-muted">{{ persona.details }}</p>
+            </div>
+            <button v-if="!persona.is_default" class="text-xs text-accent" @click="auth.makeDefaultPersona(persona.id)">Сделать default</button>
+            <button class="text-muted hover:text-rose-400" aria-label="Удалить персону" @click="auth.deletePersona(persona.id)">×</button>
+          </li>
+          <li v-if="!auth.personas.length" class="text-sm text-muted">Пока нет персон — добавьте первую ниже.</li>
+        </ul>
+
+        <div class="mt-3 space-y-2 rounded-xl border border-dashed border-edge p-3">
+          <input v-model="newPersonaName" class="input" maxlength="100" placeholder="Имя (например: Странник)" aria-label="Имя персоны" />
+          <textarea v-model="newPersonaDetails" class="input min-h-16" maxlength="2000" placeholder="Кто вы: характер, стиль, бэкстори" aria-label="Описание персоны" />
+          <button class="btn-primary" @click="addPersona">Добавить персону</button>
+        </div>
+      </section>
+
+      <section class="card p-4">
+        <h2 class="font-semibold">Аккаунт</h2>
+        <button class="btn-ghost mt-2 border-rose-500/40 text-rose-400" @click="auth.logout()">Выйти</button>
+      </section>
+
+      <EmptyState
+        title="BYOK — скоро"
+        description="Свой API-ключ (v2) появится в этом разделе: подключите OpenAI-совместимый провайдер и платите только за использование."
+        icon="🔑"
+      />
+    </div>
+  </AppShell>
+</template>

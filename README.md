@@ -1,0 +1,97 @@
+# AI-Chat RPG — запуск стенда за 5 минут (TICKET-001)
+
+Монорепо микросервисов Laravel: gateway (8080), auth (8081), world (8082),
+chat (8083), ai-orchestrator (8084), realtime/Reverb (8085), фронт (5173, Sprint 3).
+
+## Требования
+
+Docker + Docker Compose v2. Больше ничего ставить не нужно (PHP/Composer живут в контейнерах).
+
+## Запуск
+
+```bash
+make up          # postgres+redis+mailhog+все php-сервисы Sprint 0
+make health      # проверить /health на 8080/8081/8095
+```
+
+Полный стенд с очередями и фронтендом:
+
+```bash
+make up-all      # профили sprint2 (Horizon) + frontend (Vite :5173)
+open http://localhost:5173   # демо: user@demo.local / password123
+```
+
+Первый старт долгий (сборка PHP-образа ~3–5 мин). Повторный `make up` идемпотентен.
+
+Проверка по контракту TICKET-001:
+
+```bash
+curl localhost:8080/health  # {"status":"ok","service":"gateway"}
+curl localhost:8081/health  # {"status":"ok","service":"auth-service"}
+curl localhost:8082/health  # world-service (заглушка до Sprint 1)
+curl localhost:8083/health  # chat-service (заглушка до Sprint 2)
+curl localhost:8084/health  # ai-orchestrator (заглушка до Sprint 2)
+curl localhost:8095/health  # realtime-service (WS — 8085)
+curl localhost:8080/health/deep  # связность gateway→сервисы (неблокирующе, 2с)
+open http://localhost:8080/docs   # OpenAPI gateway
+open http://localhost:5173        # SPA (профиль frontend)
+```
+
+Демо-юзеры (после `make seed`): `admin@demo.local` / `user@demo.local`, пароль `password123`.
+
+## Полезное
+
+```bash
+make down        # остановить (данные в volumes pgdata/redisdata)
+make logs        # логи всех сервисов
+make ps          # статусы
+make test        # тесты auth-service
+make migrate     # миграции всех сервисов
+make seed        # демо-сиды auth
+make shell-auth  # шелл в auth-service
+docker compose -f infra/docker-compose.yml --profile media up -d minio  # S3 (нужен к Sprint 1)
+```
+
+## Конфигурация
+
+Секреты только из env. Скопируй `.env.example` → `.env` в папке сервиса
+(`make up` делает это сам), замени `change-me-*`. В репо коммитятся только
+`.env.example`. Проверка перед Done:
+
+```bash
+grep -riE "sk-[a-z0-9]{10,}|AKIA[0-9A-Z]{16}|BEGIN .*PRIVATE KEY" infra/ --include="*.yml" --include="*.env*" --include="*.md"
+```
+
+## Reconnect-гайд для фронта (TICKET-004)
+
+WebSocket (Reverb) рвётся — это нормально. После переподключения фронт обязан
+сделать ресинк: `GET /api/v1/chats/{id}` и переподписаться на `private-chat.{id}`.
+Заготовка клиента: `frontend/src/composables/useEcho.ts`. Контракт событий заморожен:
+`infra/EVENTS.md` (переименование без согласования backend+frontend запрещено).
+
+## Новый сервис за час
+
+Шаблон строфы compose: `infra/SERVICE_TEMPLATE.yml`. Плюс строка в Makefile
+(`shell-<service>`) и `.env.example` в папке сервиса.
+
+## Новая архитектурная деталь Sprint 2
+
+Очереди и Horizon живут в **chat-service** (владелец `chat_db`), ai-orchestrator — LLM-шлюз
+(`/internal/llm/*`, провайдеры/reтраи/`ai_requests`). Поднять воркер: `docker compose -f infra/docker-compose.yml --profile sprint2 up -d horizon`.
+Провайдер по умолчанию — `AI_PROVIDER=fake` (детерминированные ответы без ключей).
+
+## Известные отклонения Sprint 0-2
+
+- Laravel 12 вместо 11 из спеки: ветка 11.x EOL, Composer блокирует её установку
+  security-advisories (PKSA-*). API/очереди/Reverb-совместимы, PHP 8.3 соблюдён.
+- MinIO за профилем `media`: registry Docker Hub 05.10.2026 не отдаёт образ `minio/minio`;
+  аватары/обложки пока на локальном `public`-диске (`AVATAR_DISK`).
+- Job'ы генерации — в chat-service (см. выше), а не в ai-orchestrator: сохраняет
+  изоляцию БД и не требует кросс-сервисного шаринга классов job'ов.
+- WS end-to-end (коннект с токеном участника) — в TICKET-018: каналы/события готовы,
+  chat-service broadcast пока пишет в лог (`BROADCAST_CONNECTION`).
+- Фронтенд (Sprint 3): shadcn-vue не подключён (интерактивный CLI недоступен в среде сборки) —
+  примитивы сделаны на Tailwind-токенах; `system_prompt` live-превью в визарде собирается
+  на клиенте (008-preview требует существующий мир/персону); `context_estimate` usage-бара
+  считается на клиенте. Lighthouse/валидный HTML и живой браузерный прогон — ручной шаг
+  (`npm run typecheck && npm run lint && npm run build`, затем `make up-all`).

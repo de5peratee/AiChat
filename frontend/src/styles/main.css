@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --canvas: 248 250 252;
+    --surface: 255 255 255;
+    --edge: 226 232 240;
+    --ink: 15 23 42;
+    --muted: 100 116 139;
+    --accent: 124 58 237;
+    --accent-2: 217 70 239;
+  }
+
+  .dark {
+    --canvas: 2 6 23;
+    --surface: 15 23 42;
+    --edge: 30 41 59;
+    --ink: 226 232 240;
+    --muted: 148 163 184;
+    --accent: 139 92 246;
+    --accent-2: 232 121 249;
+  }
+
+  html,
+  body,
+  #app {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+  }
+
+  *:focus-visible {
+    @apply outline-none ring-2 ring-accent/70 ring-offset-2 ring-offset-canvas;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn text-white;
+    background-image: linear-gradient(135deg, rgb(var(--accent)), rgb(var(--accent-2)));
+  }
+  .btn-ghost {
+    @apply btn border border-edge bg-surface hover:bg-edge/40;
+  }
+  .input {
+    @apply w-full rounded-xl border border-edge bg-surface px-3 py-2 text-sm placeholder:text-muted/70 focus:border-accent;
+  }
+  .card {
+    @apply rounded-2xl border border-edge bg-surface;
+  }
+  .chip {
+    @apply inline-flex items-center rounded-full border border-edge px-2 py-0.5 text-xs text-muted;
+  }
+
+  .prose-chat {
+    @apply text-sm leading-relaxed;
+  }
+  .prose-chat p {
+    @apply my-2 whitespace-pre-wrap;
+  }
+  .prose-chat h1,
+  .prose-chat h2,
+  .prose-chat h3 {
+    @apply mb-1.5 mt-3 font-semibold;
+  }
+  .prose-chat ul,
+  .prose-chat ol {
+    @apply my-2 list-inside space-y-1 pl-2;
+  }
+  .prose-chat ul {
+    @apply list-disc;
+  }
+  .prose-chat ol {
+    @apply list-decimal;
+  }
+  .prose-chat code {
+    @apply rounded bg-edge/60 px-1 py-0.5 font-mono text-[0.85em];
+  }
+  .prose-chat pre {
+    @apply my-2 overflow-x-auto rounded-xl border border-edge bg-canvas p-3;
+  }
+  .prose-chat pre code {
+    @apply bg-transparent p-0;
+  }
+  .prose-chat blockquote {
+    @apply my-2 border-l-2 border-accent/60 pl-3 text-muted;
+  }
+  .prose-chat a {
+    @apply text-accent underline underline-offset-2;
+  }
+}

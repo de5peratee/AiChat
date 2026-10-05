@@ -1,0 +1,260 @@
+<script setup lang="ts">
+import { computed, onMounted, reactive, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import AppShell from '@/components/AppShell.vue';
+import ModalDialog from '@/components/ModalDialog.vue';
+import EmptyState from '@/components/EmptyState.vue';
+import { useWorldsStore } from '@/stores/worlds';
+import { useChatStore } from '@/stores/chat';
+import { useAuthStore } from '@/stores/auth';
+import { useUiStore } from '@/stores/ui';
+import { api, apiErrorMessage } from '@/api/client';
+import type { Chat } from '@/api/types';
+
+const route = useRoute();
+const router = useRouter();
+const worlds = useWorldsStore();
+const chats = useChatStore();
+const auth = useAuthStore();
+const ui = useUiStore();
+
+const worldId = computed(() => Number(route.params.id));
+const tab = ref<'locations' | 'lore' | 'personas' | 'prompts' | 'chats'>('locations');
+const shareOpen = ref(false);
+const shareUrl = ref('');
+const editOpen = ref(false);
+const personaForChat = ref<number | null>(null);
+
+const editDraft = reactive<{
+  title: string; tagline: string; description: string; rules: string;
+  visibility: 'private' | 'public' | 'unlisted'; tone: string;
+}>({ title: '', tagline: '', description: '', rules: '', visibility: 'private', tone: 'epic' });
+
+const isOwner = computed(() => worlds.current?.owner_id === auth.user?.id);
+const worldChats = computed(() => chats.chats.filter((c) => c.world_id === worldId.value));
+
+onMounted(async () => {
+  await worlds.open(worldId.value);
+  await Promise.all([worlds.loadPersonas(worldId.value), worlds.loadLocations(worldId.value), worlds.loadLore(worldId.value), worlds.loadTemplates(), chats.loadChats(false, worldId.value)]);
+  if (worlds.current) {
+    Object.assign(editDraft, {
+      title: worlds.current.title,
+      tagline: worlds.current.tagline ?? '',
+      description: worlds.current.description,
+      rules: worlds.current.rules ?? '',
+      visibility: worlds.current.visibility,
+      tone: worlds.current.tone,
+    });
+    personaForChat.value = worlds.personas[0]?.id ?? null;
+  }
+});
+
+async function saveEdit(): Promise<void> {
+  try {
+    await worlds.update(worldId.value, { ...editDraft });
+    editOpen.value = false;
+    ui.toast('Мир обновлён', 'success');
+  } catch (error) {
+    ui.toast(apiErrorMessage(error), 'error');
+  }
+}
+
+async function fork(): Promise<void> {
+  try {
+    const copy = await worlds.fork(worldId.value);
+    ui.toast('Копия создана — она приватная.', 'success');
+    await router.push({ name: 'world-detail', params: { id: copy.id } });
+  } catch (error) {
+    ui.toast(apiErrorMessage(error), 'error');
+  }
+}
+
+async function openShare(): Promise<void> {
+  try {
+    const share = await worlds.share(worldId.value, 'fork');
+    shareUrl.value = `${window.location.origin}/s/${share.token}`;
+    shareOpen.value = true;
+  } catch (error) {
+    ui.toast(apiErrorMessage(error), 'error');
+  }
+}
+
+async function copyShare(): Promise<void> {
+  await navigator.clipboard.writeText(shareUrl.value);
+  ui.toast('Ссылка скопирована', 'success');
+}
+
+async function startChat(): Promise<void> {
+  try {
+    const { data } = await api.post<{ data: Chat }>('/chats', { world_id: worldId.value, persona_id: personaForChat.value });
+    await router.push({ name: 'chat', params: { id: data.data.id } });
+  } catch (error) {
+    ui.toast(apiErrorMessage(error), 'error');
+  }
+}
+
+async function remove(): Promise<void> {
+  if (!window.confirm('Удалить мир? Чаты этого мира также будут удалены.')) return;
+  await worlds.remove(worldId.value);
+  await router.push('/worlds');
+}
+</script>
+
+<template>
+  <AppShell>
+    <template #header>
+      <h1 class="truncate text-sm font-semibold">{{ worlds.current?.title ?? 'Мир' }}</h1>
+    </template>
+
+    <div class="h-full overflow-y-auto">
+      <header class="border-b border-edge">
+        <div class="relative h-44 bg-gradient-to-br from-accent/30 via-accent-2/20 to-surface">
+          <img v-if="worlds.current?.cover_image_url" :src="worlds.current.cover_image_url" alt="" class="h-full w-full object-cover" />
+        </div>
+        <div class="p-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-xl font-semibold">{{ worlds.current?.title }}</h1>
+            <span class="chip">{{ worlds.current?.genre }}</span>
+            <span class="chip">тон: {{ worlds.current?.tone }}</span>
+            <span v-if="worlds.current?.nsfw" class="rounded-full bg-rose-600/90 px-2 py-0.5 text-xs text-white">18+</span>
+          </div>
+          <p v-if="worlds.current?.tagline" class="mt-1 text-muted">{{ worlds.current.tagline }}</p>
+          <div class="mt-2 flex flex-wrap gap-1">
+            <span v-for="tag in worlds.current?.tags ?? []" :key="tag" class="chip">{{ tag }}</span>
+          </div>
+          <div class="mt-4 flex flex-wrap items-center gap-2">
+            <select v-if="worlds.personas.length" v-model.number="personaForChat" class="input max-w-48" aria-label="Персона для чата">
+              <option v-for="persona in worlds.personas" :key="persona.id" :value="persona.id">{{ persona.name }}</option>
+            </select>
+            <button class="btn-primary" @click="startChat">Начать чат</button>
+            <template v-if="isOwner">
+              <button class="btn-ghost" @click="editOpen = true">✏️ Редактировать</button>
+              <button class="btn-ghost" @click="openShare">🔗 Share</button>
+              <button class="btn-ghost border-rose-500/40 text-rose-400" @click="remove">Удалить</button>
+            </template>
+            <button class="btn-ghost" @click="fork">⑂ Форк</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="flex gap-1 border-b border-edge px-4 pt-2" role="tablist">
+        <button
+          v-for="t in [
+            { key: 'locations', label: 'Локации' },
+            { key: 'lore', label: 'Лор-записи' },
+            { key: 'personas', label: 'Персоны' },
+            { key: 'prompts', label: 'Промты' },
+            { key: 'chats', label: 'Чаты' },
+          ] as const"
+          :key="t.key"
+          role="tab"
+          :aria-selected="tab === t.key"
+          class="rounded-t-lg px-3 py-2 text-sm"
+          :class="tab === t.key ? 'bg-surface text-ink' : 'text-muted hover:text-ink'"
+          @click="tab = t.key"
+        >
+          {{ t.label }}
+        </button>
+      </div>
+
+      <div class="p-4">
+        <template v-if="tab === 'locations'">
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div v-for="location in worlds.locations" :key="location.id" class="card p-3">
+              <h3 class="text-sm font-medium">{{ location.name }} <span v-if="location.is_start" class="chip">старт</span></h3>
+              <p class="mt-1 line-clamp-3 text-xs text-muted">{{ location.description }}</p>
+            </div>
+          </div>
+          <EmptyState v-if="!worlds.locations.length" title="Локаций пока нет" description="Добавьте локации — мир будет двигать карту по ходу диалога." icon="🗺️" />
+        </template>
+
+        <template v-else-if="tab === 'lore'">
+          <div class="space-y-2">
+            <div v-for="entry in worlds.lore" :key="entry.id" class="card p-3">
+              <h3 class="text-sm font-medium">
+                {{ entry.title }}
+                <span v-if="entry.always_on" class="chip ml-1">always</span>
+                <span v-if="!entry.enabled" class="chip ml-1">выкл</span>
+              </h3>
+              <p class="mt-1 text-sm text-muted">{{ entry.content }}</p>
+              <p class="mt-1 text-xs text-muted">ключи: {{ entry.keywords.join(', ') }}</p>
+            </div>
+          </div>
+          <EmptyState v-if="!worlds.lore.length" title="Лор-записей нет" description="Ключевые слова подмешивают факты в контекст без лишних токенов." icon="📜" />
+        </template>
+
+        <template v-else-if="tab === 'personas'">
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div v-for="persona in worlds.personas" :key="persona.id" class="card p-3">
+              <h3 class="font-medium">{{ persona.name }}</h3>
+              <p v-if="persona.tagline" class="text-sm text-muted">{{ persona.tagline }}</p>
+              <p class="mt-1 line-clamp-3 text-sm">{{ persona.description }}</p>
+              <div class="mt-2 flex flex-wrap gap-1">
+                <span v-for="tag in persona.tags" :key="tag" class="chip">{{ tag }}</span>
+              </div>
+            </div>
+          </div>
+          <EmptyState v-if="!worlds.personas.length" title="Персон нет" description="Создайте NPC — с ним и будет говорить пользователь." icon="🎭" />
+        </template>
+
+        <template v-else-if="tab === 'prompts'">
+          <div class="space-y-2">
+            <div v-for="template in worlds.templates" :key="template.id" class="card p-3">
+              <h3 class="text-sm font-medium">
+                {{ template.name }}
+                <span v-if="template.is_system" class="chip ml-1">системный</span>
+              </h3>
+              <p class="mt-1 text-xs text-muted">temp {{ template.temperature }} · top_p {{ template.top_p }} · {{ template.model }} · {{ template.max_tokens }} токенов</p>
+            </div>
+          </div>
+        </template>
+
+        <template v-else>
+          <div class="space-y-2">
+            <RouterLink
+              v-for="item in worldChats"
+              :key="item.id"
+              :to="{ name: 'chat', params: { id: item.id } }"
+              class="card flex items-center justify-between p-3 hover:border-accent/60"
+            >
+              <span class="truncate text-sm">{{ item.title }}</span>
+              <span class="text-xs text-muted">{{ item.persona_name }}</span>
+            </RouterLink>
+          </div>
+          <EmptyState v-if="!worldChats.length" title="Чатов ещё нет" description="Начните первый диалог в этом мире." icon="💬" />
+        </template>
+      </div>
+    </div>
+
+    <ModalDialog :open="editOpen" title="Редактировать мир" @close="editOpen = false">
+      <div class="space-y-3">
+        <label class="block text-sm">Название <input v-model="editDraft.title" class="input mt-1" /></label>
+        <label class="block text-sm">Tagline <input v-model="editDraft.tagline" class="input mt-1" maxlength="120" /></label>
+        <label class="block text-sm">Описание <textarea v-model="editDraft.description" class="input mt-1 min-h-24" /></label>
+        <label class="block text-sm">Правила <textarea v-model="editDraft.rules" class="input mt-1 min-h-16" /></label>
+        <label class="block text-sm">Видимость
+          <select v-model="editDraft.visibility" class="input mt-1">
+            <option value="private">Приватный</option>
+            <option value="public">Публичный</option>
+            <option value="unlisted">По ссылке</option>
+          </select>
+        </label>
+        <button class="btn-primary w-full" @click="saveEdit">Сохранить</button>
+      </div>
+    </ModalDialog>
+
+    <Teleport to="body">
+      <div v-if="shareOpen" class="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" @mousedown.self="shareOpen = false">
+        <div class="card w-full max-w-md p-5">
+          <h2 class="font-semibold">Публичная ссылка</h2>
+          <p class="mt-1 text-sm text-muted">Мир откроется read-only; получатели смогут форкнуть его себе.</p>
+          <div class="mt-3 flex gap-2">
+            <input :value="shareUrl" readonly class="input" aria-label="Ссылка на мир" />
+            <button class="btn-primary shrink-0" @click="copyShare()">Копировать</button>
+          </div>
+          <button class="btn-ghost mt-3 w-full" @click="shareOpen = false">Закрыть</button>
+        </div>
+      </div>
+    </Teleport>
+  </AppShell>
+</template>

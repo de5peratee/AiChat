@@ -1,0 +1,79 @@
+<script setup lang="ts">
+import { ref } from 'vue';
+import type { MemoryPin } from '@/api/types';
+
+const props = defineProps<{
+  open: boolean;
+  pins: MemoryPin[];
+  summary: string | null;
+}>();
+const emit = defineEmits<{
+  close: [];
+  addPin: [content: string];
+  deletePin: [id: number];
+  saveSummary: [text: string];
+}>();
+
+const newPin = ref('');
+const summaryDraft = ref(props.summary ?? '');
+const editingSummary = ref(false);
+
+function addPin(): void {
+  if (newPin.value.trim() === '') return;
+  emit('addPin', newPin.value.trim());
+  newPin.value = '';
+}
+
+function saveSummary(): void {
+  emit('saveSummary', summaryDraft.value);
+  editingSummary.value = false;
+}
+</script>
+
+<template>
+  <Teleport to="body">
+    <Transition enter-active-class="transition duration-200" enter-from-class="translate-x-full" leave-active-class="transition duration-200" leave-to-class="translate-x-full">
+      <div v-if="open" class="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-edge bg-surface shadow-2xl">
+        <header class="flex items-center justify-between border-b border-edge p-4">
+          <h2 class="font-semibold">🧠 Память чата</h2>
+          <button class="text-muted hover:text-ink" aria-label="Закрыть" @click="emit('close')">×</button>
+        </header>
+
+        <div class="min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
+          <section>
+            <h3 class="text-xs uppercase tracking-wide text-muted">Пины-факты ({{ pins.length }}/30)</h3>
+            <p class="mt-1 text-xs text-muted">Короткие факты всегда попадают в контекст — герой их «помнит».</p>
+            <form class="mt-2 flex gap-2" @submit.prevent="addPin">
+              <input v-model="newPin" class="input" maxlength="500" placeholder="Например: у героя есть факел" aria-label="Новый пин" />
+              <button class="btn-primary shrink-0" type="submit">+</button>
+            </form>
+            <ul class="mt-2 space-y-1">
+              <li v-for="pin in pins" :key="pin.id" class="flex items-start gap-2 rounded-lg border border-edge px-3 py-2 text-sm">
+                <span v-if="pin.is_ai" title="Предложено ИИ">✨</span>
+                <span class="flex-1">{{ pin.content }}</span>
+                <button class="text-muted hover:text-rose-400" aria-label="Удалить пин" @click="emit('deletePin', pin.id)">×</button>
+              </li>
+              <li v-if="!pins.length" class="text-xs text-muted">Пока пусто. Добавьте факт или дождитесь предложений от ИИ.</li>
+            </ul>
+          </section>
+
+          <section>
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs uppercase tracking-wide text-muted">Хроника (summary)</h3>
+              <button class="text-xs text-accent" @click="editingSummary = !editingSummary">
+                {{ editingSummary ? 'Отмена' : 'Редактировать' }}
+              </button>
+            </div>
+            <template v-if="editingSummary">
+              <textarea v-model="summaryDraft" class="input mt-2 min-h-32" aria-label="Хроника чата" />
+              <button class="btn-primary mt-2" @click="saveSummary">Сохранить</button>
+            </template>
+            <p v-else class="mt-1 whitespace-pre-wrap text-sm text-muted">
+              {{ summary || 'Хроника появится после 20 сообщений — старые сцены сжимаются автоматически.' }}
+            </p>
+          </section>
+        </div>
+      </div>
+    </Transition>
+  </Teleport>
+</template>

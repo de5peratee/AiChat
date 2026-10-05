@@ -1,0 +1,193 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Jobs;
+
+use App\Events\MessageChunk;
+use App\Events\MessageCompleted;
+use App\Llm\LlmClient;
+use App\Models\Chat;
+use App\Models\Message;
+use App\Services\ChatContextBuilder;
+use App\Streaming\StreamChannel;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Throwable;
+
+/**
+ * Главный job генерации ответа (TICKET-015):
+ * контекст → стрим LLM → чанки в StreamChannel + broadcast → сохранение ассистента →
+ * триггеры DetectLocation (016) и SummarizeChat (017).
+ *
+ * Цепочка: генерации одного чата строго последовательны (Redis-лок gen:{chatId}),
+ * поэтому сообщение, отправленное во время стрима, дождётся своей очереди.
+ */
+final class GenerateAiReply implements ShouldQueue
+{
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+    public int $tries = 3;
+
+    /** @var array<int, int> */
+    public array $backoff = [10, 30, 60];
+
+    public function __construct(
+        public readonly int $chatId,
+        public readonly int $userMessageId,
+        public readonly ?int $regenerateOfId = null,
+    ) {
+        $this->onQueue('ai-replies');
+    }
+
+    public function handle(ChatContextBuilder $builder, LlmClient $llm, StreamChannel $channel): void
+    {
+        $chat = Chat::find($this->chatId);
+        $userMessage = Message::find($this->userMessageId);
+        if ($chat === null || $userMessage === null) {
+            return;
+        }
+
+        Cache::lock("gen:{$chat->id}", 180)->block(180, function () use ($chat, $userMessage, $builder, $llm, $channel): void {
+            $this->generate($chat, $userMessage, $builder, $llm, $channel);
+        });
+    }
+
+    public function failed(Throwable $e): void
+    {
+        Log::error('GenerateAiReply failed', [
+            'chat_id' => $this->chatId,
+            'message_id' => $this->userMessageId,
+            'error' => $e->getMessage(),
+        ]);
+    }
+
+    private function generate(Chat $chat, Message $userMessage, ChatContextBuilder $builder, LlmClient $llm, StreamChannel $channel): void
+    {
+        $regenerating = $this->regenerateOfId !== null;
+        $target = $regenerating ? Message::find($this->regenerateOfId) : null;
+
+        // Идемпотентность: повторный job по тому же сообщению не плодит дубли
+        if (! $regenerating && Message::where('parent_id', $userMessage->id)
+            ->whereNotIn('status', ['superseded', 'failed'])
+            ->exists()) {
+            return;
+        }
+
+        $parentId = $regenerating ? $target?->parent_id : $userMessage->id;
+        if ($parentId === null) {
+            return;
+        }
+
+        $messages = $builder->build($chat, $regenerating ? (int) $parentId : null);
+        $options = $this->options($chat);
+        $clientMessageId = $userMessage->client_message_id;
+
+        $content = '';
+        $failed = false;
+
+        try {
+            foreach ($llm->stream($messages, $options, [
+                'purpose' => 'reply',
+                'chat_id' => $chat->id,
+                'message_id' => $userMessage->id,
+            ]) as $delta) {
+                if (Cache::get("stop:{$chat->id}")) {
+                    Cache::forget("stop:{$chat->id}");
+                    $assistant = $this->saveAssistant($chat, (int) $parentId, $content, 'partial', $options['model']);
+                    $channel->push($clientMessageId, '[DONE]');
+                    broadcast(new MessageCompleted($chat->id, $this->payload($assistant), partial: true));
+
+                    return;
+                }
+
+                $content .= $delta;
+                $channel->push($clientMessageId, (string) json_encode(['delta' => $delta], JSON_UNESCAPED_UNICODE));
+                broadcast(new MessageChunk($chat->id, $clientMessageId, $delta));
+            }
+        } catch (Throwable $e) {
+            $failed = true;
+            $assistant = $this->saveAssistant($chat, (int) $parentId, $content, 'failed', $options['model'], $e->getMessage());
+            $channel->push($clientMessageId, '__ERROR__'.json_encode(['code' => 'llm_error', 'message' => $e->getMessage()]));
+            broadcast(new MessageCompleted($chat->id, $this->payload($assistant)));
+            Log::warning('GenerateAiReply stream failed', ['chat_id' => $chat->id, 'error' => $e->getMessage()]);
+        }
+
+        if ($failed) {
+            return;
+        }
+
+        $assistant = $this->saveAssistant($chat, (int) $parentId, $content, 'done', $options['model']);
+        $channel->push($clientMessageId, '[DONE]');
+        $chat->update(['last_message_at' => now()]);
+        broadcast(new MessageCompleted($chat->id, $this->payload($assistant)));
+
+        if (! $regenerating) {
+            $this->dispatchFollowUps($chat, $assistant);
+        }
+    }
+
+    private function saveAssistant(Chat $chat, int $parentId, string $content, string $status, string $model, ?string $error = null): Message
+    {
+        // 0 — первый ответ на user-сообщение, далее 1,2… (свайпы)
+        $variantIndex = Message::where('parent_id', $parentId)->count();
+
+        return $chat->messages()->create([
+            'role' => 'assistant',
+            'content' => $content === '' ? '…' : $content,
+            'client_message_id' => (string) Str::uuid(),
+            'status' => $status,
+            'parent_id' => $parentId,
+            'variant_index' => $variantIndex,
+            'model_used' => $model,
+            'tokens_out' => (int) ceil(mb_strlen($content) / 4),
+            'error' => $error,
+        ]);
+    }
+
+    private function dispatchFollowUps(Chat $chat, Message $assistant): void
+    {
+        $count = (int) Cache::increment("loccheck:{$chat->id}");
+        if ($count % max(1, (int) config('services.location_check_every')) === 0) {
+            DetectLocation::dispatch($chat->id, $assistant->id);
+        }
+
+        $sinceSummary = $chat->messages()->where('id', '>', (int) ($chat->summary_upto_message_id ?? 0))->count();
+        if ($sinceSummary >= max(1, (int) config('services.summary_every'))) {
+            SummarizeChat::dispatch($chat->id);
+        }
+    }
+
+    /** @return array<string, mixed> */
+    private function options(Chat $chat): array
+    {
+        $params = (array) ($chat->prompt_snapshot['params'] ?? []);
+
+        return [
+            'model' => (string) ($params['model'] ?? config('services.ai_model_default')),
+            'temperature' => (float) ($params['temperature'] ?? 0.8),
+            'top_p' => (float) ($params['top_p'] ?? 1.0),
+            'max_tokens' => (int) ($params['max_tokens'] ?? 1024),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function payload(Message $message): array
+    {
+        return [
+            'id' => $message->id,
+            'chat_id' => $message->chat_id,
+            'role' => $message->role,
+            'content' => $message->content,
+            'status' => $message->status,
+            'variant_index' => $message->variant_index,
+            'parent_id' => $message->parent_id,
+        ];
+    }
+}

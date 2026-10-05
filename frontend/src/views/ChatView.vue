@@ -1,0 +1,309 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import AppShell from '@/components/AppShell.vue';
+import ChatMessage from '@/components/ChatMessage.vue';
+import ChatComposer from '@/components/ChatComposer.vue';
+import RightPanel from '@/components/RightPanel.vue';
+import MemoryDrawer from '@/components/MemoryDrawer.vue';
+import EmptyState from '@/components/EmptyState.vue';
+import LoadingSkeleton from '@/components/LoadingSkeleton.vue';
+import { useChatStore } from '@/stores/chat';
+import { useWorldsStore } from '@/stores/worlds';
+import { useRealtimeStore } from '@/stores/realtime';
+import { useUiStore } from '@/stores/ui';
+import { api, apiErrorMessage } from '@/api/client';
+import type { Chat, ChatMessage as ChatMessageType, MessageVariant } from '@/api/types';
+
+const route = useRoute();
+const router = useRouter();
+const chat = useChatStore();
+const worlds = useWorldsStore();
+const realtime = useRealtimeStore();
+const ui = useUiStore();
+
+const list = ref<HTMLElement | null>(null);
+const showDownButton = ref(false);
+const memoryOpen = ref(false);
+const mobilePanelOpen = ref(false);
+const shareOpen = ref(false);
+const shareUrl = ref('');
+const welcomeDismissed = ref(false);
+
+const chatId = computed(() => Number(route.params.id));
+const visibleMessages = computed(() => chat.messages.filter((m) => m.role !== 'system'));
+const persona = computed(() => worlds.personas.find((p) => p.id === chat.current?.persona_id) ?? null);
+const contextTokens = computed(() => {
+  const messagesTokens = chat.messages.reduce((sum, m) => sum + Math.ceil(m.content.length / 4), 0);
+  const systemTokens = Math.ceil((chat.current?.prompt_snapshot?.rendered_system.length ?? 0) / 4);
+  return messagesTokens + systemTokens;
+});
+const contextLimit = 8192;
+const showWelcomeBack = computed(() => {
+  if (welcomeDismissed.value || !chat.summary || !chat.current?.last_message_at) return false;
+  const pause = Date.now() - new Date(chat.current.last_message_at).getTime();
+  return pause > 24 * 3600 * 1000;
+});
+const quickReplies = computed(() =>
+  visibleMessages.value.length <= 1 ? ['Осмотреться', 'Кто здесь?', 'Расскажи о мире'] : [],
+);
+
+onMounted(async () => {
+  await chat.openChat(chatId.value);
+  if (chat.current) {
+    void worlds.loadLocations(chat.current.world_id);
+    void worlds.loadPersonas(chat.current.world_id);
+    void worlds.loadTemplates();
+    void worlds.open(chat.current.world_id).catch(() => undefined);
+    realtime.subscribeChat(chatId.value, resync);
+  }
+  await nextTick();
+  scrollToBottom();
+});
+
+onBeforeUnmount(() => {
+  realtime.unsubscribe();
+  chat.stopStream();
+});
+
+watch(
+  () => route.params.id,
+  async (value) => {
+    if (!value) return;
+    await chat.openChat(Number(value));
+    realtime.subscribeChat(Number(value), resync);
+    await nextTick();
+    scrollToBottom();
+  },
+);
+
+watch(
+  () => [chat.messages.length, chat.streaming?.text.length],
+  async () => {
+    await nextTick();
+    if (!showDownButton.value) scrollToBottom();
+  },
+);
+
+function resync(): void {
+  if (chat.current) void chat.loadMessages(chat.current.id);
+}
+
+function scrollToBottom(): void {
+  const el = list.value;
+  if (el) el.scrollTop = el.scrollHeight;
+}
+
+function onScroll(): void {
+  const el = list.value;
+  if (!el) return;
+  showDownButton.value = el.scrollHeight - el.scrollTop - el.clientHeight > 160;
+}
+
+function variantsFor(message: ChatMessageType): { list: MessageVariant[]; selected: number | null } | null {
+  const groupId = message.parent_id ?? message.id;
+  const list2 = chat.variants[groupId];
+  if (!list2?.length) return null;
+  return { list: list2, selected: chat.selectedVariant[groupId] ?? null };
+}
+
+async function ensureVariants(message: ChatMessageType): Promise<void> {
+  const groupId = message.parent_id ?? message.id;
+  if (!chat.variants[groupId] && (message.variants_count ?? 0) > 1) {
+    await chat.loadVariants(message.id, groupId);
+  }
+}
+
+async function updateChat(payload: Record<string, unknown>): Promise<void> {
+  if (!chat.current) return;
+  try {
+    const { data } = await api.patch<{ data: Chat }>(`/chats/${chat.current.id}`, payload);
+    chat.current = data.data;
+    ui.toast('Настройки ответа обновлены для следующих сообщений.', 'success');
+  } catch (error) {
+    ui.toast(apiErrorMessage(error), 'error');
+  }
+}
+
+async function openShare(): Promise<void> {
+  try {
+    const share = await chat.shareChat();
+    shareUrl.value = `${window.location.origin}/shared/chats/${share.token}`;
+    shareOpen.value = true;
+  } catch (error) {
+    ui.toast(apiErrorMessage(error), 'error');
+  }
+}
+
+async function forkMessage(messageId: number): Promise<void> {
+  try {
+    const newId = await chat.forkMessage(messageId);
+    await chat.loadChats();
+    await router.push({ name: 'chat', params: { id: newId } });
+  } catch (error) {
+    ui.toast(apiErrorMessage(error), 'error');
+  }
+}
+
+async function copyShare(): Promise<void> {
+  await navigator.clipboard.writeText(shareUrl.value);
+  ui.toast('Ссылка скопирована', 'success');
+}
+
+async function send(content: string): Promise<void> {
+  await chat.sendMessage(content);
+}
+</script>
+
+<template>
+  <AppShell>
+    <template #header>
+      <div class="flex min-w-0 items-center gap-2">
+        <h1 class="truncate text-sm font-semibold">{{ chat.current?.title ?? 'Чат' }}</h1>
+        <span v-if="chat.current?.world_title" class="chip hidden sm:inline-flex">{{ chat.current.world_title }}</span>
+        <span v-if="chat.current?.current_location" class="hidden text-xs text-muted md:inline">📍 {{ chat.current.current_location.name }}</span>
+      </div>
+    </template>
+
+    <div class="flex h-full">
+      <section class="relative flex min-w-0 flex-1 flex-col">
+        <div class="flex items-center gap-2 border-b border-edge px-3 py-2">
+          <div class="flex items-center gap-1.5 text-xs text-muted" :title="`Оценка контекста: ~${contextTokens} / ${contextLimit} токенов`">
+            <span>контекст</span>
+            <div class="h-1.5 w-24 overflow-hidden rounded-full bg-edge/60">
+              <div
+                class="h-full"
+                :class="contextTokens / contextLimit > 0.8 ? 'bg-amber-400' : 'bg-accent'"
+                :style="{ width: `${Math.min(100, (contextTokens / contextLimit) * 100)}%` }"
+              />
+            </div>
+            <span v-if="contextTokens / contextLimit > 0.8">скоро саммари</span>
+          </div>
+          <button class="btn-ghost ml-auto px-2 py-1 text-xs" @click="openShare">🔗 Share</button>
+          <button class="btn-ghost px-2 py-1 text-xs" @click="chat.exportChat()">⭳ Экспорт</button>
+          <button class="btn-ghost px-2 py-1 text-xs" @click="memoryOpen = true">🧠 Память</button>
+          <button class="btn-ghost px-2 py-1 text-xs lg:hidden" @click="mobilePanelOpen = true">🌍 Мир</button>
+        </div>
+
+        <div
+          v-if="showWelcomeBack"
+          class="flex items-start gap-2 border-b border-accent/30 bg-accent/10 px-4 py-2 text-sm"
+          role="status"
+        >
+          <span class="flex-1">Ранее: {{ (chat.summary ?? '').slice(0, 120) }}…</span>
+          <button class="text-xs text-accent" @click="welcomeDismissed = true">Продолжить</button>
+        </div>
+
+        <div ref="list" class="min-h-0 flex-1 space-y-4 overflow-y-auto p-4" @scroll="onScroll">
+          <LoadingSkeleton v-if="chat.messagesLoading && !visibleMessages.length" :rows="3" />
+
+          <EmptyState
+            v-else-if="!visibleMessages.length"
+            title="Начните историю"
+            description="Персона уже ждёт вас — напишите действие или реплику."
+            icon="✨"
+          />
+
+          <template v-else>
+            <ChatMessage
+              v-for="message in visibleMessages"
+              :key="message.id"
+              :message="message"
+              :streaming-text="chat.streaming && message.id === chat.streaming.assistantMessageId ? chat.streaming.text : null"
+              :variants="variantsFor(message)?.list"
+              :selected-variant-id="variantsFor(message)?.selected ?? null"
+              @rate="chat.rateMessage(message.id, $event)"
+              @unrate="chat.unrateMessage(message.id)"
+              @regenerate="chat.regenerate(message.id)"
+              @edit="chat.editMessage(message.id, $event)"
+              @remove="chat.deleteMessage(message.id)"
+              @fork="forkMessage(message.id)"
+              @select-variant="chat.selectVariant(message.parent_id ?? message.id, $event)"
+              @vue:mounted="ensureVariants(message)"
+            />
+          </template>
+
+          <article v-if="chat.streaming" class="flex flex-col items-start">
+            <div class="max-w-[75%] rounded-2xl border border-edge bg-surface px-4 py-3">
+              <div class="prose-chat">
+                {{ chat.streaming.text }}<span class="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-accent align-middle" />
+              </div>
+            </div>
+            <p class="mt-1 text-xs text-muted">печатает…</p>
+          </article>
+
+          <div v-if="quickReplies.length" class="flex flex-wrap gap-2 pt-2">
+            <button v-for="reply in quickReplies" :key="reply" class="btn-ghost text-xs" @click="send(reply)">{{ reply }}</button>
+          </div>
+        </div>
+
+        <button
+          v-if="showDownButton"
+          class="absolute bottom-28 left-1/2 -translate-x-1/2 rounded-full border border-edge bg-surface px-3 py-1 text-xs shadow-lg"
+          @click="scrollToBottom"
+        >
+          ↓ вниз
+        </button>
+
+        <ChatComposer :streaming="chat.isStreaming" :queued-count="chat.queue.length" @send="send" @stop="chat.stopGeneration()" />
+      </section>
+
+      <div class="hidden lg:block">
+        <RightPanel
+          :chat="chat.current"
+          :world="worlds.current"
+          :persona="persona"
+          :locations="worlds.locations"
+          :events="chat.locationEvents"
+          :templates="worlds.templates"
+          @move="chat.moveToLocation($event)"
+          @update-model="updateChat($event)"
+          @open-memory="memoryOpen = true"
+        />
+      </div>
+
+      <Teleport to="body">
+        <div v-if="mobilePanelOpen" class="fixed inset-0 z-40 flex lg:hidden">
+          <button class="flex-1 bg-black/50" aria-label="Закрыть панель" @click="mobilePanelOpen = false" />
+          <div class="h-full w-[320px]">
+            <RightPanel
+              :chat="chat.current"
+              :world="worlds.current"
+              :persona="persona"
+              :locations="worlds.locations"
+              :events="chat.locationEvents"
+              :templates="worlds.templates"
+              @move="chat.moveToLocation($event); mobilePanelOpen = false"
+              @update-model="updateChat($event)"
+              @open-memory="memoryOpen = true; mobilePanelOpen = false"
+            />
+          </div>
+        </div>
+      </Teleport>
+    </div>
+
+    <MemoryDrawer
+      :open="memoryOpen"
+      :pins="chat.pins"
+      :summary="chat.summary"
+      @close="memoryOpen = false"
+      @add-pin="chat.addPin($event)"
+      @delete-pin="chat.deletePin($event)"
+      @save-summary="chat.updateSummary($event)"
+    />
+
+    <Teleport to="body">
+      <div v-if="shareOpen" class="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" @mousedown.self="shareOpen = false">
+        <div class="card w-full max-w-md p-5">
+          <h2 class="font-semibold">Публичная ссылка на диалог</h2>
+          <p class="mt-1 text-sm text-muted">Любой, у кого есть ссылка, увидит read-only ленту без служебных данных.</p>
+          <div class="mt-3 flex gap-2">
+            <input :value="shareUrl" readonly class="input" aria-label="Ссылка на диалог" />
+            <button class="btn-primary shrink-0" @click="copyShare()">Копировать</button>
+          </div>
+          <button class="btn-ghost mt-3 w-full" @click="shareOpen = false">Закрыть</button>
+        </div>
+      </div>
+    </Teleport>
+  </AppShell>
+</template>

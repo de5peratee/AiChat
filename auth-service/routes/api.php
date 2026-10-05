@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\InternalUserController;
+use App\Http\Controllers\UserPersonaController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('v1')->group(function (): void {
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+
+    Route::middleware('auth:sanctum')->group(function (): void {
+        Route::get('/me', [AuthController::class, 'me']);
+        Route::patch('/me', [AuthController::class, 'updateMe']);
+        Route::post('/logout', [AuthController::class, 'logout']);
+
+        Route::get('/me/personas', [UserPersonaController::class, 'index']);
+        Route::post('/me/personas', [UserPersonaController::class, 'store']);
+        Route::patch('/me/personas/{persona}', [UserPersonaController::class, 'update']);
+        Route::delete('/me/personas/{persona}', [UserPersonaController::class, 'destroy']);
+        Route::post('/me/personas/{persona}/make-default', [UserPersonaController::class, 'makeDefault']);
+    });
+
+    Route::middleware('internal.token')->group(function (): void {
+        Route::get('/internal/me', [AuthController::class, 'internalMe']);
+        Route::get('/internal/users/{user}', [InternalUserController::class, 'show']);
+    });
+});

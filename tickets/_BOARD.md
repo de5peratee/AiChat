@@ -1,0 +1,71 @@
+# BOARD — Статусы тикетов (единственный источник правды о прогрессе)
+
+> ИИ обязан обновлять этот файл при старте и финише каждого тикета (см. `AI_WORKFLOW.md` §6).
+> Легенда: `[ ]` TODO · `[~]` IN_PROGRESS · `[x]` DONE · `[!]` BLOCKED.
+> Тикеты разложены по папкам ролей. В каждой папке — `README.md` (практики, скиллы, референсы, проверки) — прочитать перед тикетом.
+
+## Sprint 0 — Инфра и доступ → `tickets/devops/`
+- [x] TICKET-001 — Infra: монорепо + Postgres + Redis + docker-compose — `tickets/devops/TICKET-001.md` (DONE 2026-10-05)
+- [x] TICKET-002 — Gateway: каркас + auth-proxy + throttle + OpenAPI — `tickets/backend/TICKET-002.md` (DONE 2026-10-05, tests 12 passed)
+- [x] TICKET-003 — Auth-service: register/login/me/logout — `tickets/backend/TICKET-003.md` (DONE 2026-10-05, tests 23 passed)
+- [x] TICKET-004 — Realtime-каркас (Reverb) + контракт событий — `tickets/devops/TICKET-004.md` (DONE 2026-10-05, tests 13 passed)
+
+## Sprint 1 — Мир → `tickets/backend/`
+- [x] TICKET-005 — World-service: CRUD миров (Postgres FTS) — `tickets/backend/TICKET-005.md` (DONE 2026-10-05, tests 11 passed)
+- [x] TICKET-006 — Personas: CRUD + greeting — `tickets/backend/TICKET-006.md` (DONE 2026-10-05, tests 10 passed)
+- [x] TICKET-007 — Locations: CRUD + is_start + reorder — `tickets/backend/TICKET-007.md` (DONE 2026-10-05, tests 18 passed)
+- [x] TICKET-008 — PromptTemplates: системные + пользовательские + preview — `tickets/backend/TICKET-008.md` (DONE 2026-10-05, tests 11 passed)
+- [x] TICKET-009 — WorldShares + Fork — `tickets/backend/TICKET-009.md` (DONE 2026-10-05, tests 11 passed; chat-share → 010)
+
+## Sprint 2 — Чат и мозг → `tickets/backend/` + `tickets/ai-engineer/`
+- [x] TICKET-010 — Chat-service: создание чата + snapshot — `tickets/backend/TICKET-010.md` (DONE 2026-10-05, tests 13)
+- [x] TICKET-011 — Messages: отправка + идемпотентность — `tickets/backend/TICKET-011.md` (DONE 2026-10-05, tests 11)
+- [x] TICKET-012 — SSE-стриминг ответов — `tickets/backend/TICKET-012.md` (DONE 2026-10-05, tests 4 + gateway 14)
+- [x] TICKET-013 — Regenerate + auto-rename — `tickets/backend/TICKET-013.md` (DONE 2026-10-05, tests 9)
+- [x] TICKET-014 — LlmProvider-интерфейс + OpenAI + Fake — `tickets/ai-engineer/TICKET-014.md` (DONE 2026-10-05, tests 24)
+- [x] TICKET-015 — GenerateAiReply job — `tickets/ai-engineer/TICKET-015.md` (DONE 2026-10-05, tests 10)
+- [x] TICKET-016 — DetectLocation job (киллер-фича) — `tickets/ai-engineer/TICKET-016.md` (DONE 2026-10-05, tests 6)
+- [x] TICKET-017 — SummarizeChat + память (+pgvector-заглушка) — `tickets/ai-engineer/TICKET-017.md` (DONE 2026-10-05, tests 7)
+
+## Sprint 3 — Realtime-финал и Frontend → `tickets/backend/` + `tickets/frontend/`
+- [x] TICKET-018 — Realtime-финал: broadcast из jobs — `tickets/backend/TICKET-018.md` (DONE 2026-10-05, live WS E2E: location.changed)
+- [x] TICKET-019 — Frontend-каркас: shell + auth + API-клиент — `tickets/frontend/TICKET-019.md` (DONE 2026-10-05, typecheck/lint/build)
+- [x] TICKET-020 — Frontend-чат: лента + стриминг + композер — `tickets/frontend/TICKET-020.md` (DONE 2026-10-05, vitest 2 passed)
+- [x] TICKET-021 — Frontend-мир: правая панель + визард + локации — `tickets/frontend/TICKET-021.md` (DONE 2026-10-05, typecheck/lint/build)
+
+## Sprint 4 — Релиз → `tickets/backend/` + `tickets/release-qa/`
+- [ ] TICKET-022 — Сиды + Postman + OpenAPI-доки — `tickets/release-qa/TICKET-022.md`
+- [ ] TICKET-023 — Модерация + NSFW-gate + credits-ledger — `tickets/backend/TICKET-023.md`
+- [ ] TICKET-024 — Финальный прогон: тесты + линт + polish — `tickets/release-qa/TICKET-024.md`
+
+## DONE (заполняет ИИ)
+- [x] TICKET-001 — Infra (DONE 2026-10-05, 6/6 health 200)
+- [x] TICKET-002 — Gateway (DONE 2026-10-05, tests 12 passed)
+- [x] TICKET-003 — Auth-service (DONE 2026-10-05, tests 23 passed)
+- [x] TICKET-004 — Realtime-каркас (DONE 2026-10-05, tests 13 passed)
+- [x] TICKET-005 — Worlds CRUD + FTS (DONE 2026-10-05, tests 11 passed)
+- [x] TICKET-006 — Personas (DONE 2026-10-05, tests 10 passed)
+- [x] TICKET-007 — Locations + Lore (DONE 2026-10-05, tests 18 passed)
+- [x] TICKET-008 — PromptTemplates (DONE 2026-10-05, tests 11 passed)
+- [x] TICKET-009 — WorldShares + Fork (DONE 2026-10-05, tests 11 passed)
+- [x] TICKET-010 — Chat + snapshot (DONE 2026-10-05, tests 13)
+- [x] TICKET-011 — Messages + идемпотентность (DONE 2026-10-05, tests 11)
+- [x] TICKET-012 — SSE-стриминг (DONE 2026-10-05, tests 4)
+- [x] TICKET-013 — Regenerate + управление диалогом (DONE 2026-10-05, tests 9)
+- [x] TICKET-014 — LlmProvider + Fake + ретраи (DONE 2026-10-05, tests 24)
+- [x] TICKET-015 — GenerateAiReply + ContextBuilder (DONE 2026-10-05, tests 10)
+- [x] TICKET-016 — DetectLocation (DONE 2026-10-05, tests 6)
+- [x] TICKET-017 — SummarizeChat + память (DONE 2026-10-05, tests 7)
+- [x] TICKET-018 — Realtime-финал (DONE 2026-10-05, WS E2E live)
+- [x] TICKET-019 — Frontend-каркас (DONE 2026-10-05, typecheck/lint/build)
+- [x] TICKET-020 — Frontend-чат (DONE 2026-10-05, vitest 2)
+- [x] TICKET-021 — Frontend-мир (DONE 2026-10-05, wizard+panel+share)
+
+## BLOCKED
+_Пусто (chat-share из 009 реализован в 010)._
+
+## Архитектурные отклонения Sprint 2
+- Job'ы очередей живут в chat-service (владелец chat_db), ai-orchestrator — LLM-шлюз (`/internal/llm/*`). Horizon обрабатывает `ai-replies,location-detect,summaries,default` (compose-сервис `horizon`, profiles: sprint2).
+
+---
+**Как взять тикет в работу (для ИИ):** прочитай `AI_WORKFLOW.md` → прочитай `README.md` папки роли тикета → открой файл тикета → смени его `Status: TODO` → `IN_PROGRESS` → при финише `DONE` + обнови этот BOARD.

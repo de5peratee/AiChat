@@ -1,0 +1,49 @@
+# Секреты и локальное окружение
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# PHP / Laravel
+/vendor/
+/vendor/**
+vendor/
+**/vendor/
+composer.phar
+.phpunit.result.cache
+.phpunit.cache/
+bootstrap/cache/*.php
+!bootstrap/cache/.gitignore
+
+# SQLite-заглушки
+*.sqlite
+*.sqlite-journal
+
+# Node / Frontend
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+npm-install.log
+
+# IDE / OS
+.idea/
+.vscode/
+.vscode-server/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Логи и рантайм
+*.log
+storage/logs/*.log
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+!storage/framework/**/.gitignore
+
+# Docker/локальные данные
+infra/.env

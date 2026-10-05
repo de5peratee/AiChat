@@ -1,0 +1,87 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
+
+const mocks = vi.hoisted(() => ({
+  post: vi.fn(),
+  get: vi.fn(),
+  patch: vi.fn(),
+  del: vi.fn(),
+  streamCallbacks: null as null | { onDelta: (d: string) => void; onDone: () => void },
+  streamClientId: '' as string,
+  closeStream: vi.fn(),
+}));
+
+vi.mock('@/api/client', () => ({
+  api: { post: mocks.post, get: mocks.get, patch: mocks.patch, delete: mocks.del },
+  apiErrorMessage: () => 'ошибка',
+}));
+
+vi.mock('@/composables/useChatStream', () => ({
+  openChatStream: (_chatId: number, clientId: string, callbacks: { onDelta: (d: string) => void; onDone: () => void }) => {
+    mocks.streamCallbacks = callbacks;
+    mocks.streamClientId = clientId;
+    return { close: mocks.closeStream };
+  },
+}));
+
+import { useChatStore } from '@/stores/chat';
+
+function userMessage(id: number, clientId: string, content: string) {
+  return {
+    id,
+    chat_id: 1,
+    role: 'user',
+    content,
+    status: 'done',
+    parent_id: null,
+    variant_index: 0,
+    variants_count: null,
+    rating: null,
+    model_used: null,
+    client_message_id: clientId,
+    created_at: '2026-10-05T00:00:00+00:00',
+  };
+}
+
+describe('chat store: очередь отправки во время стрима (TICKET-020)', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    vi.clearAllMocks();
+    mocks.get.mockResolvedValue({ data: { data: [] } });
+  });
+
+  it('сообщение во время стрима встаёт в очередь и уходит после done', async () => {
+    mocks.post.mockResolvedValueOnce({ data: { data: userMessage(1, 'uuid-1', 'Первое') } });
+    const store = useChatStore();
+    store.current = { id: 1, title: 'Чат' } as never;
+
+    await store.sendMessage('Первое');
+    expect(mocks.post).toHaveBeenCalledTimes(1);
+    expect(store.isStreaming).toBe(true);
+
+    await store.sendMessage('Второе');
+    expect(store.queue).toHaveLength(1);
+    expect(mocks.post).toHaveBeenCalledTimes(1); // не отправлено параллельно
+
+    mocks.post.mockResolvedValueOnce({ data: { data: userMessage(2, mocks.streamClientId, 'Второе') } });
+    await store.finishStream(mocks.streamClientId);
+
+    expect(store.queue).toHaveLength(0);
+    expect(mocks.post).toHaveBeenCalledTimes(2);
+    expect(mocks.post).toHaveBeenLastCalledWith('/chats/1/messages', expect.objectContaining({ content: 'Второе' }));
+    expect(store.isStreaming).toBe(true); // вторая генерация стартовала
+  });
+
+  it('дельты стрима накапливаются по client_message_id', async () => {
+    mocks.post.mockResolvedValueOnce({ data: { data: userMessage(1, 'uuid-1', 'Привет') } });
+    const store = useChatStore();
+    store.current = { id: 1, title: 'Чат' } as never;
+
+    await store.sendMessage('Привет');
+    mocks.streamCallbacks?.onDelta('Туман ');
+    mocks.streamCallbacks?.onDelta('сгущается');
+
+    expect(store.streaming?.text).toBe('Туман сгущается');
+    expect(store.streaming?.clientMessageId).toBe(mocks.streamClientId);
+  });
+});

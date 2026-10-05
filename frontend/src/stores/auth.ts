@@ -1,0 +1,95 @@
+import { computed, ref } from 'vue';
+import { defineStore } from 'pinia';
+import { api, clearSession, storeSession, storedToken, storedUser } from '@/api/client';
+import type { AuthPayload, User, UserPersona } from '@/api/types';
+
+export const useAuthStore = defineStore('auth', () => {
+  const token = ref<string | null>(storedToken());
+  const user = ref<User | null>(storedUser<User>());
+  const personas = ref<UserPersona[]>([]);
+  const loading = ref(false);
+
+  const isAuthed = computed(() => token.value !== null);
+  const defaultPersona = computed(() => personas.value.find((p) => p.is_default) ?? personas.value[0] ?? null);
+
+  function apply(payload: AuthPayload): void {
+    token.value = payload.token;
+    user.value = payload.user;
+    storeSession(payload.token, payload.user);
+  }
+
+  async function login(email: string, password: string): Promise<void> {
+    loading.value = true;
+    try {
+      const { data } = await api.post<{ data: AuthPayload }>('/login', { email, password });
+      apply(data.data);
+      await Promise.all([fetchMe(), loadPersonas()]);
+    } finally {
+      loading.value = false;
+    }
+  }
+
+  async function register(name: string, email: string, password: string, passwordConfirmation: string): Promise<void> {
+    loading.value = true;
+    try {
+      const { data } = await api.post<{ data: AuthPayload }>('/register', {
+        name,
+        email,
+        password,
+        password_confirmation: passwordConfirmation,
+      });
+      apply(data.data);
+    } finally {
+      loading.value = false;
+    }
+  }
+
+  async function fetchMe(): Promise<void> {
+    const { data } = await api.get<{ data: { user: User } }>('/me');
+    user.value = data.data.user;
+    if (token.value) storeSession(token.value, data.data.user);
+  }
+
+  async function loadPersonas(): Promise<void> {
+    const { data } = await api.get<{ data: UserPersona[] }>('/me/personas');
+    personas.value = data.data;
+  }
+
+  async function createPersona(name: string, details: string): Promise<void> {
+    await api.post('/me/personas', { name, details });
+    await loadPersonas();
+  }
+
+  async function makeDefaultPersona(id: number): Promise<void> {
+    await api.post(`/me/personas/${id}/make-default`);
+    await loadPersonas();
+  }
+
+  async function deletePersona(id: number): Promise<void> {
+    await api.delete(`/me/personas/${id}`);
+    await loadPersonas();
+  }
+
+  async function confirmAge(): Promise<void> {
+    const { data } = await api.patch<{ data: { user: User } }>('/me', { age_confirmed: true });
+    user.value = data.data.user;
+    if (token.value) storeSession(token.value, data.data.user);
+  }
+
+  function logout(): void {
+    void api.post('/logout').catch(() => undefined);
+    clear();
+  }
+
+  function clear(): void {
+    token.value = null;
+    user.value = null;
+    personas.value = [];
+    clearSession();
+  }
+
+  return {
+    token, user, personas, loading, isAuthed, defaultPersona,
+    login, register, fetchMe, loadPersonas, createPersona, makeDefaultPersona, deletePersona, confirmAge, logout, clear,
+  };
+});

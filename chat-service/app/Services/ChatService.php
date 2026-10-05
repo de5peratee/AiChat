@@ -1,0 +1,155 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Auth\ServiceIdentity;
+use App\Models\Chat;
+use App\Models\Message;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Бизнес-логика чатов (TICKET-010). Контроллеры — только валидация + вызов.
+ */
+final class ChatService
+{
+    /** Дефолтный greeting, если у персоны пусто (зеркало Persona::DEFAULT_GREETING из 006). */
+    public const DEFAULT_GREETING = 'Оглядись и расскажи, где ты…';
+
+    public function __construct(private readonly WorldClient $worlds) {}
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array{chat: Chat, greeting: Message}
+     */
+    public function create(ServiceIdentity $identity, array $data): array
+    {
+        $world = $this->worlds->world((int) $data['world_id']);
+        if ($world === null) {
+            abort(404);
+        }
+        $isPublic = ($world['visibility'] ?? 'private') === 'public';
+        if (! $isPublic && (int) ($world['owner_id'] ?? 0) !== $identity->id) {
+            abort(403);
+        }
+
+        $persona = null;
+        if (! empty($data['persona_id'])) {
+            $persona = $this->worlds->persona((int) $data['world_id'], (int) $data['persona_id']);
+            if ($persona === null) {
+                throw ValidationException::withMessages(['persona_id' => ['Персона не принадлежит этому миру.']]);
+            }
+        }
+
+        $template = null;
+        if (! empty($data['prompt_template_id'])) {
+            $template = $this->worlds->template((int) $data['prompt_template_id'], $identity->id);
+            if ($template === null) {
+                abort(403, 'Шаблон недоступен.');
+            }
+        }
+
+        $location = $world['start_location'] ?? null;
+
+        $chat = Chat::create([
+            'user_id' => $identity->id,
+            'world_id' => (int) $data['world_id'],
+            'persona_id' => $persona['id'] ?? null,
+            'prompt_template_id' => $template['id'] ?? null,
+            'title' => 'Новый чат',
+            'current_location_id' => $location['id'] ?? null,
+            'prompt_snapshot' => ChatSnapshotBuilder::build($template, $world, $persona, $location),
+        ]);
+
+        $greeting = $this->createGreetingMessage($chat, $persona);
+
+        $this->worlds->chatsCount($chat->world_id, 1);
+
+        return ['chat' => $chat, 'greeting' => $greeting];
+    }
+
+    /** @param array<string, mixed> $data */
+    public function update(Chat $chat, array $data): Chat
+    {
+        $needsSnapshot = array_key_exists('prompt_template_id', $data) || array_key_exists('model', $data);
+
+        $chat->fill(collect($data)->only(['title', 'settings', 'prompt_template_id', 'is_pinned', 'is_archived'])->all());
+
+        if ($needsSnapshot) {
+            $chat->prompt_snapshot = $this->rebuildSnapshot($chat, $data['model'] ?? null);
+        }
+
+        $chat->save();
+
+        return $chat;
+    }
+
+    public function delete(Chat $chat): void
+    {
+        $chat->delete();
+        $this->worlds->chatsCount($chat->world_id, -1);
+    }
+
+    /** @return Collection<int, Message> активные сообщения чата по порядку */
+    public function activeMessages(Chat $chat): Collection
+    {
+        return $chat->messages()->active()->orderBy('id')->get();
+    }
+
+    /** @param array<string, mixed>|null $persona */
+    private function createGreetingMessage(Chat $chat, ?array $persona): Message
+    {
+        $greetings = (array) ($persona['greetings'] ?? []);
+        $content = $greetings[0] ?? self::DEFAULT_GREETING;
+
+        return $chat->messages()->create([
+            'role' => 'assistant',
+            'content' => $content,
+            'client_message_id' => (string) Str::uuid(),
+            'status' => 'done',
+            'variant_index' => 0,
+        ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function rebuildSnapshot(Chat $chat, ?string $modelOverride): array
+    {
+        // Явный PATCH = «пересобрать по актуальным данным»: сбрасываем кэш мира/персоны
+        $this->worlds->forgetWorld($chat->world_id, $chat->persona_id !== null ? (int) $chat->persona_id : null);
+
+        $world = $this->worlds->world($chat->world_id) ?? [];
+        $persona = $chat->persona_id !== null ? $this->worlds->persona($chat->world_id, (int) $chat->persona_id) : null;
+        $template = $chat->prompt_template_id !== null
+            ? $this->worlds->template((int) $chat->prompt_template_id, (int) $chat->user_id)
+            : null;
+        $location = $this->locationPayload($world, $chat->current_location_id);
+
+        $snapshot = ChatSnapshotBuilder::build($template, $world, $persona, $location);
+        if ($modelOverride !== null) {
+            $snapshot['params']['model'] = $modelOverride;
+        }
+
+        return $snapshot;
+    }
+
+    /**
+     * @param  array<string, mixed>  $world
+     * @return array<string, mixed>|null
+     */
+    private function locationPayload(array $world, ?int $locationId): ?array
+    {
+        if ($locationId === null || ! isset($world['id'])) {
+            return null;
+        }
+        foreach ($this->worlds->locations((int) $world['id']) as $location) {
+            if ((int) ($location['id'] ?? 0) === $locationId) {
+                return $location;
+            }
+        }
+
+        return null;
+    }
+}

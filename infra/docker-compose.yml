@@ -1,0 +1,227 @@
+# =============================================================================
+# AI-Chat RPG — локальный стенд одной командой (TICKET-001)
+# Читается сверху вниз: сети → данные → приложения → наблюдаемость.
+# =============================================================================
+name: ai-chat
+
+networks:
+  app:
+    driver: bridge
+
+volumes:
+  pgdata:
+  redisdata:
+  minimio-data:
+
+services:
+  # ---------------------------------------------------------------------------
+  # ДАННЫЕ: Postgres (pgvector) + Redis + MinIO + MailHog
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: ai-chat-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [app]
+
+  redis:
+    image: redis:7-alpine
+    container_name: ai-chat-redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redisdata:/data
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [app]
+
+  # S3-совместимое хранилище под обложки/аватары (реально понадобится в Sprint 1, TICKET-005).
+  # Временно за профилем `media`: registry Docker Hub сейчас не отдаёт образ minio/minio
+  # (pull access denied 05.10.2026). Разблокировать: `docker compose --profile media up -d minio`.
+  minio:
+    image: minio/minio:RELEASE.2024-08-03T04-33-23Z
+    container_name: ai-chat-minio
+    restart: unless-stopped
+    profiles: ["media"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin123}
+    ports:
+      - "${S3_PORT:-9000}:9000"
+      - "${S3_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minimio-data:/data
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks: [app]
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    container_name: ai-chat-mailhog
+    restart: unless-stopped
+    ports:
+      - "${MAILHOG_SMTP_PORT:-1025}:1025"
+      - "${MAILHOG_HTTP_PORT:-8025}:8025"
+    networks: [app]
+
+  # ---------------------------------------------------------------------------
+  # ПРИЛОЖЕНИЯ: Gateway + микросервисы (единый образ infra/php/Dockerfile)
+  # Наружу торчат только gateway (8080), фронт (5173) и Reverb (8085).
+  # Внутренние сервисы доступны лишь внутри сети app.
+  # ---------------------------------------------------------------------------
+  gateway:
+    build: { context: ../gateway, dockerfile: ../infra/php/Dockerfile }
+    container_name: ai-chat-gateway
+    restart: unless-stopped
+    ports: ["${GATEWAY_PORT:-8080}:8000"]
+    env_file: [../gateway/.env]
+    volumes: [../gateway:/var/www/html]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    networks: [app]
+
+  auth-service:
+    build: { context: ../auth-service, dockerfile: ../infra/php/Dockerfile }
+    container_name: ai-chat-auth
+    restart: unless-stopped
+    expose: ["8000"]
+    ports: ["${AUTH_PORT:-8081}:8000"]
+    env_file: [../auth-service/.env]
+    volumes: [../auth-service:/var/www/html]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    networks: [app]
+
+  world-service:
+    build: { context: ../world-service, dockerfile: ../infra/php/Dockerfile }
+    container_name: ai-chat-world
+    restart: unless-stopped
+    expose: ["8000"]
+    ports: ["${WORLD_PORT:-8082}:8000"]
+    env_file: [../world-service/.env]
+    volumes: [../world-service:/var/www/html]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    networks: [app]
+
+  chat-service:
+    build: { context: ../chat-service, dockerfile: ../infra/php/Dockerfile }
+    container_name: ai-chat-chat
+    restart: unless-stopped
+    expose: ["8000"]
+    ports: ["${CHAT_PORT:-8083}:8000"]
+    env_file: [../chat-service/.env]
+    volumes: [../chat-service:/var/www/html]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    networks: [app]
+
+  ai-orchestrator:
+    build: { context: ../ai-orchestrator, dockerfile: ../infra/php/Dockerfile }
+    container_name: ai-chat-ai
+    restart: unless-stopped
+    expose: ["8000"]
+    ports: ["${AI_PORT:-8084}:8000"]
+    env_file: [../ai-orchestrator/.env]
+    volumes: [../ai-orchestrator:/var/www/html]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    networks: [app]
+
+  realtime-service:
+    build: { context: ../realtime-service, dockerfile: ../infra/php/Dockerfile }
+    container_name: ai-chat-realtime
+    restart: unless-stopped
+    # 8000 — /health (artisan serve), 8085 — сам Reverb WS-сервер (TICKET-018)
+    ports: ["${REVERB_HEALTH_PORT:-8095}:8000", "${REVERB_PORT:-8085}:8085"]
+    env_file: [../realtime-service/.env]
+    volumes: [../realtime-service:/var/www/html]
+    command: sh -c "composer install --no-interaction --prefer-dist && (php artisan serve --host=0.0.0.0 --port=8000 &) && php artisan reverb:start --host=0.0.0.0 --port=8085"
+    depends_on:
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    networks: [app]
+
+  # Очереди (TICKET-010+): Horizon обрабатывает ai-replies/location-detect/summaries/default
+  horizon:
+    build: { context: ../chat-service, dockerfile: ../infra/php/Dockerfile }
+    container_name: ai-chat-horizon
+    restart: unless-stopped
+    env_file: [../chat-service/.env]
+    volumes: [../chat-service:/var/www/html]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    command: sh -c "composer install --no-interaction --prefer-dist && php artisan horizon"
+    profiles: ["sprint2"]
+    networks: [app]
+
+  # ---------------------------------------------------------------------------
+  # ФРОНТЕНД (Sprint 3; в Sprint 0 — заглушка Vite)
+  # ---------------------------------------------------------------------------
+  frontend:
+    image: node:20-alpine
+    container_name: ai-chat-frontend
+    restart: unless-stopped
+    working_dir: /app
+    ports: ["${FRONTEND_PORT:-5173}:5173"]
+    volumes: ["../frontend:/app"]
+    command: sh -c "npm install --no-audit --no-fund 2>/dev/null; npm run dev -- --host 0.0.0.0 --port 5173"
+    profiles: ["frontend"]
+    networks: [app]

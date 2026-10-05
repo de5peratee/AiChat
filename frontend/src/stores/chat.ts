@@ -1,0 +1,316 @@
+import { computed, reactive, ref } from 'vue';
+import { defineStore } from 'pinia';
+import { api, apiErrorMessage } from '@/api/client';
+import { openChatStream, type StreamHandle } from '@/composables/useChatStream';
+import { useUiStore } from '@/stores/ui';
+import type {
+  Chat,
+  ChatMessage,
+  LocationEvent,
+  MemoryPin,
+  MessageVariant,
+  Paginated,
+} from '@/api/types';
+
+interface PendingMessage {
+  content: string;
+  clientMessageId: string;
+}
+
+interface StreamingState {
+  clientMessageId: string;
+  text: string;
+  assistantMessageId: number | null;
+}
+
+export const useChatStore = defineStore('chat', () => {
+  const ui = useUiStore();
+
+  const chats = ref<Chat[]>([]);
+  const chatsLoading = ref(false);
+  const current = ref<Chat | null>(null);
+  const messages = ref<ChatMessage[]>([]);
+  const messagesLoading = ref(false);
+  const streaming = ref<StreamingState | null>(null);
+  const queue = ref<PendingMessage[]>([]);
+  const locationEvents = ref<LocationEvent[]>([]);
+  const pins = ref<MemoryPin[]>([]);
+  const summary = ref<string | null>(null);
+  const variants = reactive<Record<number, MessageVariant[]>>({});
+  const selectedVariant = reactive<Record<number, number>>({});
+
+  let streamHandle: StreamHandle | null = null;
+
+  const isStreaming = computed(() => streaming.value !== null);
+
+  async function loadChats(archived = false, worldId?: number): Promise<void> {
+    chatsLoading.value = true;
+    try {
+      const { data } = await api.get<Paginated<Chat>>('/chats', {
+        params: { archived: archived ? 1 : 0, world_id: worldId, per_page: 30 },
+      });
+      chats.value = data.data;
+    } finally {
+      chatsLoading.value = false;
+    }
+  }
+
+  async function searchChats(query: string): Promise<Chat[]> {
+    if (query.trim().length < 2) return [];
+    const { data } = await api.get<{ data: Chat[] }>('/chats/search', { params: { q: query } });
+    return data.data;
+  }
+
+  async function openChat(id: number): Promise<void> {
+    stopStream();
+    const { data } = await api.get<{ data: Chat }>(`/chats/${id}`);
+    current.value = data.data;
+    await loadMessages(id);
+    await Promise.all([loadPins(), loadSummary(), loadLocationHistory()]);
+  }
+
+  async function loadMessages(id: number): Promise<void> {
+    messagesLoading.value = true;
+    try {
+      const { data } = await api.get<{ data: ChatMessage[] }>(`/chats/${id}/messages`, { params: { per_page: 100 } });
+      messages.value = data.data;
+    } finally {
+      messagesLoading.value = false;
+    }
+  }
+
+  /** Отправка с optimistic-UI и очередью во время стрима (TICKET-020). */
+  async function sendMessage(content: string): Promise<void> {
+    if (!current.value || content.trim() === '') return;
+    const payload: PendingMessage = { content: content.trim(), clientMessageId: crypto.randomUUID() };
+
+    if (isStreaming.value) {
+      queue.value.push(payload);
+      return;
+    }
+    await dispatchSend(payload);
+  }
+
+  async function dispatchSend(payload: PendingMessage): Promise<void> {
+    if (!current.value) return;
+    const optimistic: ChatMessage = {
+      id: -Date.now(),
+      chat_id: current.value.id,
+      role: 'user',
+      content: payload.content,
+      status: 'sending',
+      parent_id: null,
+      variant_index: 0,
+      variants_count: null,
+      rating: null,
+      model_used: null,
+      client_message_id: payload.clientMessageId,
+      created_at: new Date().toISOString(),
+    };
+    messages.value.push(optimistic);
+
+    try {
+      const { data } = await api.post<{ data: ChatMessage }>(`/chats/${current.value.id}/messages`, {
+        content: payload.content,
+        client_message_id: payload.clientMessageId,
+      });
+      const index = messages.value.findIndex((m) => m.client_message_id === payload.clientMessageId);
+      if (index !== -1) messages.value[index] = data.data;
+      startStream(payload.clientMessageId);
+    } catch (error) {
+      const index = messages.value.findIndex((m) => m.client_message_id === payload.clientMessageId);
+      if (index !== -1) messages.value[index] = { ...messages.value[index], status: 'failed', error: apiErrorMessage(error) };
+      ui.toast(apiErrorMessage(error), 'error');
+    }
+  }
+
+  function startStream(clientMessageId: string): void {
+    if (!current.value) return;
+    streaming.value = { clientMessageId, text: '', assistantMessageId: null };
+    streamHandle = openChatStream(current.value.id, clientMessageId, {
+      onDelta(delta) {
+        if (streaming.value && streaming.value.clientMessageId === clientMessageId) {
+          streaming.value.text += delta;
+        }
+      },
+      onDone: () => void finishStream(clientMessageId),
+      onStopped: () => void finishStream(clientMessageId),
+      onError(message) {
+        ui.toast(`Ошибка генерации: ${message}`, 'error');
+        void finishStream(clientMessageId);
+      },
+    });
+  }
+
+  async function finishStream(clientMessageId: string): Promise<void> {
+    if (streaming.value?.clientMessageId !== clientMessageId) return;
+    streamHandle?.close();
+    streamHandle = null;
+    streaming.value = null;
+    if (current.value) await loadMessages(current.value.id);
+    await flushQueue();
+  }
+
+  async function flushQueue(): Promise<void> {
+    const next = queue.value.shift();
+    if (next) await dispatchSend(next);
+  }
+
+  function stopStream(): void {
+    streamHandle?.close();
+    streamHandle = null;
+    streaming.value = null;
+  }
+
+  async function stopGeneration(): Promise<void> {
+    if (!current.value) return;
+    await api.post(`/chats/${current.value.id}/stop`);
+  }
+
+  async function regenerate(messageId: number): Promise<void> {
+    await api.post(`/messages/${messageId}/regenerate`);
+    // Ответ появится через WS message.completed; страховочный polling (TICKET-020)
+    if (current.value) {
+      window.setTimeout(() => void loadMessages(current.value!.id), 1500);
+      window.setTimeout(() => void loadMessages(current.value!.id), 4000);
+    }
+  }
+
+  async function editMessage(messageId: number, content: string): Promise<void> {
+    const clientMessageId = crypto.randomUUID();
+    await api.post(`/messages/${messageId}/edit`, { content, client_message_id: clientMessageId });
+    if (current.value) {
+      await loadMessages(current.value.id);
+      startStream(clientMessageId);
+    }
+  }
+
+  async function rateMessage(messageId: number, value: 1 | -1): Promise<void> {
+    const { data } = await api.post<{ data: ChatMessage }>(`/messages/${messageId}/rate`, { value });
+    patchMessage(data.data);
+  }
+
+  async function unrateMessage(messageId: number): Promise<void> {
+    const { data } = await api.delete<{ data: ChatMessage }>(`/messages/${messageId}/rate`);
+    patchMessage(data.data);
+  }
+
+  async function deleteMessage(messageId: number): Promise<void> {
+    await api.delete(`/messages/${messageId}`);
+    if (current.value) await loadMessages(current.value.id);
+  }
+
+  async function forkMessage(messageId: number): Promise<number> {
+    const { data } = await api.post<{ data: Chat }>(`/messages/${messageId}/fork`);
+    return data.data.id;
+  }
+
+  /** Свайпы: все варианты цепочки + выбор отображаемого. */
+  async function loadVariants(messageId: number, groupId: number): Promise<MessageVariant[]> {
+    if (variants[groupId]) return variants[groupId];
+    const { data } = await api.get<{ data: MessageVariant[] }>(`/messages/${messageId}/variants`);
+    variants[groupId] = data.data;
+    return data.data;
+  }
+
+  function selectVariant(groupId: number, variantId: number): void {
+    selectedVariant[groupId] = variantId;
+  }
+
+  function displayedVariant(message: ChatMessage): MessageVariant | null {
+    const groupId = message.parent_id ?? message.id;
+    const list = variants[groupId];
+    if (!list?.length) return null;
+    const selected = selectedVariant[groupId];
+    return list.find((v) => v.id === selected) ?? null;
+  }
+
+  async function exportChat(): Promise<void> {
+    if (!current.value) return;
+    const { data } = await api.get<{ data: unknown }>(`/chats/${current.value.id}/export`);
+    const blob = new Blob([JSON.stringify(data.data, null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `chat-${current.value.id}.json`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
+  async function importChat(worldId: number, payload: unknown): Promise<Chat> {
+    const { data } = await api.post<{ data: Chat }>('/chats/import', { world_id: worldId, payload });
+    return data.data;
+  }
+
+  async function shareChat(): Promise<{ token: string; url: string }> {
+    if (!current.value) throw new Error('Нет активного чата');
+    const { data } = await api.post<{ data: { token: string; url: string } }>(`/chats/${current.value.id}/share`);
+    return data.data;
+  }
+
+  async function moveToLocation(locationId: number): Promise<void> {
+    if (!current.value) return;
+    await api.post(`/chats/${current.value.id}/move`, { location_id: locationId });
+    await openChat(current.value.id);
+  }
+
+  async function loadLocationHistory(): Promise<void> {
+    if (!current.value) return;
+    const { data } = await api.get<{ data: LocationEvent[] }>(`/chats/${current.value.id}/location-history`);
+    locationEvents.value = data.data;
+  }
+
+  async function loadPins(): Promise<void> {
+    if (!current.value) return;
+    const { data } = await api.get<{ data: MemoryPin[] }>(`/chats/${current.value.id}/pins`);
+    pins.value = data.data;
+  }
+
+  async function addPin(content: string): Promise<void> {
+    await api.post(`/chats/${current.value?.id}/pins`, { content });
+    await loadPins();
+  }
+
+  async function deletePin(id: number): Promise<void> {
+    await api.delete(`/chats/${current.value?.id}/pins/${id}`);
+    await loadPins();
+  }
+
+  async function loadSummary(): Promise<void> {
+    if (!current.value) return;
+    const { data } = await api.get<{ data: { summary: string | null } }>(`/chats/${current.value.id}/summary`);
+    summary.value = data.data.summary;
+  }
+
+  async function updateSummary(text: string): Promise<void> {
+    await api.patch(`/chats/${current.value?.id}/summary`, { summary: text });
+    summary.value = text;
+  }
+
+  function applyRealtimeCompletion(message: ChatMessage): void {
+    if (!current.value || message.chat_id !== current.value.id) return;
+    if (streaming.value) return; // SSE уже рисует — не дублируем
+    void loadMessages(current.value.id);
+  }
+
+  function applyLocationChange(location: { id: number; name: string } | null, fromName: string | null): void {
+    if (current.value && location) {
+      current.value = { ...current.value, current_location: { id: location.id, name: location.name } };
+      ui.toast(fromName ? `Вы переместились: ${fromName} → ${location.name}` : `Локация: ${location.name}`, 'success');
+    }
+  }
+
+  function patchMessage(updated: ChatMessage): void {
+    const index = messages.value.findIndex((m) => m.id === updated.id);
+    if (index !== -1) messages.value[index] = updated;
+  }
+
+  return {
+    chats, chatsLoading, current, messages, messagesLoading, streaming, queue, isStreaming,
+    locationEvents, pins, summary, variants, selectedVariant,
+    loadChats, searchChats, openChat, loadMessages, sendMessage, stopGeneration,
+    regenerate, editMessage, rateMessage, unrateMessage, deleteMessage, forkMessage,
+    loadVariants, selectVariant, displayedVariant, exportChat, importChat, shareChat,
+    moveToLocation, loadLocationHistory, loadPins, addPin, deletePin, loadSummary, updateSummary,
+    applyRealtimeCompletion, applyLocationChange, stopStream, finishStream,
+  };
+});

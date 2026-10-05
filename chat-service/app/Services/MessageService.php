@@ -1,0 +1,117 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Jobs\GenerateAiReply;
+use App\Models\Chat;
+use App\Models\Message;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Отправка/правка/оценка сообщений (TICKET-011).
+ * Идемпотентность — UNIQUE(client_message_id) + firstOrCreate.
+ */
+final class MessageService
+{
+    public const MAX_CONTENT = 8000;
+
+    public const STOP_TTL_SECONDS = 60;
+
+    /** @param array{content: string, client_message_id: string} $data
+     *  @return array{message: Message, created: bool} */
+    public function send(Chat $chat, array $data): array
+    {
+        $existing = Message::where('client_message_id', $data['client_message_id'])->first();
+        if ($existing !== null) {
+            if ((int) $existing->chat_id !== (int) $chat->id) {
+                throw ValidationException::withMessages(['client_message_id' => ['UUID уже использован в другом чате.']]);
+            }
+
+            return ['message' => $existing, 'created' => false];
+        }
+
+        $parentId = Message::forChat($chat->id)->active()->max('id');
+
+        $message = $chat->messages()->create([
+            'role' => 'user',
+            'content' => $data['content'],
+            'client_message_id' => $data['client_message_id'],
+            'status' => 'done',
+            'parent_id' => $parentId,
+        ]);
+
+        $chat->update(['last_message_at' => now()]);
+
+        GenerateAiReply::dispatch($chat->id, $message->id);
+
+        return ['message' => $message, 'created' => true];
+    }
+
+    /** Edit & resubmit: ветка после старого сообщения инвалидируется. */
+    public function edit(Chat $chat, Message $message, array $data): Message
+    {
+        if ($message->role !== 'user') {
+            throw ValidationException::withMessages(['message' => ['Редактировать можно только свои сообщения.']]);
+        }
+
+        // Старое и всё, что после него — superseded (ветка пересоздаётся)
+        Message::forChat($chat->id)
+            ->where('id', '>=', $message->id)
+            ->where('status', '!=', 'superseded')
+            ->update(['status' => 'superseded']);
+
+        $new = $chat->messages()->create([
+            'role' => 'user',
+            'content' => $data['content'],
+            'client_message_id' => $data['client_message_id'],
+            'status' => 'done',
+            'parent_id' => $message->parent_id,
+        ]);
+
+        $chat->update(['last_message_at' => now()]);
+        GenerateAiReply::dispatch($chat->id, $new->id);
+
+        return $new;
+    }
+
+    public function rate(Message $message, int $value): Message
+    {
+        $message->update(['rating' => $value]);
+
+        return $message;
+    }
+
+    public function unrate(Message $message): Message
+    {
+        $message->update(['rating' => null]);
+
+        return $message;
+    }
+
+    /** Stop-флаг для GenerateAiReply (015) и SSE-хендлера (012). */
+    public function stop(int $chatId): void
+    {
+        Cache::put("stop:{$chatId}", 1, self::STOP_TTL_SECONDS);
+    }
+
+    /** Удаление одного сообщения (паттерн ST). User-msg инвалидирует следующие ответы. */
+    public function delete(Chat $chat, Message $message): void
+    {
+        if ($message->role === 'user') {
+            Message::forChat($chat->id)
+                ->where('id', '>', $message->id)
+                ->where('status', '!=', 'superseded')
+                ->update(['status' => 'superseded']);
+        }
+        $message->delete();
+    }
+
+    public function newClientMessageId(): string
+    {
+        return (string) Str::uuid();
+    }
+}
