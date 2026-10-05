@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\MoonShine\Resources\Moderation;
 
 use App\Models\ModerationRecord;
+use App\MoonShine\Resources\BaseResource;
 use App\MoonShine\Resources\Moderation\Pages\ModerationIndexPage;
-use MoonShine\Laravel\Resources\ModelResource;
-use MoonShine\MenuManager\Attributes\Group;
-use MoonShine\MenuManager\Attributes\Order;
 use MoonShine\Support\Attributes\Icon;
 use MoonShine\Support\Enums\Action;
 use MoonShine\Support\ListOf;
@@ -16,12 +14,10 @@ use MoonShine\Support\ListOf;
 /**
  * Flagged-сообщения (chat_db.moderations): что и почему поймал модератор.
  *
- * @extends ModelResource<ModerationRecord, ModerationIndexPage, null, null>
+ * @extends BaseResource<ModerationRecord, ModerationIndexPage, null, null>
  */
 #[Icon('shield-exclamation')]
-#[Group('Модерация', 'shield-check')]
-#[Order(2)]
-final class ModerationResource extends ModelResource
+final class ModerationResource extends BaseResource
 {
     protected string $model = ModerationRecord::class;
 

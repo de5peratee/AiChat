@@ -6,6 +6,7 @@ use App\Http\Controllers\ChatAdminController;
 use App\Http\Controllers\CreditsAdminController;
 use App\Http\Controllers\PlatformUserAdminController;
 use App\Http\Controllers\ReportAdminController;
+use App\Http\Controllers\SystemAdminController;
 use App\Http\Controllers\WorldAdminController;
 use Illuminate\Support\Facades\Route;
 use MoonShine\Laravel\Http\Middleware\Authenticate;
@@ -33,6 +34,7 @@ Route::middleware(['web', Authenticate::class])->group(function (): void {
         Route::post('/plan', [PlatformUserAdminController::class, 'togglePlan'])->name('admin.users.plan');
         Route::post('/age', [PlatformUserAdminController::class, 'toggleAge'])->name('admin.users.age');
         Route::post('/admin', [PlatformUserAdminController::class, 'toggleAdmin'])->name('admin.users.admin');
+        Route::post('/password', [PlatformUserAdminController::class, 'resetPassword'])->name('admin.users.password');
     });
 
     // Миры
@@ -51,4 +53,7 @@ Route::middleware(['web', Authenticate::class])->group(function (): void {
 
     // Кредиты
     Route::post('admin-manage/credits/topup', [CreditsAdminController::class, 'topUp'])->name('admin.credits.topup');
+
+    // Система
+    Route::post('admin-manage/system/cache', [SystemAdminController::class, 'clearCache'])->name('admin.system.cache-clear');
 });

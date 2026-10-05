@@ -11,6 +11,7 @@ use MoonShine\Laravel\Fields\Relationships\BelongsTo;
 use MoonShine\Laravel\Pages\Crud\IndexPage;
 use MoonShine\Support\Enums\Color;
 use MoonShine\UI\Fields\Date;
+use MoonShine\UI\Fields\DateRange;
 use MoonShine\UI\Fields\ID;
 use MoonShine\UI\Fields\Number;
 use MoonShine\UI\Fields\Select;
@@ -58,6 +59,8 @@ final class AiRequestIndexPage extends IndexPage
     protected function filters(): iterable
     {
         return [
+            DateRange::make('Когда', 'created_at')->nullable(),
+
             Select::make('Статус', 'status')
                 ->options(['ok' => 'Успех', 'error' => 'Ошибка'])
                 ->nullable(),

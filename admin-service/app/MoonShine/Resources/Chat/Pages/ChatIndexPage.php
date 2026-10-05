@@ -16,6 +16,7 @@ use MoonShine\Support\Enums\HttpMethod;
 use MoonShine\Support\ListOf;
 use MoonShine\UI\Components\ActionButton;
 use MoonShine\UI\Fields\Date;
+use MoonShine\UI\Fields\DateRange;
 use MoonShine\UI\Fields\ID;
 use MoonShine\UI\Fields\Number;
 use MoonShine\UI\Fields\Select;
@@ -67,6 +68,8 @@ final class ChatIndexPage extends IndexPage
     protected function filters(): iterable
     {
         return [
+            DateRange::make('Создан', 'created_at')->nullable(),
+
             Select::make('Закреплён', 'is_pinned')
                 ->options([1 => 'Да', 0 => 'Нет'])
                 ->nullable(),

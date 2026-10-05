@@ -6,6 +6,7 @@ namespace App\MoonShine\Resources\PlatformUser\Pages;
 
 use App\Models\PlatformUser;
 use App\MoonShine\Resources\PlatformUser\PlatformUserResource;
+use MoonShine\Laravel\MoonShineAuth;
 use MoonShine\Laravel\Pages\Crud\IndexPage;
 use MoonShine\Support\Enums\Color;
 use MoonShine\Support\Enums\HttpMethod;
@@ -67,6 +68,13 @@ final class PlatformUserIndexPage extends IndexPage
     protected function buttons(): ListOf
     {
         return parent::buttons()->add(
+            ActionButton::make('Пароль')
+                ->setUrl(fn (PlatformUser $item): string => route('admin.users.password', $item->getKey()))
+                ->withConfirm('Сбросить пароль?', 'Будет сгенерирован новый временный пароль (покажется один раз).', 'Сбросить', method: HttpMethod::POST)
+                ->warning()
+                ->icon('key')
+                ->canSee(fn (): bool => MoonShineAuth::getGuard()->user()?->isSuperAdmin() === true),
+
             ActionButton::make('Тариф')
                 ->setUrl(fn (PlatformUser $item): string => route('admin.users.plan', $item->getKey()))
                 ->withConfirm('Переключить тариф?', 'Free ↔ Pro.', 'Переключить', method: HttpMethod::POST)

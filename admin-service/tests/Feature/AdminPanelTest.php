@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Models\AdminActivity;
 use App\Models\AdminUser;
 use App\Models\AiRequestRecord;
 use App\Models\ChatRecord;
@@ -19,6 +20,7 @@ use App\Models\WorldPersonaRecord;
 use App\Models\WorldRecord;
 use App\Services\ReportModerator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use MoonShine\Laravel\Models\MoonshineUserRole;
@@ -120,7 +122,9 @@ final class AdminPanelTest extends TestCase
             ->get('/admin')
             ->assertOk()
             ->assertSee('Открытые жалобы')
-            ->assertSee('Быстрые действия');
+            ->assertSee('Последние действия')
+            ->assertSee('Состояние системы')
+            ->assertSee('Разделы');
     }
 
     public function test_admin_resources_index_pages_render(): void
@@ -345,12 +349,12 @@ final class AdminPanelTest extends TestCase
         $this->actingAs($admin, 'moonshine')
             ->get('/admin')
             ->assertOk()
-            ->assertSee('Открытые жалобы')
-            ->assertSee('AI-запросы, 14 дней')
-            ->assertSee('Токены, 14 дней')
-            ->assertSee('Регистрации, 14 дней')
+            ->assertSee('AI-запросы')
+            ->assertSee('Сообщения в чатах')
+            ->assertSee('Регистрации')
             ->assertSee('Жалобы по статусам')
-            ->assertSee('Тарифы')
+            ->assertSee('Тарифы пользователей')
+            ->assertSee('Топ-5 миров по чатам')
             ->assertSee('moonshine-apexcharts');
     }
 
@@ -458,6 +462,100 @@ final class AdminPanelTest extends TestCase
             $ledger->delete();
             $balance->delete();
         }
+    }
+
+    public function test_moderator_is_read_only_and_cannot_see_admin_menu(): void
+    {
+        $this->seed();
+        $role = MoonshineUserRole::query()->where('name', 'Moderator')->firstOrFail();
+        $moderator = AdminUser::create([
+            'name' => 'Модератор',
+            'email' => 'moderator+'.uniqid().'@demo.local',
+            'password' => 'password123',
+            'moonshine_user_role_id' => $role->id,
+        ]);
+        $user = PlatformUser::query()->forceCreate([
+            'name' => 'Цель', 'email' => 'target+'.uniqid().'@demo.local', 'password' => 'x',
+            'plan' => 'free', 'age_confirmed' => false, 'is_admin' => false,
+        ]);
+
+        try {
+            $this->actingAs($moderator, 'moonshine')
+                ->get('/admin')
+                ->assertOk()
+                ->assertDontSee('Администраторы')
+                ->assertDontSee('Обслуживание');
+
+            $this->actingAs($moderator, 'moonshine')
+                ->get('/admin/resource/reports/index')
+                ->assertOk();
+
+            $this->actingAs($moderator, 'moonshine')
+                ->get("/admin/resource/users/form/{$user->getKey()}")
+                ->assertForbidden();
+
+            $this->actingAs($moderator, 'moonshine')
+                ->post("/admin-manage/users/{$user->getKey()}/plan")
+                ->assertForbidden();
+
+            Http::fake(['http://chat-service:8000/*' => Http::response(['data' => ['status' => 'ok']], 200)]);
+            $this->actingAs($moderator, 'moonshine')
+                ->post('/admin-moderation/reports/3/approve')
+                ->assertRedirect();
+        } finally {
+            $user->delete();
+            $moderator->delete();
+        }
+    }
+
+    public function test_activity_log_records_admin_actions(): void
+    {
+        $this->seed();
+        $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
+        $user = PlatformUser::query()->forceCreate([
+            'name' => 'Аудит Юзер', 'email' => 'audit+'.uniqid().'@demo.local', 'password' => 'x',
+            'plan' => 'free', 'age_confirmed' => false, 'is_admin' => false,
+        ]);
+
+        try {
+            $this->actingAs($admin, 'moonshine')->post("/admin-manage/users/{$user->getKey()}/plan")->assertRedirect();
+
+            $this->assertDatabaseHas('admin_activity', [
+                'user_id' => $admin->getKey(),
+                'action' => 'updated',
+                'subject_id' => $user->getKey(),
+            ]);
+
+            $this->actingAs($admin, 'moonshine')
+                ->get('/admin/resource/activity/index')
+                ->assertOk()
+                ->assertSee('Изменён пользователь');
+        } finally {
+            AdminActivity::query()->delete();
+            $user->delete();
+        }
+    }
+
+    public function test_health_and_system_info_pages_render(): void
+    {
+        $this->seed();
+        $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
+
+        Cache::flush();
+        Http::fake(['*' => Http::response(['status' => 'ok'], 200)]);
+
+        $this->actingAs($admin, 'moonshine')
+            ->get('/admin/page/health')
+            ->assertOk()
+            ->assertSee('Общий статус')
+            ->assertSee('БД админки')
+            ->assertSee('Очередь и воркеры');
+
+        $this->actingAs($admin, 'moonshine')
+            ->get('/admin/page/system-info')
+            ->assertOk()
+            ->assertSee('PHP')
+            ->assertSee('AI-оркестратор');
     }
 
     public function test_cross_db_models_point_to_service_databases(): void

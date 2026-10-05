@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\AuthorizesAdmin;
 use App\Models\ChatRecord;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 final class ChatAdminController extends Controller
 {
-    public function togglePin(int $chat): RedirectResponse
+    use AuthorizesAdmin;
+
+    public function togglePin(Request $request, int $chat): RedirectResponse
     {
+        $this->requireSuperAdmin($request);
         $record = ChatRecord::query()->findOrFail($chat);
         $record->is_pinned = ! $record->is_pinned;
         $record->save();
@@ -20,8 +25,9 @@ final class ChatAdminController extends Controller
             : "Чат «{$record->title}» откреплён");
     }
 
-    public function toggleArchive(int $chat): RedirectResponse
+    public function toggleArchive(Request $request, int $chat): RedirectResponse
     {
+        $this->requireSuperAdmin($request);
         $record = ChatRecord::query()->findOrFail($chat);
         $record->is_archived = ! $record->is_archived;
         $record->save();
@@ -31,8 +37,9 @@ final class ChatAdminController extends Controller
             : "Чат «{$record->title}» возвращён из архива");
     }
 
-    public function destroy(int $chat): RedirectResponse
+    public function destroy(Request $request, int $chat): RedirectResponse
     {
+        $this->requireSuperAdmin($request);
         $record = ChatRecord::query()->findOrFail($chat);
         $title = $record->title;
         $record->delete();

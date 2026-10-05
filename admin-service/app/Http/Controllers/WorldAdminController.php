@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\AuthorizesAdmin;
 use App\Models\WorldRecord;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 final class WorldAdminController extends Controller
 {
-    public function toggleVisibility(int $world): RedirectResponse
+    use AuthorizesAdmin;
+
+    public function toggleVisibility(Request $request, int $world): RedirectResponse
     {
+        $this->requireSuperAdmin($request);
         $record = WorldRecord::query()->findOrFail($world);
         $record->visibility = $record->visibility === 'public' ? 'private' : 'public';
         $record->save();
@@ -20,8 +25,9 @@ final class WorldAdminController extends Controller
             : "Мир «{$record->title}» скрыт из каталога");
     }
 
-    public function toggleNsfw(int $world): RedirectResponse
+    public function toggleNsfw(Request $request, int $world): RedirectResponse
     {
+        $this->requireSuperAdmin($request);
         $record = WorldRecord::query()->findOrFail($world);
         $record->nsfw = ! $record->nsfw;
         $record->save();
@@ -31,8 +37,9 @@ final class WorldAdminController extends Controller
             : "С мира «{$record->title}» снята метка 18+");
     }
 
-    public function toggleFeatured(int $world): RedirectResponse
+    public function toggleFeatured(Request $request, int $world): RedirectResponse
     {
+        $this->requireSuperAdmin($request);
         $record = WorldRecord::query()->findOrFail($world);
         $record->is_featured = ! $record->is_featured;
         $record->save();

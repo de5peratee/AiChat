@@ -4,30 +4,27 @@ declare(strict_types=1);
 
 namespace App\MoonShine\Pages;
 
-use App\Models\AiRequestRecord;
-use App\Models\ChatRecord;
-use App\Models\ModerationRecord;
-use App\Models\PlatformUser;
-use App\Models\ReportRecord;
-use App\Models\WorldRecord;
-use Illuminate\Database\Eloquent\Builder;
+use App\MoonShine\Components\HealthSummary;
+use App\MoonShine\Components\RecentActivity;
+use App\MoonShine\Components\StatCard;
+use App\Services\DashboardStats;
 use MoonShine\Apexcharts\Components\DonutChartMetric;
 use MoonShine\Apexcharts\Components\LineChartMetric;
 use MoonShine\Apexcharts\Support\SeriesItem;
 use MoonShine\Contracts\UI\ComponentContract;
 use MoonShine\Laravel\Pages\Page;
 use MoonShine\MenuManager\Attributes\SkipMenu;
-use MoonShine\Support\Enums\Color;
 use MoonShine\UI\Components\ActionButton;
 use MoonShine\UI\Components\Layout\Box;
 use MoonShine\UI\Components\Layout\Flex;
-use MoonShine\UI\Components\Metrics\Wrapped\ValueMetric;
 
+/**
+ * Дашборд: обзор → активность → аналитика → состояние системы → последние действия.
+ * Все данные реальные (DashboardStats/SystemHealth), тяжёлые агрегаты кешируются.
+ */
 #[SkipMenu]
 class Dashboard extends Page
 {
-    private const CHART_DAYS = 14;
-
     /**
      * @return array<string, string>
      */
@@ -48,130 +45,134 @@ class Dashboard extends Page
      */
     protected function components(): iterable
     {
+        $stats = app(DashboardStats::class)->all();
+
         return [
-            Flex::make([
-                ValueMetric::make('Открытые жалобы')
-                    ->value(fn (): int => ReportRecord::query()->where('status', 'open')->count())
-                    ->icon('flag')->iconColor(Color::WARNING)->columnSpan(2),
-                ValueMetric::make('Блокировки')
-                    ->value(fn (): int => ModerationRecord::query()->where('action', 'block')->count())
-                    ->icon('shield-exclamation')->iconColor(Color::ERROR)->columnSpan(2),
-                ValueMetric::make('Чаты')
-                    ->value(fn (): int => ChatRecord::query()->count())
-                    ->icon('chat-bubble-left-right')->iconColor(Color::PRIMARY)->columnSpan(2),
-                ValueMetric::make('Миры')
-                    ->value(fn (): int => WorldRecord::query()->count())
-                    ->icon('globe-alt')->iconColor(Color::INFO)->columnSpan(2),
-                ValueMetric::make('Пользователи')
-                    ->value(fn (): int => PlatformUser::query()->count())
-                    ->icon('users')->iconColor(Color::SUCCESS)->columnSpan(2),
-                ValueMetric::make('AI-запросы')
-                    ->value(fn (): int => AiRequestRecord::query()->count())
-                    ->icon('cpu-chip')->iconColor(Color::SECONDARY)->columnSpan(2),
-            ]),
-
-            Flex::make([
-                LineChartMetric::make('AI-запросы, 14 дней')
-                    ->series([
-                        SeriesItem::make('Успешные', $this->countsByDay(AiRequestRecord::query()->where('status', 'ok')))
-                            ->color('#1e96fc')->area(),
-                        SeriesItem::make('С ошибкой', $this->countsByDay(AiRequestRecord::query()->where('status', 'error')))
-                            ->color('#ef4444'),
-                    ])
-                    ->columnSpan(6),
-
-                LineChartMetric::make('Токены, 14 дней')
-                    ->series([
-                        SeriesItem::make('Вход', $this->sumByDay(AiRequestRecord::query(), 'tokens_in'))
-                            ->color('#0ea5e9')->area(),
-                        SeriesItem::make('Выход', $this->sumByDay(AiRequestRecord::query(), 'tokens_out'))
-                            ->color('#22c55e'),
-                    ])
-                    ->columnSpan(6),
-
-                LineChartMetric::make('Регистрации, 14 дней')
-                    ->series([
-                        SeriesItem::make('Новые пользователи', $this->countsByDay(PlatformUser::query()))
-                            ->color('#16a34a')->column(),
-                    ])
-                    ->columnSpan(6),
-
-                DonutChartMetric::make('Жалобы по статусам')
-                    ->values([
-                        'Открытые' => ReportRecord::query()->where('status', 'open')->count(),
-                        'Принятые' => ReportRecord::query()->where('status', 'approved')->count(),
-                        'Отклонённые' => ReportRecord::query()->where('status', 'rejected')->count(),
-                    ])
-                    ->columnSpan(3),
-
-                DonutChartMetric::make('Тарифы')
-                    ->values([
-                        'Free' => PlatformUser::query()->where('plan', 'free')->count(),
-                        'Pro' => PlatformUser::query()->where('plan', 'pro')->count(),
-                    ])
-                    ->columnSpan(3),
-            ]),
-
-            Box::make('Быстрые действия', [
+            Box::make('Обзор', [
                 Flex::make([
-                    ActionButton::make('Жалобы', route('moonshine.resource.page', ['resourceUri' => 'reports', 'pageUri' => 'index']))->primary()->icon('flag'),
-                    ActionButton::make('Модерация', route('moonshine.resource.page', ['resourceUri' => 'moderations', 'pageUri' => 'index']))->secondary()->icon('shield-exclamation'),
-                    ActionButton::make('Чаты', route('moonshine.resource.page', ['resourceUri' => 'chats', 'pageUri' => 'index']))->secondary()->icon('chat-bubble-left-right'),
-                    ActionButton::make('Миры', route('moonshine.resource.page', ['resourceUri' => 'worlds', 'pageUri' => 'index']))->secondary()->icon('globe-alt'),
-                    ActionButton::make('Пользователи', route('moonshine.resource.page', ['resourceUri' => 'users', 'pageUri' => 'index']))->secondary()->icon('users'),
-                    ActionButton::make('AI-запросы', route('moonshine.resource.page', ['resourceUri' => 'ai-requests', 'pageUri' => 'index']))->secondary()->icon('cpu-chip'),
-                    ActionButton::make('Кредиты', route('moonshine.resource.page', ['resourceUri' => 'credits', 'pageUri' => 'index']))->secondary()->icon('banknotes'),
+                    StatCard::make(
+                        'Пользователи',
+                        (string) $stats['users_total'],
+                        $stats['users_delta']['text'] ?? null,
+                        'новых сегодня: '.$stats['users_new_today'],
+                        'users',
+                        $stats['users_delta']['positive'] ?? true,
+                        route('moonshine.resource.page', ['resourceUri' => 'users', 'pageUri' => 'index']),
+                    )->columnSpan(3),
+
+                    StatCard::make(
+                        'Новые сегодня',
+                        (string) $stats['users_new_today'],
+                        null,
+                        'за 7 дней: '.$stats['users_new_7'],
+                        'user-plus',
+                        true,
+                        route('moonshine.resource.page', ['resourceUri' => 'users', 'pageUri' => 'index']),
+                    )->columnSpan(3),
+
+                    StatCard::make(
+                        'AI-запросы сегодня',
+                        (string) $stats['ai_today'],
+                        $stats['ai_delta']['text'] ?? null,
+                        'всего: '.$stats['ai_total'],
+                        'cpu-chip',
+                        $stats['ai_delta']['positive'] ?? true,
+                        route('moonshine.resource.page', ['resourceUri' => 'ai-requests', 'pageUri' => 'index']),
+                    )->columnSpan(3),
+
+                    StatCard::make(
+                        'Открытые жалобы',
+                        (string) $stats['reports_open'],
+                        null,
+                        'требуют решения',
+                        'flag',
+                        ! ($stats['reports_open'] > 0),
+                        route('moonshine.resource.page', ['resourceUri' => 'reports', 'pageUri' => 'index']),
+                    )->columnSpan(3),
+
+                    StatCard::make(
+                        'Чаты',
+                        (string) $stats['chats_total'],
+                        null,
+                        'всего диалогов',
+                        'chat-bubble-left-right',
+                        true,
+                        route('moonshine.resource.page', ['resourceUri' => 'chats', 'pageUri' => 'index']),
+                    )->columnSpan(3),
+
+                    StatCard::make(
+                        'Миры',
+                        (string) $stats['worlds_total'],
+                        null,
+                        'всего вселенных',
+                        'globe-alt',
+                        true,
+                        route('moonshine.resource.page', ['resourceUri' => 'worlds', 'pageUri' => 'index']),
+                    )->columnSpan(3),
+                ]),
+            ]),
+
+            Box::make('Активность, 14 дней', [
+                Flex::make([
+                    LineChartMetric::make('AI-запросы')
+                        ->series([
+                            SeriesItem::make('Успешные', $stats['chart_ai_ok'])->color('#1e96fc')->area(),
+                            SeriesItem::make('С ошибкой', $stats['chart_ai_error'])->color('#ef4444'),
+                        ])
+                        ->columnSpan(6),
+
+                    LineChartMetric::make('Сообщения в чатах')
+                        ->series([
+                            SeriesItem::make('Сообщения', $stats['chart_messages'])->color('#0ea5e9')->area(),
+                        ])
+                        ->columnSpan(6),
+
+                    LineChartMetric::make('Регистрации')
+                        ->series([
+                            SeriesItem::make('Новые пользователи', $stats['chart_registrations'])->color('#16a34a')->column(),
+                        ])
+                        ->columnSpan(6),
+
+                    LineChartMetric::make('Токены (вход/выход)')
+                        ->series([
+                            SeriesItem::make('Вход', $stats['chart_tokens_in'])->color('#22c55e')->area(),
+                            SeriesItem::make('Выход', $stats['chart_tokens_out'])->color('#f59e0b'),
+                        ])
+                        ->columnSpan(6),
+                ]),
+            ]),
+
+            Box::make('Аналитика', [
+                Flex::make([
+                    DonutChartMetric::make('Жалобы по статусам')
+                        ->values($stats['reports_by_status'])
+                        ->columnSpan(4),
+
+                    DonutChartMetric::make('Тарифы пользователей')
+                        ->values($stats['plans'])
+                        ->columnSpan(4),
+
+                    LineChartMetric::make('Топ-5 миров по чатам')
+                        ->series([
+                            SeriesItem::make('Чатов', $stats['top_worlds'])->color('#2563eb')->column(),
+                        ])
+                        ->withoutSortKeys()
+                        ->columnSpan(4),
+                ]),
+            ]),
+
+            Box::make('Состояние системы', [
+                HealthSummary::make(),
+            ]),
+
+            Box::make('Последние действия', [
+                RecentActivity::make(8),
+                Flex::make([
+                    ActionButton::make('Весь журнал', route('moonshine.resource.page', ['resourceUri' => 'activity', 'pageUri' => 'index']))
+                        ->secondary()
+                        ->icon('clock'),
                 ], justifyAlign: 'start'),
             ]),
         ];
-    }
-
-    /**
-     * Количество записей по дням за период (непрерывный ряд дат).
-     *
-     * @param  Builder<*>  $query
-     * @return array<string, int>
-     */
-    private function countsByDay(Builder $query): array
-    {
-        $raw = (clone $query)
-            ->where('created_at', '>=', now()->subDays(self::CHART_DAYS - 1)->startOfDay())
-            ->selectRaw("to_char(created_at, 'YYYY-MM-DD') as day, count(*) as total")
-            ->groupBy('day')
-            ->pluck('total', 'day');
-
-        return $this->fillDays(fn (string $day): int => (int) ($raw[$day] ?? 0));
-    }
-
-    /**
-     * Сумма числовой колонки по дням за период.
-     *
-     * @param  Builder<*>  $query
-     * @return array<string, int>
-     */
-    private function sumByDay(Builder $query, string $column): array
-    {
-        $raw = (clone $query)
-            ->where('created_at', '>=', now()->subDays(self::CHART_DAYS - 1)->startOfDay())
-            ->selectRaw("to_char(created_at, 'YYYY-MM-DD') as day, sum({$column}) as total")
-            ->groupBy('day')
-            ->pluck('total', 'day');
-
-        return $this->fillDays(fn (string $day): int => (int) ($raw[$day] ?? 0));
-    }
-
-    /**
-     * @param  callable(string): int  $value
-     * @return array<string, int>
-     */
-    private function fillDays(callable $value): array
-    {
-        $series = [];
-        for ($i = self::CHART_DAYS - 1; $i >= 0; $i--) {
-            $day = now()->subDays($i)->format('Y-m-d');
-            $series[$day] = $value($day);
-        }
-
-        return $series;
     }
 }

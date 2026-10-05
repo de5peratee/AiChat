@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace App\MoonShine\Resources\PlatformUser;
 
 use App\Models\PlatformUser;
+use App\MoonShine\Resources\BaseResource;
 use App\MoonShine\Resources\PlatformUser\Pages\PlatformUserDetailPage;
 use App\MoonShine\Resources\PlatformUser\Pages\PlatformUserFormPage;
 use App\MoonShine\Resources\PlatformUser\Pages\PlatformUserIndexPage;
-use MoonShine\Laravel\Resources\ModelResource;
-use MoonShine\MenuManager\Attributes\Group;
-use MoonShine\MenuManager\Attributes\Order;
 use MoonShine\Support\Attributes\Icon;
 use MoonShine\Support\Enums\Action;
 use MoonShine\Support\ListOf;
@@ -18,12 +16,10 @@ use MoonShine\Support\ListOf;
 /**
  * Пользователи платформы (auth_db.users, read-only проекция, пароль скрыт).
  *
- * @extends ModelResource<PlatformUser, PlatformUserIndexPage, null, PlatformUserDetailPage>
+ * @extends BaseResource<PlatformUser, PlatformUserIndexPage, null, PlatformUserDetailPage>
  */
 #[Icon('users')]
-#[Group('Платформа', 'server-stack')]
-#[Order(1)]
-final class PlatformUserResource extends ModelResource
+final class PlatformUserResource extends BaseResource
 {
     protected string $model = PlatformUser::class;
 

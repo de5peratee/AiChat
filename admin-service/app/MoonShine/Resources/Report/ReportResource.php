@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace App\MoonShine\Resources\Report;
 
 use App\Models\ReportRecord;
+use App\MoonShine\Resources\BaseResource;
 use App\MoonShine\Resources\Report\Pages\ReportDetailPage;
 use App\MoonShine\Resources\Report\Pages\ReportIndexPage;
-use MoonShine\Laravel\Resources\ModelResource;
-use MoonShine\MenuManager\Attributes\Group;
-use MoonShine\MenuManager\Attributes\Order;
 use MoonShine\Support\Attributes\Icon;
 use MoonShine\Support\Enums\Action;
 use MoonShine\Support\ListOf;
@@ -18,12 +16,10 @@ use MoonShine\Support\ListOf;
  * Жалобы (chat_db.reports). Read-only список с действиями модерации
  * «Принять/Отклонить» — статус пересчитывается в chat-service.
  *
- * @extends ModelResource<ReportRecord, ReportIndexPage, null, ReportDetailPage>
+ * @extends BaseResource<ReportRecord, ReportIndexPage, null, ReportDetailPage>
  */
 #[Icon('flag')]
-#[Group('Модерация', 'shield-check')]
-#[Order(1)]
-final class ReportResource extends ModelResource
+final class ReportResource extends BaseResource
 {
     protected string $model = ReportRecord::class;
 

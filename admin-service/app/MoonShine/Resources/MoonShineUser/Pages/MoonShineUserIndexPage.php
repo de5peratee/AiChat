@@ -25,6 +25,11 @@ use MoonShine\UI\Fields\Text;
  */
 final class MoonShineUserIndexPage extends IndexPage
 {
+    public function getUriKey(): string
+    {
+        return 'index';
+    }
+
     /**
      * @return list<FieldContract>
      */

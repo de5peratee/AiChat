@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace App\MoonShine\Resources\World;
 
 use App\Models\WorldRecord;
+use App\MoonShine\Resources\BaseResource;
 use App\MoonShine\Resources\World\Pages\WorldDetailPage;
 use App\MoonShine\Resources\World\Pages\WorldFormPage;
 use App\MoonShine\Resources\World\Pages\WorldIndexPage;
-use MoonShine\Laravel\Resources\ModelResource;
-use MoonShine\MenuManager\Attributes\Group;
-use MoonShine\MenuManager\Attributes\Order;
 use MoonShine\Support\Attributes\Icon;
 use MoonShine\Support\Enums\Action;
 use MoonShine\Support\ListOf;
@@ -18,12 +16,10 @@ use MoonShine\Support\ListOf;
 /**
  * Миры (world_db.worlds, read-only) — связывает чаты, жалобы и владельцев.
  *
- * @extends ModelResource<WorldRecord, WorldIndexPage, null, WorldDetailPage>
+ * @extends BaseResource<WorldRecord, WorldIndexPage, null, WorldDetailPage>
  */
 #[Icon('globe-alt')]
-#[Group('Контент', 'globe-alt')]
-#[Order(2)]
-final class WorldResource extends ModelResource
+final class WorldResource extends BaseResource
 {
     protected string $model = WorldRecord::class;
 

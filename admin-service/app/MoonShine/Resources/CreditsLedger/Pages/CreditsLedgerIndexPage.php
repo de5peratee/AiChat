@@ -14,6 +14,7 @@ use MoonShine\Support\Enums\HttpMethod;
 use MoonShine\Support\ListOf;
 use MoonShine\UI\Components\ActionButton;
 use MoonShine\UI\Fields\Date;
+use MoonShine\UI\Fields\DateRange;
 use MoonShine\UI\Fields\ID;
 use MoonShine\UI\Fields\Number;
 use MoonShine\UI\Fields\Text;
@@ -47,6 +48,14 @@ final class CreditsLedgerIndexPage extends IndexPage
                 ->badge(fn (int $value): Color => $value > 0 ? Color::SUCCESS : Color::ERROR),
             Number::make('Текущий баланс', 'user_balance'),
             Date::make('Когда', 'created_at')->format('d.m.Y H:i')->sortable(),
+        ];
+    }
+
+    protected function filters(): iterable
+    {
+        return [
+            DateRange::make('Период', 'created_at')->nullable(),
+            Text::make('Причина', 'reason')->nullable(),
         ];
     }
 

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\MoonShine\Pages\HealthPage;
+use App\MoonShine\Pages\SystemInfoPage;
+use App\MoonShine\Resources\Activity\ActivityResource;
 use App\MoonShine\Resources\AiRequest\AiRequestResource;
 use App\MoonShine\Resources\Chat\ChatResource;
 use App\MoonShine\Resources\CreditsLedger\CreditsLedgerResource;
@@ -35,9 +38,12 @@ class MoonShineServiceProvider extends ServiceProvider
                 PlatformUserResource::class,
                 AiRequestResource::class,
                 CreditsLedgerResource::class,
+                ActivityResource::class,
             ])
             ->pages([
                 ...$core->getConfig()->getPages(),
+                HealthPage::class,
+                SystemInfoPage::class,
             ]);
     }
 }

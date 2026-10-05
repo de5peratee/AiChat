@@ -34,6 +34,11 @@ use MoonShine\UI\Fields\Text;
  */
 final class MoonShineUserFormPage extends FormPage
 {
+    public function getUriKey(): string
+    {
+        return 'form';
+    }
+
     /**
      * @return list<ComponentContract|FieldContract>
      */

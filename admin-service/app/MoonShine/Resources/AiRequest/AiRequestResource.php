@@ -6,9 +6,7 @@ namespace App\MoonShine\Resources\AiRequest;
 
 use App\Models\AiRequestRecord;
 use App\MoonShine\Resources\AiRequest\Pages\AiRequestIndexPage;
-use MoonShine\Laravel\Resources\ModelResource;
-use MoonShine\MenuManager\Attributes\Group;
-use MoonShine\MenuManager\Attributes\Order;
+use App\MoonShine\Resources\BaseResource;
 use MoonShine\Support\Attributes\Icon;
 use MoonShine\Support\Enums\Action;
 use MoonShine\Support\ListOf;
@@ -16,12 +14,10 @@ use MoonShine\Support\ListOf;
 /**
  * AI-запросы (ai_db.ai_requests): провайдер, модель, токены, латентность, статус.
  *
- * @extends ModelResource<AiRequestRecord, AiRequestIndexPage, null, null>
+ * @extends BaseResource<AiRequestRecord, AiRequestIndexPage, null, null>
  */
 #[Icon('cpu-chip')]
-#[Group('Платформа', 'server-stack')]
-#[Order(2)]
-final class AiRequestResource extends ModelResource
+final class AiRequestResource extends BaseResource
 {
     protected string $model = AiRequestRecord::class;
 

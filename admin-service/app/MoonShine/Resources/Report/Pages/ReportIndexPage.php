@@ -14,6 +14,7 @@ use MoonShine\Support\Enums\HttpMethod;
 use MoonShine\Support\ListOf;
 use MoonShine\UI\Components\ActionButton;
 use MoonShine\UI\Fields\Date;
+use MoonShine\UI\Fields\DateRange;
 use MoonShine\UI\Fields\ID;
 use MoonShine\UI\Fields\Select;
 use MoonShine\UI\Fields\Text;
@@ -59,6 +60,8 @@ final class ReportIndexPage extends IndexPage
     protected function filters(): iterable
     {
         return [
+            DateRange::make('Создана', 'created_at')->nullable(),
+
             Select::make('Статус', 'status')
                 ->options(['open' => 'Открыта', 'approved' => 'Принята', 'rejected' => 'Отклонена'])
                 ->nullable(),

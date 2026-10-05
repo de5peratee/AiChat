@@ -1,0 +1,25 @@
+<x-moonshine::layout.column :colSpan="$columnSpanValue" :adaptiveColSpan="$adaptiveColumnSpanValue">
+  @if ($url)
+    <a href="{{ $url }}" class="box block p-4 transition hover:opacity-90">
+  @else
+    <div class="box p-4">
+  @endif
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs uppercase tracking-wide opacity-60">{{ $label }}</span>
+        <x-moonshine::icon :icon="$icon" />
+      </div>
+      <p class="mt-1 text-2xl font-semibold leading-tight">{{ $value }}</p>
+      @if ($delta)
+        <p class="text-xs" style="color: {{ $positive ? 'var(--ms-cm-success)' : 'var(--ms-cm-error)' }}">
+          {{ $positive ? '↑' : '↓' }} {{ $delta }}
+        </p>
+      @endif
+      @if ($hint)
+        <p class="text-xs opacity-60">{{ $hint }}</p>
+      @endif
+  @if ($url)
+    </a>
+  @else
+    </div>
+  @endif
+</x-moonshine::layout.column>

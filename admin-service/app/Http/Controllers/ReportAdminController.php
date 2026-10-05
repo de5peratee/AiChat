@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\AuthorizesAdmin;
 use App\Models\ReportRecord;
+use App\Services\AdminActivityLogger;
 use App\Services\ReportModerator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,11 +14,18 @@ use Throwable;
 
 final class ReportAdminController extends Controller
 {
-    public function __construct(private readonly ReportModerator $moderator) {}
+    use AuthorizesAdmin;
+
+    public function __construct(
+        private readonly ReportModerator $moderator,
+        private readonly AdminActivityLogger $logger,
+    ) {}
 
     /** Ручка для API/тестов: статус передаётся в теле. */
     public function moderate(Request $request, int $report): RedirectResponse
     {
+        $this->requireAdmin($request);
+
         $validated = $request->validate([
             'status' => ['required', 'string', 'in:approved,rejected'],
         ]);
@@ -25,28 +34,32 @@ final class ReportAdminController extends Controller
     }
 
     /** Действие «Принять» из ресурса жалоб (MoonShine). */
-    public function approve(int $report): RedirectResponse
+    public function approve(Request $request, int $report): RedirectResponse
     {
+        $this->requireAdmin($request);
+
         return $this->run($report, 'approved');
     }
 
     /** Действие «Отклонить» из ресурса жалоб (MoonShine). */
-    public function reject(int $report): RedirectResponse
+    public function reject(Request $request, int $report): RedirectResponse
     {
+        $this->requireAdmin($request);
+
         return $this->run($report, 'rejected');
     }
 
     /** Вернуть жалобу в работу (повторная модерация). */
-    public function reopen(int $report): RedirectResponse
+    public function reopen(Request $request, int $report): RedirectResponse
     {
+        $this->requireAdmin($request);
         $record = ReportRecord::query()->findOrFail($report);
         $record->status = 'open';
         $record->save();
 
-        return back()->with('toast', [
-            'type' => 'success',
-            'message' => "Жалоба #{$record->getKey()} возвращена в работу",
-        ]);
+        $this->logger->log('report_reopened', "Жалоба #{$record->getKey()} возвращена в работу", $record);
+
+        return $this->toast("Жалоба #{$record->getKey()} возвращена в работу", 'success');
     }
 
     private function run(int $report, string $status): RedirectResponse
@@ -57,15 +70,16 @@ final class ReportAdminController extends Controller
                 ? 'Жалоба принята: контент скрыт.'
                 : 'Жалоба отклонена: скрытие пересчитано.';
         } catch (Throwable $e) {
-            return back()->with('toast', [
-                'type' => 'error',
-                'message' => 'Не удалось: '.$e->getMessage(),
-            ]);
+            return $this->toast('Не удалось: '.$e->getMessage(), 'error');
         }
 
-        return back()->with('toast', [
-            'type' => 'success',
-            'message' => $message,
-        ]);
+        $this->logger->log('report_'.$status, "Жалоба #{$report}: {$message}", meta: ['status' => $status]);
+
+        return $this->toast($message, 'success');
+    }
+
+    private function toast(string $message, string $type): RedirectResponse
+    {
+        return back()->with('toast', ['type' => $type, 'message' => $message]);
     }
 }

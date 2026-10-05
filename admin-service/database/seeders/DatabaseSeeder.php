@@ -15,6 +15,14 @@ final class DatabaseSeeder extends Seeder
     {
         $roleId = MoonshineUserRole::firstOrCreate(['name' => 'Admin'])->id;
 
+        // Роль для модераторов: просмотр + модерация жалоб, без управления данными.
+        // Явный id: сид-миграция MoonShine вставляет Admin с id=1, не двигая sequence.
+        if (! MoonshineUserRole::query()->where('name', 'Moderator')->exists()) {
+            $moderator = new MoonshineUserRole(['name' => 'Moderator']);
+            $moderator->id = (int) MoonshineUserRole::query()->max('id') + 1;
+            $moderator->save();
+        }
+
         $admin = AdminUser::firstOrCreate(
             ['email' => 'admin@demo.local'],
             [

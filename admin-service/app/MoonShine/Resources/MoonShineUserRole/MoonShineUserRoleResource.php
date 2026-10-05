@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\MoonShine\Resources\MoonShineUserRole;
 
+use App\MoonShine\Resources\BaseResource;
 use App\MoonShine\Resources\MoonShineUserRole\Pages\MoonShineUserRoleFormPage;
 use App\MoonShine\Resources\MoonShineUserRole\Pages\MoonShineUserRoleIndexPage;
 use MoonShine\Laravel\Models\MoonshineUserRole;
-use MoonShine\Laravel\Resources\ModelResource;
 use MoonShine\MenuManager\Attributes\Group;
 use MoonShine\MenuManager\Attributes\Order;
 use MoonShine\Support\Attributes\Icon;
@@ -15,12 +15,12 @@ use MoonShine\Support\Enums\Action;
 use MoonShine\Support\ListOf;
 
 /**
- * @extends ModelResource<MoonshineUserRole, MoonShineUserRoleIndexPage, MoonShineUserRoleFormPage, null>
+ * @extends BaseResource<MoonshineUserRole, MoonShineUserRoleIndexPage, MoonShineUserRoleFormPage, null>
  */
 #[Icon('bookmark')]
 #[Group('moonshine::ui.resource.system', 'users', translatable: true)]
 #[Order(1)]
-class MoonShineUserRoleResource extends ModelResource
+class MoonShineUserRoleResource extends BaseResource
 {
     protected string $model = MoonshineUserRole::class;
 
@@ -33,6 +33,11 @@ class MoonShineUserRoleResource extends ModelResource
     protected bool $editInModal = true;
 
     protected bool $cursorPaginate = true;
+
+    public function getUriKey(): string
+    {
+        return 'roles';
+    }
 
     public function getTitle(): string
     {
