@@ -14,5 +14,6 @@ final class ServiceIdentity
     public function __construct(
         public readonly int $id,
         public readonly bool $isAdmin = false,
+        public readonly string $plan = 'free',
     ) {}
 }

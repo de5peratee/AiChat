@@ -14,6 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 final class WorldController extends Controller
 {
@@ -63,10 +64,28 @@ final class WorldController extends Controller
         /** @var ServiceIdentity $identity */
         $identity = $request->attributes->get('identity');
         Gate::forUser($identity)->authorize('create', World::class);
+        $this->assertWorldLimit($identity);
 
         $world = $this->worlds->create($identity->id, $request->validated());
 
         return response()->json(['data' => new WorldResource($world)], 201);
+    }
+
+    /** Free-лимит миров (TICKET-031): Pro — без ограничений. */
+    private function assertWorldLimit(ServiceIdentity $identity): void
+    {
+        $limit = config('worlds.free_limit');
+
+        if ($identity->plan === 'pro' || $limit === null) {
+            return;
+        }
+
+        $count = World::query()->where('owner_id', $identity->id)->count();
+        if ($count >= (int) $limit) {
+            throw ValidationException::withMessages([
+                'world' => ["Free-план: не более {$limit} миров. Оформите Pro для безлимита."],
+            ]);
+        }
     }
 
     public function show(Request $request, World $world): JsonResponse

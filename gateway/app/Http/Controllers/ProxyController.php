@@ -111,11 +111,12 @@ final class ProxyController extends Controller
         if ($request->bearerToken() !== null) {
             $headers['Authorization'] = 'Bearer '.$request->bearerToken();
         }
-        /** @var array{id: int, is_admin: bool}|null $user */
+        /** @var array{id: int, is_admin: bool, plan: string}|null $user */
         $user = $request->attributes->get('gateway_user');
         if ($user !== null) {
             $headers['X-User-Id'] = (string) $user['id'];
             $headers['X-User-Is-Admin'] = $user['is_admin'] ? '1' : '0';
+            $headers['X-User-Plan'] = (string) ($user['plan'] ?? 'free');
         }
 
         return $headers;

@@ -146,4 +146,18 @@ final class WorldTest extends TestCase
         $this->assertSoftDeleted('worlds', ['id' => $world->id]);
         $this->withHeaders($this->asUser(2))->getJson("/api/v1/worlds/{$world->id}")->assertNotFound();
     }
+
+    public function test_free_plan_world_limit_and_pro_unlimited(): void
+    {
+        World::factory()->count(3)->create(['owner_id' => 2]);
+
+        $this->withHeaders($this->asUser(2))
+            ->postJson('/api/v1/worlds', $this->payload())
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('world');
+
+        $this->withHeaders($this->asUser(2) + ['X-User-Plan' => 'pro'])
+            ->postJson('/api/v1/worlds', $this->payload())
+            ->assertCreated();
+    }
 }

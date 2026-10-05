@@ -9,6 +9,7 @@ use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\UpdateMeRequest;
 use App\Http\Resources\UserResource;
 use App\Services\AuthService;
+use App\Services\Entitlements;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -47,6 +48,14 @@ final class AuthController extends Controller
     public function me(Request $request): JsonResponse
     {
         return response()->json(['data' => ['user' => new UserResource($request->user())]]);
+    }
+
+    /** Матрица прав текущего плана (TICKET-031): единый источник для фронта и сервисов. */
+    public function entitlements(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        return response()->json(['data' => app(Entitlements::class)->for($user->plan)]);
     }
 
     /** Настройки профиля: имя, аватар, возрастное подтверждение (NSFW-gate, 023). */

@@ -121,6 +121,7 @@ final class GenerateAiReply implements ShouldQueue
                 'purpose' => 'reply',
                 'chat_id' => $chat->id,
                 'message_id' => $userMessage->id,
+                'user_id' => $chat->user_id,
             ]) as $delta) {
                 if (Cache::get("stop:{$chat->id}")) {
                     Cache::forget("stop:{$chat->id}");

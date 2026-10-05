@@ -39,6 +39,7 @@ final class PromptTemplateController extends Controller
     {
         /** @var ServiceIdentity $identity */
         $identity = $request->attributes->get('identity');
+        $this->assertPro($identity);
 
         $template = PromptTemplate::create([
             ...$request->validated(),
@@ -56,6 +57,7 @@ final class PromptTemplateController extends Controller
         if ($identity === null || ! $prompt_template->isOwnedBy($identity->id)) {
             abort(403);
         }
+        $this->assertPro($identity);
         $prompt_template->update($request->validated());
 
         return response()->json(['data' => new PromptTemplateResource($prompt_template)]);
@@ -68,9 +70,18 @@ final class PromptTemplateController extends Controller
         if ($identity === null || ! $prompt_template->isOwnedBy($identity->id)) {
             abort(403);
         }
+        $this->assertPro($identity);
         $prompt_template->delete();
 
         return response()->json(null, 204);
+    }
+
+    /** Кастомные промпты — только Pro (TICKET-031). */
+    private function assertPro(?ServiceIdentity $identity): void
+    {
+        if (($identity?->plan ?? 'free') !== 'pro') {
+            throw ValidationException::withMessages(['plan' => ['Создание своих промптов доступно на Pro.']]);
+        }
     }
 
     public function preview(PreviewPromptTemplateRequest $request, PromptTemplate $prompt_template): JsonResponse

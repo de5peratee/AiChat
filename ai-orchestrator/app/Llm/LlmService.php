@@ -203,6 +203,7 @@ final class LlmService
         AiRequest::create([
             'chat_id' => $meta['chat_id'] ?? null,
             'message_id' => $meta['message_id'] ?? null,
+            'user_id' => $meta['user_id'] ?? null,
             'provider' => $this->provider->name(),
             'model' => $model,
             'purpose' => $meta['purpose'] ?? 'reply',

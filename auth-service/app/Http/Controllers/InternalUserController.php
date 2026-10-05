@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\Entitlements;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -23,6 +24,7 @@ final class InternalUserController extends Controller
                 'name' => $user->name,
                 'plan' => $user->plan,
                 'age_confirmed' => $user->age_confirmed,
+                'entitlements' => app(Entitlements::class)->for($user->plan),
             ],
             'persona' => $persona === null ? null : [
                 'name' => $persona->name,

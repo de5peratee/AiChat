@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Auth\ServiceIdentity;
 use App\Models\Chat;
 use App\Models\ChatMemoryPin;
+use App\Services\Entitlements;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -15,6 +16,8 @@ use Illuminate\Validation\ValidationException;
 /** Память чата: ручное саммари и пины-факты (TICKET-017). */
 final class ChatMemoryController extends Controller
 {
+    public function __construct(private readonly Entitlements $entitlements) {}
+
     public function summary(Request $request, Chat $chat): JsonResponse
     {
         $this->authorizeChat($request, $chat);
@@ -47,8 +50,9 @@ final class ChatMemoryController extends Controller
         $this->authorizeChat($request, $chat);
         $validated = $request->validate(['content' => ['required', 'string', 'min:1', 'max:500']]);
 
-        if ($chat->pins()->count() >= 30) {
-            throw ValidationException::withMessages(['content' => ['Достигнут лимит 30 пинов на чат.']]);
+        $limit = $this->entitlements->pinsLimit((int) $chat->user_id);
+        if ($chat->pins()->count() >= $limit) {
+            throw ValidationException::withMessages(['content' => ["Достигнут лимит {$limit} пинов на чат."]]);
         }
 
         $pin = $chat->pins()->create([

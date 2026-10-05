@@ -41,7 +41,7 @@ final class AuthClient
         Cache::forget("auth:user:{$userId}");
     }
 
-    /** @return array{id: int, name: string, persona_name: string|null, plan: string, age_confirmed: bool}|null */
+    /** @return array{id: int, name: string, persona_name: string|null, plan: string, age_confirmed: bool, entitlements: array<string, mixed>|null}|null */
     private function fetch(int $userId): ?array
     {
         try {
@@ -59,6 +59,9 @@ final class AuthClient
                 'persona_name' => $response->json('data.persona.name'),
                 'plan' => (string) ($response->json('data.user.plan') ?? 'free'),
                 'age_confirmed' => (bool) $response->json('data.user.age_confirmed', false),
+                'entitlements' => is_array($response->json('data.user.entitlements'))
+                    ? $response->json('data.user.entitlements')
+                    : null,
             ];
         } catch (\Throwable $e) {
             Log::warning('chat.auth_user_failed', ['user' => $userId, 'error' => $e->getMessage()]);

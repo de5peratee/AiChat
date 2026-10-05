@@ -19,7 +19,7 @@ final class PromptTemplateTest extends TestCase
     /** @return array<string, string> */
     private function asUser(int $id): array
     {
-        return ['X-User-Id' => (string) $id, 'X-User-Is-Admin' => '0'];
+        return ['X-User-Id' => (string) $id, 'X-User-Is-Admin' => '0', 'X-User-Plan' => 'pro'];
     }
 
     /** @return array<string, mixed> */
@@ -182,5 +182,13 @@ final class PromptTemplateTest extends TestCase
         $this->assertSame(5, PromptTemplate::where('is_system', true)->count());
         $this->assertDatabaseHas('prompt_templates', ['name' => 'Рассказчик-эпик', 'is_system' => true]);
         $this->assertDatabaseHas('prompt_templates', ['name' => 'Минималист', 'is_system' => true]);
+    }
+
+    public function test_custom_prompts_require_pro_plan(): void
+    {
+        $response = $this->withHeaders(['X-User-Id' => '2', 'X-User-Is-Admin' => '0', 'X-User-Plan' => 'free'])
+            ->postJson('/api/v1/prompt-templates', $this->payload());
+
+        $response->assertStatus(422)->assertJsonValidationErrors('plan');
     }
 }

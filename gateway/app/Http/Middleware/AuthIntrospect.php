@@ -35,7 +35,7 @@ final class AuthIntrospect
         return $next($request);
     }
 
-    /** @return array{id: int, is_admin: bool}|null */
+    /** @return array{id: int, is_admin: bool, plan: string}|null */
     private function introspect(string $token): ?array
     {
         $cacheKey = 'auth:token:'.hash('sha256', $token);
@@ -57,7 +57,11 @@ final class AuthIntrospect
                     return null;
                 }
 
-                return ['id' => (int) $user['id'], 'is_admin' => (bool) ($user['is_admin'] ?? false)];
+                return [
+                    'id' => (int) $user['id'],
+                    'is_admin' => (bool) ($user['is_admin'] ?? false),
+                    'plan' => (string) ($user['plan'] ?? 'free'),
+                ];
             });
         } catch (\Throwable $e) {
             Log::warning('gateway.introspect_failed', ['error' => $e->getMessage()]);

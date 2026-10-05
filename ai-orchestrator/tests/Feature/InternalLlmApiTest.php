@@ -136,4 +136,14 @@ final class InternalLlmApiTest extends TestCase
         $this->assertStringContainsString('data: [DONE]', $content);
         $this->assertDatabaseHas('ai_requests', ['purpose' => 'reply', 'status' => 'ok']);
     }
+
+    public function test_ai_request_is_attributed_to_user(): void
+    {
+        $this->withHeaders(['X-Internal-Token' => 'test-internal-secret'])->postJson('/api/v1/internal/llm/once', [
+            'messages' => [['role' => 'user', 'content' => 'привет']],
+            'user_id' => 42,
+        ])->assertOk();
+
+        $this->assertDatabaseHas('ai_requests', ['user_id' => 42, 'purpose' => 'reply']);
+    }
 }

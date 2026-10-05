@@ -20,6 +20,15 @@
 
 TTS/голос и звонки; генерация изображений в чате и обложек (кредиты); групповые чаты (`chat_participants`); RAG/векторная память (`memory_embeddings`); web search с цитированием; automations; SSO/OIDC + RBAC; Canvas/артефакты; маркетплейс миров и выплаты создателям; подписки/биллинг (честный block при overdraft); BYOK; мобильные приложения. Обоснование — `RESEARCH.md`.
 
+## Free/Pro: единая матрица прав и enforcement (TICKET-031) — 2026-10-06
+
+- `config/plans.php` + `GET /me/entitlements`: сообщения/день, миры, контекст, пины, провайдеры, кастомные промпты, голос.
+- Gateway форвардит `X-User-Plan`; auth отдаёт entitlements в /me и internal users.
+- chat: дневной лимит из матрицы, free-кап окна контекста, провайдеры только default, пины 10/30.
+- world: free-лимит 3 мира, кастомные промпты только Pro.
+- ai: `ai_requests.user_id` (атрибуция расходов).
+- Тесты: auth 26, chat 93, world 75, ai 46, gateway 26.
+
 ## Chat: гибкая стратегия контекста и бюджет промпта (TICKET-030) — 2026-10-06
 
 - `config/context.php` + `chats.settings.context`: recent_limit, слои (summary/lore/pins), max_context_tokens.

@@ -135,4 +135,30 @@ final class AuthTest extends TestCase
 
         $this->actingAs($user)->patchJson('/api/v1/me', ['name' => 'x'])->assertUnprocessable();
     }
+
+    public function test_entitlements_matrix_is_exposed_for_plan(): void
+    {
+        $user = User::factory()->create(['plan' => 'free']);
+
+        $this->actingAs($user)->getJson('/api/v1/me/entitlements')
+            ->assertOk()
+            ->assertJsonPath('data.plan', 'free')
+            ->assertJsonPath('data.daily_messages', (int) config('plans.free.daily_messages'))
+            ->assertJsonPath('data.providers', 'default')
+            ->assertJsonPath('data.custom_prompts', false);
+
+        $this->actingAs($user)->getJson('/api/v1/me')
+            ->assertOk()
+            ->assertJsonPath('data.user.entitlements.plan', 'free')
+            ->assertJsonPath('data.user.entitlements.worlds', (int) config('plans.free.worlds'));
+
+        $user->update(['plan' => 'pro']);
+
+        $this->actingAs($user->fresh())->getJson('/api/v1/me/entitlements')
+            ->assertOk()
+            ->assertJsonPath('data.plan', 'pro')
+            ->assertJsonPath('data.daily_messages', null)
+            ->assertJsonPath('data.providers', 'all')
+            ->assertJsonPath('data.custom_prompts', true);
+    }
 }

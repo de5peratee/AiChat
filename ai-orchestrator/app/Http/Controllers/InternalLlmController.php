@@ -175,6 +175,7 @@ final class InternalLlmController extends Controller
             'purpose' => ['sometimes', 'string', 'in:reply,summary,moderation,image'],
             'chat_id' => ['sometimes', 'nullable', 'integer'],
             'message_id' => ['sometimes', 'nullable', 'integer'],
+            'user_id' => ['sometimes', 'nullable', 'integer'],
         ]);
 
         return [
@@ -191,6 +192,7 @@ final class InternalLlmController extends Controller
                 'purpose' => $validated['purpose'] ?? 'reply',
                 'chat_id' => $validated['chat_id'] ?? null,
                 'message_id' => $validated['message_id'] ?? null,
+                'user_id' => $validated['user_id'] ?? null,
             ],
         ];
     }

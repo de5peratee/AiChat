@@ -6,6 +6,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/** @property int|null $user_id */
 final class AiRequest extends Model
 {
     public $timestamps = false;
@@ -13,6 +14,7 @@ final class AiRequest extends Model
     protected $fillable = [
         'chat_id',
         'message_id',
+        'user_id',
         'provider',
         'model',
         'purpose',

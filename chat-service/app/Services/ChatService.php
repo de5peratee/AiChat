@@ -22,6 +22,7 @@ final class ChatService
     public function __construct(
         private readonly WorldClient $worlds,
         private readonly AiProviderCatalog $providers,
+        private readonly Entitlements $entitlements,
     ) {}
 
     /**
@@ -141,6 +142,12 @@ final class ChatService
 
         if ($provider !== null && ! $this->providers->isEnabled($provider)) {
             throw ValidationException::withMessages(['provider' => ['Провайдер недоступен.']]);
+        }
+
+        if ($provider !== null
+            && ! $this->entitlements->allowsAllProviders((int) $chat->user_id)
+            && $provider !== $this->providers->defaultSlug()) {
+            throw ValidationException::withMessages(['provider' => ['Смена провайдера доступна на Pro.']]);
         }
 
         $settings = (array) ($chat->settings ?? []);

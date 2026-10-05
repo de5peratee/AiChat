@@ -1,7 +1,7 @@
 # TICKET-031 — Free/Pro: матрица прав, единый источник, enforcement
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, тесты: auth 26, chat 93, world 75, ai 46, gateway 26)
 Sprint: 7
 Depends: TICKET-030
 Skills: laravel-specialist, clean-code
@@ -48,3 +48,9 @@ Free и Pro реально различаются: лимиты и фичи оп
 
 ## Follow-ups
 - TICKET-032: UI плашки сравнения и апселла.
+
+## Итог выполнения
+- Дата: 2026-10-06.
+- Что сделано: `config/plans.php` (единая матрица free/pro: сообщения, миры, контекст, пины, провайдеры, промпты, голос); auth отдаёт `entitlements` в `/me`, `/me/entitlements` и internal users; gateway форвардит `X-User-Plan`; chat-service `Entitlements` (daily limit в UsageService, кап recent_context в билдере, гейт провайдеров, лимит пинов); world-service — лимит миров (422 WORLD_LIMIT через validation) и Pro-гейт кастомных промптов; `ai_requests.user_id` для атрибуции.
+- Проверки: auth 26, chat 93, world 75, ai 46, gateway 26 — все зелёные; pint ok; миграция ai_requests на dev — DONE.
+- Follow-ups: TICKET-032 — UI плашки/лимитов; оплата — вне MVP.

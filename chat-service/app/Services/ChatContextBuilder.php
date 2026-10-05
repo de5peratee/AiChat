@@ -41,6 +41,10 @@ final class ChatContextBuilder
         $world = $this->worlds->world($chat->world_id) ?? [];
         $user = $this->auth->user((int) $chat->user_id);
 
+        // Free-кап окна контекста (TICKET-031): план из auth-payload
+        $planRecent = (int) ($user['entitlements']['recent_context'] ?? $settings['recent_limit']);
+        $settings['recent_limit'] = max(1, min((int) $settings['recent_limit'], $planRecent));
+
         $replacements = [
             '{{char}}' => (string) ($persona['name'] ?? 'Рассказчик'),
             '{{user}}' => (string) ($user['persona_name'] ?? $user['name'] ?? 'Гость'),
@@ -127,6 +131,9 @@ final class ChatContextBuilder
     public function estimate(Chat $chat): array
     {
         $settings = $chat->contextSettings();
+        $user = $this->auth->user((int) $chat->user_id);
+        $planRecent = (int) ($user['entitlements']['recent_context'] ?? $settings['recent_limit']);
+        $settings['recent_limit'] = max(1, min((int) $settings['recent_limit'], $planRecent));
         $tokens = $this->tokens((string) ($chat->prompt_snapshot['rendered_system'] ?? ''))
             + $this->tokens(self::POV_GUARD);
 

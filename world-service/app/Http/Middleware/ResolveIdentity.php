@@ -16,9 +16,11 @@ final class ResolveIdentity
     {
         $userId = $request->header('X-User-Id');
         if ($userId !== null && ctype_digit((string) $userId)) {
+            $plan = (string) $request->header('X-User-Plan', 'free');
             $request->attributes->set('identity', new ServiceIdentity(
                 (int) $userId,
                 $request->header('X-User-Is-Admin') === '1',
+                in_array($plan, ['free', 'pro'], true) ? $plan : 'free',
             ));
         }
 

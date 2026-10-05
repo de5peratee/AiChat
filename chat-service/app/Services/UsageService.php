@@ -12,7 +12,10 @@ use App\Models\Message;
  */
 final class UsageService
 {
-    public function __construct(private readonly AuthClient $auth) {}
+    public function __construct(
+        private readonly AuthClient $auth,
+        private readonly Entitlements $entitlements,
+    ) {}
 
     /** @return array{used: int, limit: int|null, plan: string, retry_after: int|null} */
     public function usage(int $userId): array
@@ -25,7 +28,7 @@ final class UsageService
             ->where('messages.created_at', '>=', now()->startOfDay())
             ->count();
 
-        $limit = $plan === 'pro' ? null : (int) config('moderation.free_daily_messages');
+        $limit = $this->entitlements->dailyMessageLimit($userId);
 
         return [
             'used' => $used,

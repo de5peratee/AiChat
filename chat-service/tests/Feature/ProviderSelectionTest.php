@@ -28,7 +28,7 @@ final class ProviderSelectionTest extends TestCase
     }
 
     /** @param array<int, array<string, mixed>> $providers */
-    private function fakeSources(array $providers = []): void
+    private function fakeSources(array $providers = [], bool $pro = true): void
     {
         Http::fake([
             'http://ai-orchestrator:8000/api/v1/internal/providers/available' => Http::response(['data' => $providers]),
@@ -42,7 +42,21 @@ final class ProviderSelectionTest extends TestCase
             'http://world-service:8000/api/v1/internal/worlds/5/locations' => Http::response(['data' => ['locations' => []]]),
             'http://world-service:8000/api/v1/internal/worlds/5/lore-matches' => Http::response(['data' => ['entries' => [], 'tokens' => 0]]),
             'http://auth-service:8000/api/v1/internal/users/2' => Http::response(['data' => [
-                'user' => ['id' => 2, 'name' => 'Алиса'],
+                'user' => [
+                    'id' => 2,
+                    'name' => 'Алиса',
+                    'plan' => $pro ? 'pro' : 'free',
+                    'entitlements' => [
+                        'plan' => $pro ? 'pro' : 'free',
+                        'daily_messages' => $pro ? null : 50,
+                        'worlds' => $pro ? null : 3,
+                        'recent_context' => $pro ? 15 : 8,
+                        'pins' => $pro ? 30 : 10,
+                        'providers' => $pro ? 'all' : 'default',
+                        'custom_prompts' => $pro,
+                        'voice' => true,
+                    ],
+                ],
                 'persona' => null,
             ]]),
             'http://ai-orchestrator:8000/api/v1/internal/llm/stream' => Http::response(
@@ -155,5 +169,18 @@ final class ProviderSelectionTest extends TestCase
 
         $this->assertSame([], app(AiProviderCatalog::class)->catalog());
         $this->assertNull(app(AiProviderCatalog::class)->effective('openrouter'));
+    }
+
+    public function test_free_plan_cannot_switch_provider(): void
+    {
+        $this->fakeSources($this->catalog(), pro: false);
+        $chat = $this->chat();
+
+        $this->withHeaders(['X-User-Id' => '2'])
+            ->patchJson("/api/v1/chats/{$chat->id}", ['provider' => 'openrouter'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('provider');
+
+        $this->assertArrayNotHasKey('provider', $chat->fresh()->settings ?? []);
     }
 }
