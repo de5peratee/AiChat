@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Check, KeyRound } from 'lucide-vue-next';
 import { onMounted, ref } from 'vue';
 import AppShell from '@/components/AppShell.vue';
 import EmptyState from '@/components/EmptyState.vue';
@@ -69,7 +70,7 @@ async function addPersona(): Promise<void> {
         <button v-if="!auth.user?.age_confirmed" class="btn-ghost mt-3" @click="auth.confirmAge(); ui.toast('Возраст подтверждён', 'success')">
           Мне 18+ — включить NSFW-миры
         </button>
-        <p v-else class="mt-2 text-sm text-emerald-400">✓ Подтверждено</p>
+        <p v-else class="mt-2 inline-flex items-center gap-1 text-sm text-emerald-500"><Check class="h-4 w-4" /> Подтверждено</p>
       </section>
 
       <section class="card p-4">
@@ -106,7 +107,7 @@ async function addPersona(): Promise<void> {
       <EmptyState
         title="BYOK — скоро"
         description="Свой API-ключ (v2) появится в этом разделе: подключите OpenAI-совместимый провайдер и платите только за использование."
-        icon="🔑"
+        :icon="KeyRound"
       />
     </div>
   </AppShell>

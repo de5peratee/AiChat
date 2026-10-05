@@ -96,6 +96,17 @@ final class ReportController extends Controller
         return response()->json(['data' => ['id' => $updated->id, 'status' => $updated->status]]);
     }
 
+    /** Internal-ручка для админ-панели (MoonShine): модерация жалобы с порогом скрытия. */
+    public function internalModerate(Request $request, Report $report): JsonResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'string', Rule::in(['approved', 'rejected'])],
+        ]);
+        $updated = $this->reports->moderate($report, $validated['status']);
+
+        return response()->json(['data' => ['id' => $updated->id, 'status' => $updated->status]]);
+    }
+
     private function requireAdmin(Request $request): void
     {
         if ($request->header('X-User-Is-Admin') !== '1') {

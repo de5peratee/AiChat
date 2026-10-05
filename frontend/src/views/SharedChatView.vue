@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Link2 } from 'lucide-vue-next';
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { api } from '@/api/client';
@@ -26,7 +27,7 @@ onMounted(async () => {
   <div class="mx-auto max-w-3xl p-4 sm:p-6">
     <div v-if="state === 'loading'"><div class="h-48 animate-pulse rounded-2xl bg-edge/40" /></div>
     <EmptyState v-else-if="state === 'gone'" title="Ссылка истекла" description="Владелец ограничил срок доступа к этому диалогу." />
-    <EmptyState v-else-if="state === 'missing'" title="Диалог не найден" description="Ссылка отозвана или никогда не существовала." icon="🔗" />
+    <EmptyState v-else-if="state === 'missing'" title="Диалог не найден" description="Ссылка отозвана или никогда не существовала." :icon="Link2" />
 
     <template v-else-if="chat">
       <header class="card mb-4 p-4">

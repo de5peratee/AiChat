@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ArrowDown, Brain, Download, Globe2, Link2, MapPin, Sparkles } from 'lucide-vue-next';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppShell from '@/components/AppShell.vue';
@@ -7,7 +8,7 @@ import ChatComposer from '@/components/ChatComposer.vue';
 import RightPanel from '@/components/RightPanel.vue';
 import MemoryDrawer from '@/components/MemoryDrawer.vue';
 import EmptyState from '@/components/EmptyState.vue';
-import LoadingSkeleton from '@/components/LoadingSkeleton.vue';
+import SkeletonChat from '@/components/SkeletonChat.vue';
 import { useChatStore } from '@/stores/chat';
 import { useWorldsStore } from '@/stores/worlds';
 import { useRealtimeStore } from '@/stores/realtime';
@@ -161,7 +162,7 @@ async function send(content: string): Promise<void> {
       <div class="flex min-w-0 items-center gap-2">
         <h1 class="truncate text-sm font-semibold">{{ chat.current?.title ?? 'Чат' }}</h1>
         <span v-if="chat.current?.world_title" class="chip hidden sm:inline-flex">{{ chat.current.world_title }}</span>
-        <span v-if="chat.current?.current_location" class="hidden text-xs text-muted md:inline">📍 {{ chat.current.current_location.name }}</span>
+        <span v-if="chat.current?.current_location" class="hidden items-center gap-1 text-xs text-muted md:inline-flex"><MapPin class="h-3 w-3" /> {{ chat.current.current_location.name }}</span>
       </div>
     </template>
 
@@ -180,10 +181,10 @@ async function send(content: string): Promise<void> {
             <span v-if="contextTokens / contextLimit > 0.8">скоро саммари</span>
           </div>
           <span v-if="chat.usage?.limit" class="chip hidden text-xs sm:inline-flex">{{ chat.usage.used }}/{{ chat.usage.limit }} сегодня</span>
-          <button class="btn-ghost ml-auto px-2 py-1 text-xs" @click="openShare">🔗 Share</button>
-          <button class="btn-ghost px-2 py-1 text-xs" @click="chat.exportChat()">⭳ Экспорт</button>
-          <button class="btn-ghost px-2 py-1 text-xs" @click="memoryOpen = true">🧠 Память</button>
-          <button class="btn-ghost px-2 py-1 text-xs lg:hidden" @click="mobilePanelOpen = true">🌍 Мир</button>
+          <button class="btn-ghost ml-auto px-2 py-1 text-xs" @click="openShare"><Link2 class="h-3.5 w-3.5" /> Share</button>
+          <button class="btn-ghost px-2 py-1 text-xs" @click="chat.exportChat()"><Download class="h-3.5 w-3.5" /> Экспорт</button>
+          <button class="btn-ghost px-2 py-1 text-xs" @click="memoryOpen = true"><Brain class="h-3.5 w-3.5" /> Память</button>
+          <button class="btn-ghost px-2 py-1 text-xs lg:hidden" @click="mobilePanelOpen = true"><Globe2 class="h-3.5 w-3.5" /> Мир</button>
         </div>
 
         <div
@@ -196,13 +197,13 @@ async function send(content: string): Promise<void> {
         </div>
 
         <div ref="list" class="min-h-0 flex-1 space-y-4 overflow-y-auto p-4" @scroll="onScroll">
-          <LoadingSkeleton v-if="chat.messagesLoading && !visibleMessages.length" :rows="3" />
+          <SkeletonChat v-if="chat.messagesLoading && !visibleMessages.length" :count="5" />
 
           <EmptyState
             v-else-if="!visibleMessages.length"
             title="Начните историю"
             description="Персона уже ждёт вас — напишите действие или реплику."
-            icon="✨"
+            :icon="Sparkles"
           />
 
           <template v-else>
@@ -243,7 +244,7 @@ async function send(content: string): Promise<void> {
           class="absolute bottom-28 left-1/2 -translate-x-1/2 rounded-full border border-edge bg-surface px-3 py-1 text-xs shadow-lg"
           @click="scrollToBottom"
         >
-          ↓ вниз
+          <ArrowDown class="mr-1 inline h-3.5 w-3.5" />вниз
         </button>
 
         <ChatComposer :streaming="chat.isStreaming" :queued-count="chat.queue.length" @send="send" @stop="chat.stopGeneration()" />

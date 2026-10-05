@@ -1,9 +1,17 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import AppSidebar from '@/components/AppSidebar.vue';
 import AppTopbar from '@/components/AppTopbar.vue';
 import { useUiStore } from '@/stores/ui';
+import { useWorldsStore } from '@/stores/worlds';
+import { useChatStore } from '@/stores/chat';
 
 const ui = useUiStore();
+const worlds = useWorldsStore();
+const chat = useChatStore();
+
+/** Тонкая полоса загрузки — общий индикатор подгрузки данных (см. DESIGN.md) */
+const loading = computed(() => worlds.loading || chat.chatsLoading || chat.messagesLoading);
 </script>
 
 <template>
@@ -29,6 +37,12 @@ const ui = useUiStore();
     </Teleport>
 
     <div class="flex min-w-0 flex-1 flex-col">
+      <div class="relative h-0.5 overflow-hidden bg-transparent">
+        <div
+          v-if="loading"
+          class="absolute inset-y-0 left-0 w-1/3 animate-shimmer rounded-full bg-gradient-to-r from-accent to-accent-2"
+        />
+      </div>
       <AppTopbar>
         <slot name="header" />
       </AppTopbar>

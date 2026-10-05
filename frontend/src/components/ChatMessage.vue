@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Check, ChevronLeft, ChevronRight, Copy, GitBranch, Pencil, RefreshCw, ThumbsDown, ThumbsUp, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import MarkdownContent from '@/components/MarkdownContent.vue';
 import type { ChatMessage, MessageVariant } from '@/api/types';
@@ -62,7 +63,7 @@ function swipe(direction: -1 | 1): void {
 </script>
 
 <template>
-  <article class="group flex flex-col" :class="isUser ? 'items-end' : 'items-start'">
+  <article class="group flex flex-col animate-fade-up" :class="isUser ? 'items-end' : 'items-start'">
     <div
       class="max-w-[92%] rounded-2xl border px-4 py-3 sm:max-w-[75%]"
       :class="isUser ? 'border-accent/40 bg-accent/10' : 'border-edge bg-surface'"
@@ -92,33 +93,33 @@ function swipe(direction: -1 | 1): void {
 
     <div class="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
       <template v-if="isUser">
-        <button class="rounded px-1.5 py-0.5 hover:bg-edge/40 hover:text-ink" @click="startEdit">✏️ edit</button>
-        <button class="rounded px-1.5 py-0.5 hover:bg-edge/40 hover:text-ink" @click="emit('remove')">🗑</button>
+        <button class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 transition hover:bg-edge/40 hover:text-ink" @click="startEdit"><Pencil class="h-3.5 w-3.5" /> edit</button>
+        <button class="rounded px-1.5 py-0.5 transition hover:bg-edge/40 hover:text-rose-400" aria-label="Удалить" @click="emit('remove')"><Trash2 class="h-3.5 w-3.5" /></button>
       </template>
       <template v-else>
-        <button class="rounded px-1.5 py-0.5 hover:bg-edge/40 hover:text-ink" @click="copy">{{ copied ? '✓ скопировано' : '⧉ copy' }}</button>
+        <button class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 transition hover:bg-edge/40 hover:text-ink" @click="copy"><Check v-if="copied" class="h-3.5 w-3.5 text-emerald-500" /><Copy v-else class="h-3.5 w-3.5" />{{ copied ? 'скопировано' : 'copy' }}</button>
         <button
-          class="rounded px-1.5 py-0.5 hover:bg-edge/40 hover:text-ink"
-          :class="{ 'text-emerald-400': message.rating === 1 }"
+          class="rounded px-1.5 py-0.5 transition hover:bg-edge/40 hover:text-ink"
+          :class="{ 'text-emerald-500': message.rating === 1 }"
           aria-label="Нравится"
           @click="message.rating === 1 ? emit('unrate') : emit('rate', 1)"
         >
-          👍
+          <ThumbsUp class="h-3.5 w-3.5" />
         </button>
         <button
-          class="rounded px-1.5 py-0.5 hover:bg-edge/40 hover:text-ink"
-          :class="{ 'text-rose-400': message.rating === -1 }"
+          class="rounded px-1.5 py-0.5 transition hover:bg-edge/40 hover:text-ink"
+          :class="{ 'text-rose-500': message.rating === -1 }"
           aria-label="Не нравится"
           @click="message.rating === -1 ? emit('unrate') : emit('rate', -1)"
         >
-          👎
+          <ThumbsDown class="h-3.5 w-3.5" />
         </button>
-        <button class="rounded px-1.5 py-0.5 hover:bg-edge/40 hover:text-ink" @click="emit('regenerate')">↻ regenerate</button>
-        <button class="rounded px-1.5 py-0.5 hover:bg-edge/40 hover:text-ink" @click="emit('fork')">⑂ ветка</button>
+        <button class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 transition hover:bg-edge/40 hover:text-ink" @click="emit('regenerate')"><RefreshCw class="h-3.5 w-3.5" /> regenerate</button>
+        <button class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 transition hover:bg-edge/40 hover:text-ink" @click="emit('fork')"><GitBranch class="h-3.5 w-3.5" /> ветка</button>
         <span v-if="variants && variants.length > 1" class="ml-1 inline-flex items-center gap-1">
-          <button class="rounded px-1 py-0.5 hover:bg-edge/40" aria-label="Предыдущий вариант" @click="swipe(-1)">←</button>
+          <button class="rounded px-1 py-0.5 transition hover:bg-edge/40" aria-label="Предыдущий вариант" @click="swipe(-1)"><ChevronLeft class="h-3.5 w-3.5" /></button>
           <span>{{ activeIndex }}/{{ variants.length }}</span>
-          <button class="rounded px-1 py-0.5 hover:bg-edge/40" aria-label="Следующий вариант" @click="swipe(1)">→</button>
+          <button class="rounded px-1 py-0.5 transition hover:bg-edge/40" aria-label="Следующий вариант" @click="swipe(1)"><ChevronRight class="h-3.5 w-3.5" /></button>
         </span>
       </template>
     </div>

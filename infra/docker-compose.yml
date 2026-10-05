@@ -198,6 +198,24 @@ services:
       retries: 10
     networks: [app]
 
+  # Админ-панель модерации на MoonShine (TICKET-024), :8086
+  admin-service:
+    build: { context: ../admin-service, dockerfile: ../infra/php/Dockerfile }
+    container_name: ai-chat-admin
+    restart: unless-stopped
+    expose: ["8000"]
+    ports: ["${ADMIN_PORT:-8086}:8000"]
+    env_file: [../admin-service/.env]
+    volumes: [../admin-service:/var/www/html]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    networks: [app]
+
   # Очереди (TICKET-010+): Horizon обрабатывает ai-replies/location-detect/summaries/default
   horizon:
     build: { context: ../chat-service, dockerfile: ../infra/php/Dockerfile }

@@ -1,7 +1,8 @@
 # AI-Chat RPG — запуск стенда за 5 минут (TICKET-001)
 
 Монорепо микросервисов Laravel: gateway (8080), auth (8081), world (8082),
-chat (8083), ai-orchestrator (8084), realtime/Reverb (8085), фронт (5173, Sprint 3).
+chat (8083), ai-orchestrator (8084), realtime/Reverb (8085), админка (8086, MoonShine), фронт (5173).
+Дизайн-система (бело-glass, SVG-иконки, скелетоны/анимации): `tickets/frontend/DESIGN.md`; руководство пользователя: `USER_GUIDE.md`.
 
 ## Требования
 
@@ -17,8 +18,10 @@ make health      # проверить /health на 8080/8081/8095
 Полный стенд с очередями и фронтендом:
 
 ```bash
-make up-all      # профили sprint2 (Horizon) + frontend (Vite :5173)
+make up-all      # профили sprint2 (Horizon) + frontend (Vite :5173) + админка :8086
+make seed        # демо-данные (идемпотентно)
 open http://localhost:5173   # демо: user@demo.local / password123
+open http://localhost:8086/admin  # админка MoonShine: admin@demo.local / password123
 ```
 
 Первый старт долгий (сборка PHP-образа ~3–5 мин). Повторный `make up` идемпотентен.
@@ -32,6 +35,7 @@ curl localhost:8082/health  # world-service (заглушка до Sprint 1)
 curl localhost:8083/health  # chat-service (заглушка до Sprint 2)
 curl localhost:8084/health  # ai-orchestrator (заглушка до Sprint 2)
 curl localhost:8095/health  # realtime-service (WS — 8085)
+curl localhost:8086/health  # admin-service (MoonShine :8086/admin)
 curl localhost:8080/health/deep  # связность gateway→сервисы (неблокирующе, 2с)
 open http://localhost:8080/docs   # OpenAPI gateway
 open http://localhost:5173        # SPA (профиль frontend)
@@ -79,7 +83,22 @@ make seed          # идемпотентно: demo-юзеры, 6 миров, д
 open http://localhost:5173   # user@demo.local / password123
 ```
 
-Демо-чат содержит 12 сообщений, смену локации Таверна→Тёмный лес (таймлайн в правой панели), вариант ответа для свайпов, лайк и два пина памяти. Postman: импортируйте `postman_collection.json`, env `gateway_url=http://localhost:8080`, запустите Runner — 52 запроса с проверками.
+Демо-чат содержит 12 сообщений, смену локации Таверна→Тёмный лес (таймлайн в правой панели), вариант ответа для свайпов, лайк и два пина памяти.
+
+Сквозной smoke всего MVP (7 сервисов + 42 проверки через gateway):
+
+```bash
+bash infra/scripts/smoke.sh   # PASS=42 FAIL=0 на чистом стенде
+```
+
+Postman: импортируйте `postman_collection.json`, env `gateway_url=http://localhost:8080`, запустите Runner — 52 запроса с проверками.
+
+## Админка (MoonShine)
+
+- URL: http://localhost:8086/admin (`admin@demo.local` / `password123`), меню «Модерация».
+- Разделы: жалобы (Принять/Отклонить с пересчётом скрытия через internal-ручку chat-service),
+  flagged-сообщения модерации, AI-запросы, движения кредитов, пользователи (read-only cross-DB проекции).
+- Отклонение: админка читает `chat_db/ai_db/auth_db` напрямую (MVP-упрощение), доменные действия — через internal API.
 
 Демо-юзеры (после `make seed`): `admin@demo.local` / `user@demo.local`, пароль `password123`.
 

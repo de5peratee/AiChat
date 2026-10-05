@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Mic, Paperclip, Send, Square } from 'lucide-vue-next';
 import { computed, nextTick, ref } from 'vue';
 
 defineProps<{ streaming: boolean; queuedCount: number }>();
@@ -33,7 +34,7 @@ function submit(): void {
       В очереди: {{ queuedCount }} — отправится следом за текущим ответом.
     </p>
     <div class="card flex items-end gap-2 p-2">
-      <button class="btn-ghost px-2 py-1.5" disabled title="Прикрепить файл — v2 (TICKET-023+)">📎</button>
+      <button class="btn-ghost px-2 py-1.5" disabled title="Прикрепить файл — v2"><Paperclip class="h-4 w-4" /></button>
       <textarea
         ref="textarea"
         v-model="draft"
@@ -44,9 +45,9 @@ function submit(): void {
         @input="autosize"
         @keydown.enter.exact.prevent="submit"
       />
-      <button class="btn-ghost px-2 py-1.5" disabled title="Голосовой ввод — v2">🎤</button>
-      <button v-if="streaming" class="btn-ghost border-rose-500/50 text-rose-400" @click="emit('stop')">■ Stop</button>
-      <button v-else class="btn-primary" :disabled="draft.trim() === ''" @click="submit">Отправить</button>
+      <button class="btn-ghost px-2 py-1.5" disabled title="Голосовой ввод — v2"><Mic class="h-4 w-4" /></button>
+      <button v-if="streaming" class="btn-ghost border-rose-500/40 text-rose-500" @click="emit('stop')"><Square class="h-3.5 w-3.5 fill-current" /> Stop</button>
+      <button v-else class="btn-primary" :disabled="draft.trim() === ''" @click="submit"><Send class="h-4 w-4" /> Отправить</button>
     </div>
     <div class="flex items-center justify-between px-1 pt-1 text-[11px] text-muted">
       <span>Мир реагирует на ваши слова — попробуйте «иду в тёмный лес».</span>

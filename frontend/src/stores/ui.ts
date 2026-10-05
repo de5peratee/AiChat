@@ -15,7 +15,8 @@ export type ThemeMode = 'dark' | 'light';
 const THEME_KEY = 'aichat.theme';
 
 export const useUiStore = defineStore('ui', () => {
-  const theme = ref<ThemeMode>((localStorage.getItem(THEME_KEY) as ThemeMode | null) ?? 'dark');
+  // Бело-glass тема по умолчанию (см. tickets/frontend/DESIGN.md)
+  const theme = ref<ThemeMode>((localStorage.getItem(THEME_KEY) as ThemeMode | null) ?? 'light');
   const sidebarCollapsed = ref(localStorage.getItem('aichat.sidebar') === 'collapsed');
   const mobileSidebarOpen = ref(false);
   const commandPaletteOpen = ref(false);

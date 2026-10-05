@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { GitBranch, Globe2, MessageSquareDashed } from 'lucide-vue-next';
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api, apiErrorMessage } from '@/api/client';
@@ -64,7 +65,7 @@ async function fork(): Promise<void> {
   <div class="mx-auto max-w-4xl p-4 sm:p-6">
     <div v-if="state === 'loading'"><div class="h-64 animate-pulse rounded-2xl bg-edge/40" /></div>
     <EmptyState v-else-if="state === 'gone'" title="Ссылка истекла" description="Попросите автора выпустить новую." />
-    <EmptyState v-else-if="state === 'missing'" title="Мир не найден" description="Ссылка отозвана или никогда не существовала." icon="🌍" />
+    <EmptyState v-else-if="state === 'missing'" title="Мир не найден" description="Ссылка отозвана или никогда не существовала." :icon="Globe2" />
 
     <template v-else-if="world">
       <header class="card overflow-hidden">
@@ -84,8 +85,8 @@ async function fork(): Promise<void> {
             <select v-if="world.personas.length" v-model.number="selectedPersona" class="input max-w-xs" aria-label="Персона">
               <option v-for="persona in world.personas" :key="persona.id" :value="persona.id">{{ persona.name }}</option>
             </select>
-            <button class="btn-primary" @click="startChat">Начать чат в этом мире</button>
-            <button class="btn-ghost" @click="fork">⑂ Форкнуть себе</button>
+            <button class="btn-primary" @click="startChat"><MessageSquareDashed class="h-4 w-4" /> Начать чат в этом мире</button>
+            <button class="btn-ghost" @click="fork"><GitBranch class="h-4 w-4" /> Форкнуть себе</button>
           </div>
         </div>
       </header>

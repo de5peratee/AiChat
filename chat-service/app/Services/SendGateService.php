@@ -44,7 +44,12 @@ final class SendGateService
 
     private function assertAgeConfirmed(int $userId): void
     {
-        if (($this->auth->user($userId)['age_confirmed'] ?? false) !== true) {
+        $user = $this->auth->user($userId);
+        // Если в кэше «не подтверждён» — перечитываем: возраст мог быть подтверждён только что
+        if (($user['age_confirmed'] ?? false) !== true) {
+            $user = $this->auth->user($userId, fresh: true);
+        }
+        if (($user['age_confirmed'] ?? false) !== true) {
             throw new AgeConfirmationRequiredException;
         }
     }

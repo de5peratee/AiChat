@@ -20,6 +20,19 @@
 
 TTS/голос и звонки; генерация изображений в чате и обложек (кредиты); групповые чаты (`chat_participants`); RAG/векторная память (`memory_embeddings`); web search с цитированием; automations; SSO/OIDC + RBAC; Canvas/артефакты; маркетплейс миров и выплаты создателям; подписки/биллинг (честный block при overdraft); BYOK; мобильные приложения. Обоснование — `RESEARCH.md`.
 
+## Пост-MVP полировка (дизайн + админка) — 2026-10-05
+
+- **Дизайн-система**: бело-glass тема по умолчанию (белые стеклянные панели, backdrop-blur, mesh-градиент, акцент blue→sky;
+  фиолетовый запрещён), тёмная «графитовая» вторичная; гайд `tickets/frontend/DESIGN.md` (обязателен для фронта/дизайна).
+- **Иконки**: все эмодзи в UI заменены на SVG `lucide-vue-next` (~25 иконок), иконочные кнопки с aria-label.
+- **Скелетоны и анимации**: единый `.skeleton` (shimmer), `SkeletonWorldGrid`/`SkeletonChat`, тонкая полоса подгрузки в AppShell,
+  каскадное появление карточек/сообщений, page-transitions, `prefers-reduced-motion`.
+- **Админка**: отдельный `admin-service` на MoonShine (:8086) — авторизация, страница «Модерация» (жалобы с одобрением/отклонением,
+  flagged, AI-запросы, кредиты, юзеры), cross-DB read-only проекции, internal-ручка `POST /internal/reports/{id}/moderate`.
+- **Тесты**: +9 admin-service, +1 internal moderate, smoke-скрипт `infra/scripts/smoke.sh` (42 проверки, PASS=42);
+  всего 253 backend-теста; покрытие 90–98%.
+- **Фикс**: возрастной гейт теперь перечитывает пользователя свежим запросом (подтверждение 18+ действует сразу, без 60с-кэша).
+
 ## Отклонения MVP
 
 - Laravel 12 вместо 11 (11.x EOL, Composer blocked advisories).

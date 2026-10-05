@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ChevronLeft, ChevronRight, WandSparkles } from 'lucide-vue-next';
 import { computed, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import AppShell from '@/components/AppShell.vue';
@@ -186,7 +187,8 @@ async function finish(): Promise<void> {
             <textarea v-model="draft.description" class="input mt-1 min-h-32" placeholder="Город, где таверна у канала прячет древний сервер…" />
           </label>
           <button class="btn-ghost" :disabled="generating || draft.title.length < 2" @click="generateLore">
-            {{ generating ? 'Генерируем…' : '✨ Сгенерировать лор с ИИ' }}
+            <WandSparkles class="h-4 w-4" :class="{ 'animate-pulse-soft': generating }" />
+            {{ generating ? 'Генерируем…' : 'Сгенерировать лор с ИИ' }}
           </button>
           <label class="block text-sm">Правила мира
             <textarea v-model="draft.rules" class="input mt-1 min-h-20" placeholder="Магия требует слов. Без лишней жестокости." />
@@ -252,9 +254,9 @@ async function finish(): Promise<void> {
         </div>
 
         <div class="mt-5 flex justify-between">
-          <button class="btn-ghost" :disabled="step === 1" @click="step--">← Назад</button>
+          <button class="btn-ghost" :disabled="step === 1" @click="step--"><ChevronLeft class="h-4 w-4" /> Назад</button>
           <button class="btn-primary" :disabled="saving || (step === 3 && tokenZone === 'over')" @click="goNext">
-            {{ step === 3 ? (saving ? 'Создаём…' : 'Создать мир и начать чат') : 'Далее →' }}
+            {{ step === 3 ? (saving ? 'Создаём…' : 'Создать мир и начать чат') : 'Далее' }}<ChevronRight v-if="step < 3" class="h-4 w-4" />
           </button>
         </div>
       </div>

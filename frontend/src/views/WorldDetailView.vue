@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Drama, GitBranch, Link2, Map, MessagesSquare, Pencil, ScrollText, Trash2 } from 'lucide-vue-next';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppShell from '@/components/AppShell.vue';
@@ -128,11 +129,11 @@ async function remove(): Promise<void> {
             </select>
             <button class="btn-primary" @click="startChat">Начать чат</button>
             <template v-if="isOwner">
-              <button class="btn-ghost" @click="editOpen = true">✏️ Редактировать</button>
-              <button class="btn-ghost" @click="openShare">🔗 Share</button>
-              <button class="btn-ghost border-rose-500/40 text-rose-400" @click="remove">Удалить</button>
+              <button class="btn-ghost" @click="editOpen = true"><Pencil class="h-4 w-4" /> Редактировать</button>
+              <button class="btn-ghost" @click="openShare"><Link2 class="h-4 w-4" /> Share</button>
+              <button class="btn-ghost border-rose-500/40 text-rose-500" @click="remove"><Trash2 class="h-4 w-4" /> Удалить</button>
             </template>
-            <button class="btn-ghost" @click="fork">⑂ Форк</button>
+            <button class="btn-ghost" @click="fork"><GitBranch class="h-4 w-4" /> Форк</button>
           </div>
         </div>
       </header>
@@ -165,7 +166,7 @@ async function remove(): Promise<void> {
               <p class="mt-1 line-clamp-3 text-xs text-muted">{{ location.description }}</p>
             </div>
           </div>
-          <EmptyState v-if="!worlds.locations.length" title="Локаций пока нет" description="Добавьте локации — мир будет двигать карту по ходу диалога." icon="🗺️" />
+          <EmptyState v-if="!worlds.locations.length" title="Локаций пока нет" description="Добавьте локации — мир будет двигать карту по ходу диалога." :icon="Map" />
         </template>
 
         <template v-else-if="tab === 'lore'">
@@ -180,7 +181,7 @@ async function remove(): Promise<void> {
               <p class="mt-1 text-xs text-muted">ключи: {{ entry.keywords.join(', ') }}</p>
             </div>
           </div>
-          <EmptyState v-if="!worlds.lore.length" title="Лор-записей нет" description="Ключевые слова подмешивают факты в контекст без лишних токенов." icon="📜" />
+          <EmptyState v-if="!worlds.lore.length" title="Лор-записей нет" description="Ключевые слова подмешивают факты в контекст без лишних токенов." :icon="ScrollText" />
         </template>
 
         <template v-else-if="tab === 'personas'">
@@ -194,7 +195,7 @@ async function remove(): Promise<void> {
               </div>
             </div>
           </div>
-          <EmptyState v-if="!worlds.personas.length" title="Персон нет" description="Создайте NPC — с ним и будет говорить пользователь." icon="🎭" />
+          <EmptyState v-if="!worlds.personas.length" title="Персон нет" description="Создайте NPC — с ним и будет говорить пользователь." :icon="Drama" />
         </template>
 
         <template v-else-if="tab === 'prompts'">
@@ -221,7 +222,7 @@ async function remove(): Promise<void> {
               <span class="text-xs text-muted">{{ item.persona_name }}</span>
             </RouterLink>
           </div>
-          <EmptyState v-if="!worldChats.length" title="Чатов ещё нет" description="Начните первый диалог в этом мире." icon="💬" />
+          <EmptyState v-if="!worldChats.length" title="Чатов ещё нет" description="Начните первый диалог в этом мире." :icon="MessagesSquare" />
         </template>
       </div>
     </div>

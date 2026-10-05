@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ArrowRight, Brain, Trees } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import type { Chat, Location, LocationEvent, Persona, PromptTemplate, World } from '@/api/types';
 
@@ -62,7 +63,7 @@ function locationName(id: number | null): string {
     <div class="min-h-0 flex-1 overflow-y-auto p-3">
       <template v-if="tab === 'location'">
         <div class="card overflow-hidden">
-          <div class="grid h-36 place-items-center bg-gradient-to-br from-accent/30 via-accent-2/20 to-surface text-4xl" aria-hidden="true">🌲</div>
+          <div class="grid h-36 place-items-center bg-gradient-to-br from-accent/15 via-accent-2/10 to-surface/40 text-accent/70" aria-hidden="true"><Trees class="h-10 w-10" /></div>
           <div class="p-3">
             <h3 class="font-semibold">{{ currentLocation?.name ?? 'Локация не выбрана' }}</h3>
             <p class="mt-1 text-sm text-muted">{{ currentLocation?.description ?? 'Начните диалог — мир подскажет, где вы.' }}</p>
@@ -78,7 +79,7 @@ function locationName(id: number | null): string {
             @click="emit('move', location.id)"
           >
             <span class="truncate">{{ location.name }}</span>
-            <span class="text-xs text-accent">Перейти →</span>
+            <span class="inline-flex items-center gap-1 text-xs text-accent">Перейти <ArrowRight class="h-3 w-3" /></span>
           </button>
           <p v-if="!otherLocations.length" class="px-1 text-xs text-muted">В мире пока одна локация.</p>
         </div>
@@ -178,7 +179,7 @@ function locationName(id: number | null): string {
           <option v-for="model in models" :key="model" :value="model">{{ model }}</option>
         </select>
 
-        <button class="btn-ghost mt-4 w-full" @click="emit('openMemory')">🧠 Память чата</button>
+        <button class="btn-ghost mt-4 w-full" @click="emit('openMemory')"><Brain class="h-4 w-4" /> Память чата</button>
       </template>
     </div>
   </aside>

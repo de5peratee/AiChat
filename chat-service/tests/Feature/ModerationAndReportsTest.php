@@ -10,7 +10,6 @@ use App\Models\Moderation;
 use App\Models\Report;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory as HttpFactory;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
@@ -103,9 +102,8 @@ final class ModerationAndReportsTest extends TestCase
             ->assertForbidden()
             ->assertJsonPath('code', 'AGE_CONFIRMATION_REQUIRED');
 
-        // После подтверждения — проходит
+        // После подтверждения — проходит даже с «несвежим» кэшем (fresh-перепроверка)
         $this->fakeSources(nsfw: true, ageConfirmed: true);
-        Cache::flush(); // сброс 60с-кэша AuthClient/WorldClient
         $this->send($chat->id, 'Обычный текст')->assertStatus(202);
     }
 
@@ -195,5 +193,21 @@ final class ModerationAndReportsTest extends TestCase
         $this->withHeaders($this->asUser(1, admin: true))->getJson('/api/v1/admin/reports?status=open')
             ->assertOk()->assertJsonCount(1, 'data');
         $this->withHeaders($this->asUser(2))->patchJson("/api/v1/admin/reports/{$report->id}", ['status' => 'approved'])->assertForbidden();
+    }
+
+    public function test_internal_moderate_endpoint_for_admin_panel(): void
+    {
+        $this->fakeSources();
+        $report = Report::create([
+            'reporter_id' => 2, 'subject_type' => 'world', 'subject_id' => 5, 'reason' => 'spam', 'status' => 'open',
+        ]);
+
+        $this->withHeaders(['X-Internal-Token' => 'test-internal-secret'])
+            ->postJson("/api/v1/internal/reports/{$report->id}/moderate", ['status' => 'approved'])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'approved');
+
+        $this->flushHeaders();
+        $this->postJson("/api/v1/internal/reports/{$report->id}/moderate", ['status' => 'rejected'])->assertForbidden();
     }
 }

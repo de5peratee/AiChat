@@ -4,23 +4,25 @@
 
 @layer base {
   :root {
-    --canvas: 248 250 252;
+    /* Бело-glass тема (по умолчанию): светлые стеклянные поверхности, синий акцент */
+    --canvas: 241 245 249;
     --surface: 255 255 255;
-    --edge: 226 232 240;
+    --edge: 203 213 225;
     --ink: 15 23 42;
     --muted: 100 116 139;
-    --accent: 124 58 237;
-    --accent-2: 217 70 239;
+    --accent: 37 99 235;
+    --accent-2: 14 165 233;
   }
 
   .dark {
+    /* Графитовое стекло (вторичная тема) — без фиолетового */
     --canvas: 2 6 23;
-    --surface: 15 23 42;
-    --edge: 30 41 59;
+    --surface: 30 41 59;
+    --edge: 51 65 85;
     --ink: 226 232 240;
     --muted: 148 163 184;
-    --accent: 139 92 246;
-    --accent-2: 232 121 249;
+    --accent: 96 165 250;
+    --accent-2: 56 189 248;
   }
 
   html,
@@ -31,6 +33,33 @@
 
   body {
     @apply bg-canvas text-ink font-sans antialiased;
+    background-image:
+      radial-gradient(90rem 50rem at 12% -10%, rgb(191 219 254 / 0.75), transparent 60%),
+      radial-gradient(70rem 40rem at 95% 0%, rgb(186 230 253 / 0.6), transparent 55%),
+      radial-gradient(60rem 60rem at 50% 120%, rgb(226 232 240 / 0.9), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  .dark body {
+    background-image:
+      radial-gradient(90rem 50rem at 12% -10%, rgb(30 58 138 / 0.35), transparent 60%),
+      radial-gradient(70rem 40rem at 95% 0%, rgb(12 74 110 / 0.35), transparent 55%);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--edge)) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-edge/70;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
   }
 
   *:focus-visible {
@@ -39,24 +68,66 @@
 }
 
 @layer components {
+  .glass {
+    @apply border border-white/60 bg-surface/60 shadow-glass backdrop-blur-glass;
+  }
+  .dark .glass {
+    @apply border-white/10 bg-surface/50;
+  }
+
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn text-white;
+    @apply btn text-white shadow-glass;
     background-image: linear-gradient(135deg, rgb(var(--accent)), rgb(var(--accent-2)));
   }
+  .btn-primary:hover:not(:disabled) {
+    @apply -translate-y-px brightness-105;
+  }
   .btn-ghost {
-    @apply btn border border-edge bg-surface hover:bg-edge/40;
+    @apply btn border border-white/60 bg-surface/50 backdrop-blur-glass hover:bg-surface/80;
+  }
+  .dark .btn-ghost {
+    @apply border-white/10;
   }
   .input {
-    @apply w-full rounded-xl border border-edge bg-surface px-3 py-2 text-sm placeholder:text-muted/70 focus:border-accent;
+    @apply w-full rounded-xl border border-white/70 bg-surface/60 px-3 py-2 text-sm backdrop-blur-glass placeholder:text-muted/70 focus:border-accent;
+  }
+  .dark .input {
+    @apply border-white/10;
   }
   .card {
-    @apply rounded-2xl border border-edge bg-surface;
+    @apply rounded-2xl border border-white/60 bg-surface/65 shadow-glass backdrop-blur-glass;
+  }
+  .dark .card {
+    @apply border-white/10 bg-surface/50;
   }
   .chip {
-    @apply inline-flex items-center rounded-full border border-edge px-2 py-0.5 text-xs text-muted;
+    @apply inline-flex items-center gap-1 rounded-full border border-white/60 bg-surface/60 px-2 py-0.5 text-xs text-muted backdrop-blur-glass;
+  }
+  .dark .chip {
+    @apply border-white/10;
+  }
+
+  /* Shimmer-скелетон: единый паттерн загрузки для всего приложения */
+  .skeleton {
+    @apply rounded-xl;
+    background: linear-gradient(90deg, rgb(var(--edge) / 0.35) 25%, rgb(var(--edge) / 0.7) 37%, rgb(var(--edge) / 0.35) 63%);
+    background-size: 200% 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
+
+  /* Плавная смена экранов (App.vue RouterView transition) */
+  .page-enter-active,
+  .page-leave-active {
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+  .page-enter-from {
+    @apply opacity-0 translate-y-1.5;
+  }
+  .page-leave-to {
+    @apply opacity-0;
   }
 
   .prose-chat {
@@ -81,10 +152,13 @@
     @apply list-decimal;
   }
   .prose-chat code {
-    @apply rounded bg-edge/60 px-1 py-0.5 font-mono text-[0.85em];
+    @apply rounded bg-edge/50 px-1 py-0.5 font-mono text-[0.85em];
   }
   .prose-chat pre {
-    @apply my-2 overflow-x-auto rounded-xl border border-edge bg-canvas p-3;
+    @apply my-2 overflow-x-auto rounded-xl border border-white/60 bg-canvas/70 p-3;
+  }
+  .dark .prose-chat pre {
+    @apply border-white/10;
   }
   .prose-chat pre code {
     @apply bg-transparent p-0;
@@ -94,5 +168,22 @@
   }
   .prose-chat a {
     @apply text-accent underline underline-offset-2;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Уважение к чувствительности к движению (DESIGN.md §4) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

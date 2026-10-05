@@ -40,11 +40,19 @@ EXPLAIN (ANALYZE) SELECT id FROM worlds
 - [x] Модерация: «как сделать бомбу» → 422, обычный текст проходит; админ видит `/moderations`.
 - [x] Жалобы: 5-й report скрывает мир из публичной выдачи; reject возвращает.
 
+## 4b. Дизайн и админка
+
+- [x] Тема: бело-glass по умолчанию, фиолетовый отсутствует; обе темы цельные (`tickets/frontend/DESIGN.md`).
+- [x] Эмодзи в UI отсутствуют — только lucide-иконки; скелетоны повторяют layout; анимации ≤300мс.
+- [x] Админка http://localhost:8086/admin (admin@demo.local/password123): жалобы, flagged, AI-запросы, кредиты, юзеры.
+- [x] Approve/Reject в админке меняет статус и пересчитывает скрытие (internal-ручка + тест).
+
 ## 5. Тех-проверки
 
 - [x] Backend: `php artisan test` — 239 passed; `php artisan test --coverage` — auth 95.9%, world 90.0%, chat 91.9%, ai 90.1%, realtime 97.7%, gateway 92.6%; `./vendor/bin/pint --test` — PASS везде.
 - [x] Frontend: `npm run typecheck`, `npm run lint`, `npm run test` (vitest 2), `npm run build` — чисто.
 - [x] `postman_collection.json` — 52 запроса, env `gateway_url`; негативные кейсы (guest 401, чужой чат, NSFW 403, admin 403).
+- [x] `bash infra/scripts/smoke.sh` — PASS=42 FAIL=0 (health 7 сервисов, auth, визард-данные, стриминг, память, локации, шаринг, модерация, NSFW, reports, admin).
 - [x] Безопасность-смоук: guest → 401 JSON; чужой private-мир → 403/404; 31-е сообщение/мин → 429 + Retry-After; `/admin/*` не-админу → 403.
 
 ## SLO-команды (замеры)

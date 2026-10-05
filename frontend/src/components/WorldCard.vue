@@ -7,7 +7,7 @@ defineProps<{ world: World }>();
 <template>
   <RouterLink
     :to="{ name: 'world-detail', params: { id: world.id } }"
-    class="card group flex flex-col overflow-hidden transition hover:border-accent/60"
+    class="card group flex flex-col overflow-hidden transition duration-200 hover:-translate-y-0.5 hover:border-accent/50 animate-fade-up"
   >
     <div class="relative h-36 w-full bg-gradient-to-br from-accent/30 via-accent-2/20 to-surface">
       <img

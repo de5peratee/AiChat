@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ChevronRight, Globe2, Moon, PanelLeftClose, PanelLeftOpen, Pin, Plus, Settings, Sun } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useUiStore } from '@/stores/ui';
@@ -6,6 +7,7 @@ import { useChatStore } from '@/stores/chat';
 import { useWorldsStore } from '@/stores/worlds';
 import { useAuthStore } from '@/stores/auth';
 import { errorCode } from '@/api/client';
+import LoadingSkeleton from '@/components/LoadingSkeleton.vue';
 import ModalDialog from '@/components/ModalDialog.vue';
 
 const ui = useUiStore();
@@ -55,19 +57,19 @@ function planLabel(): string {
     aria-label="Навигация"
   >
     <div class="flex items-center gap-2 px-3 py-3">
-      <RouterLink to="/worlds" class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-accent to-accent-2 text-white" aria-label="AI-Chat RPG">
-        ✦
+      <RouterLink to="/worlds" class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-accent to-accent-2 text-white shadow-glass" aria-label="AI-Chat RPG">
+        <Sparkles class="h-5 w-5" />
       </RouterLink>
       <template v-if="!ui.sidebarCollapsed">
         <span class="truncate font-semibold">AI-Chat RPG</span>
-        <button class="ml-auto text-muted hover:text-ink" :aria-label="'Свернуть сайдбар'" @click="ui.toggleSidebar()">⟨</button>
+        <button class="ml-auto text-muted transition hover:text-ink" aria-label="Свернуть сайдбар" @click="ui.toggleSidebar()"><PanelLeftClose class="h-4 w-4" /></button>
       </template>
-      <button v-else class="mx-auto text-muted hover:text-ink" aria-label="Развернуть сайдбар" @click="ui.toggleSidebar()">⟩</button>
+      <button v-else class="mx-auto text-muted transition hover:text-ink" aria-label="Развернуть сайдбар" @click="ui.toggleSidebar()"><PanelLeftOpen class="h-4 w-4" /></button>
     </div>
 
     <div class="px-3">
       <button class="btn-primary w-full" @click="newChatOpen = true">
-        <span aria-hidden="true">＋</span><span v-if="!ui.sidebarCollapsed">Новый чат</span>
+        <Plus class="h-4 w-4" /><span v-if="!ui.sidebarCollapsed">Новый чат</span>
       </button>
     </div>
 
@@ -81,15 +83,17 @@ function planLabel(): string {
             :to="{ name: 'chat', params: { id: item.id } }"
             class="block truncate rounded-lg px-2 py-1.5 text-sm hover:bg-edge/40"
           >
-            📌 {{ item.title }}
+            <Pin class="mr-1 inline h-3.5 w-3.5 text-accent" />{{ item.title }}
           </RouterLink>
         </section>
 
         <section>
           <h3 class="px-1 pb-1 text-xs uppercase tracking-wide text-muted">Последние чаты</h3>
-          <p v-if="!recentChats.length" class="px-1 text-xs text-muted">Начните первый диалог — он появится здесь.</p>
+          <LoadingSkeleton v-if="chat.chatsLoading && !chat.chats.length" :rows="4" variant="line" />
+          <p v-else-if="!recentChats.length" class="px-1 text-xs text-muted">Начните первый диалог — он появится здесь.</p>
           <RouterLink
             v-for="item in recentChats"
+            v-show="!chat.chatsLoading"
             :key="item.id"
             :to="{ name: 'chat', params: { id: item.id } }"
             class="block truncate rounded-lg px-2 py-1.5 text-sm text-muted hover:bg-edge/40 hover:text-ink"
@@ -106,15 +110,15 @@ function planLabel(): string {
             :to="{ name: 'world-detail', params: { id: world.id } }"
             class="block truncate rounded-lg px-2 py-1.5 text-sm text-muted hover:bg-edge/40 hover:text-ink"
           >
-            🌍 {{ world.title }}
+            <Globe2 class="mr-1 inline h-3.5 w-3.5 text-muted" />{{ world.title }}
           </RouterLink>
-          <RouterLink to="/worlds" class="block rounded-lg px-2 py-1.5 text-sm text-accent hover:bg-edge/40">Все миры →</RouterLink>
+          <RouterLink to="/worlds" class="flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm text-accent transition hover:bg-edge/40">Все миры <ChevronRight class="h-3.5 w-3.5" /></RouterLink>
         </section>
       </template>
 
       <template v-else>
-        <RouterLink to="/worlds" class="block rounded-lg py-2 text-center hover:bg-edge/40" aria-label="Миры">🌍</RouterLink>
-        <RouterLink to="/settings" class="block rounded-lg py-2 text-center hover:bg-edge/40" aria-label="Настройки">⚙️</RouterLink>
+        <RouterLink to="/worlds" class="block rounded-lg py-2 text-center transition hover:bg-edge/40" aria-label="Миры"><Globe2 class="mx-auto h-4 w-4" /></RouterLink>
+        <RouterLink to="/settings" class="block rounded-lg py-2 text-center transition hover:bg-edge/40" aria-label="Настройки"><Settings class="mx-auto h-4 w-4" /></RouterLink>
       </template>
     </nav>
 
@@ -128,9 +132,10 @@ function planLabel(): string {
             <p class="truncate text-sm">{{ auth.user?.name }}</p>
             <p class="text-xs text-muted">{{ planLabel() }}</p>
           </div>
-          <RouterLink to="/settings" class="text-muted hover:text-ink" aria-label="Настройки">⚙️</RouterLink>
-          <button class="text-muted hover:text-ink" :aria-label="ui.theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'" @click="ui.toggleTheme()">
-            {{ ui.theme === 'dark' ? '☀️' : '🌙' }}
+          <RouterLink to="/settings" class="text-muted transition hover:text-ink" aria-label="Настройки"><Settings class="h-4 w-4" /></RouterLink>
+          <button class="text-muted transition hover:text-ink" :aria-label="ui.theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'" @click="ui.toggleTheme()">
+            <Sun v-if="ui.theme === 'dark'" class="h-4 w-4" />
+            <Moon v-else class="h-4 w-4" />
           </button>
         </template>
       </div>
@@ -152,7 +157,7 @@ function planLabel(): string {
           <span class="chip">{{ world.genre }}</span>
         </button>
       </div>
-      <RouterLink to="/worlds/new" class="btn-ghost mt-3 w-full" @click="newChatOpen = false">＋ Создать новый мир</RouterLink>
+      <RouterLink to="/worlds/new" class="btn-ghost mt-3 w-full" @click="newChatOpen = false"><Plus class="h-4 w-4" /> Создать новый мир</RouterLink>
     </ModalDialog>
   </aside>
 </template>

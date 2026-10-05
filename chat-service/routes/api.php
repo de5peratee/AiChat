@@ -19,6 +19,7 @@ Route::prefix('v1')->group(function (): void {
     // Внутренние ручки для сервисов (realtime) — X-Internal-Token
     Route::middleware('internal.token')->prefix('internal')->group(function (): void {
         Route::get('/chats/{chat}/members', [InternalChatController::class, 'members']);
+        Route::post('/reports/{report}/moderate', [ReportController::class, 'internalModerate']);
     });
 
     // Публичная read-only лента диалога — без авторизации

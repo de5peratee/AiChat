@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { X } from 'lucide-vue-next';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 
 const props = defineProps<{ open: boolean; title: string }>();
@@ -25,7 +26,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
         <div ref="panel" role="dialog" aria-modal="true" :aria-label="title" class="card w-full max-w-lg p-5 shadow-2xl">
           <div class="mb-4 flex items-center justify-between">
             <h2 class="text-base font-semibold">{{ title }}</h2>
-            <button class="text-muted hover:text-ink" aria-label="Закрыть" @click="emit('close')">×</button>
+            <button class="text-muted transition hover:text-ink" aria-label="Закрыть" @click="emit('close')"><X class="h-4 w-4" /></button>
           </div>
           <slot />
         </div>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { X } from 'lucide-vue-next';
 import { useUiStore } from '@/stores/ui';
 
 const ui = useUiStore();
@@ -23,7 +24,7 @@ const ui = useUiStore();
         }"
       >
         <span class="flex-1">{{ toast.message }}</span>
-        <button class="text-muted hover:text-ink" aria-label="Закрыть уведомление" @click="ui.dismissToast(toast.id)">×</button>
+        <button class="text-muted transition hover:text-ink" aria-label="Закрыть уведомление" @click="ui.dismissToast(toast.id)"><X class="h-4 w-4" /></button>
       </div>
     </TransitionGroup>
   </div>

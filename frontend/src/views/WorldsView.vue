@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { Plus, Telescope } from 'lucide-vue-next';
 import { onMounted, ref, watch } from 'vue';
 import AppShell from '@/components/AppShell.vue';
 import WorldCard from '@/components/WorldCard.vue';
 import EmptyState from '@/components/EmptyState.vue';
-import LoadingSkeleton from '@/components/LoadingSkeleton.vue';
+import SkeletonWorldGrid from '@/components/SkeletonWorldGrid.vue';
 import { useWorldsStore } from '@/stores/worlds';
 import type { WorldGenre } from '@/api/types';
 
@@ -54,22 +55,22 @@ function loadMore(): void {
         <select v-model="worlds.filters.genre" class="input max-w-40" aria-label="Жанр">
           <option v-for="genre in genres" :key="genre.value" :value="genre.value">{{ genre.label }}</option>
         </select>
-        <RouterLink to="/worlds/new" class="btn-primary ml-auto">＋ Создать мир</RouterLink>
+        <RouterLink to="/worlds/new" class="btn-primary ml-auto"><Plus class="h-4 w-4" /> Создать мир</RouterLink>
       </div>
 
-      <LoadingSkeleton v-if="worlds.loading && !worlds.items.length" :rows="4" />
+      <SkeletonWorldGrid v-if="worlds.loading && !worlds.items.length" :count="6" />
 
       <EmptyState
         v-else-if="!worlds.items.length"
         title="Здесь пока пусто"
         description="Создайте первый мир — задайте жанр, лор и персонажа. Конструктор займёт минуту."
-        icon="🌌"
+        :icon="Telescope"
       >
-        <RouterLink to="/worlds/new" class="btn-primary">Создать мир</RouterLink>
+        <RouterLink to="/worlds/new" class="btn-primary"><Plus class="h-4 w-4" /> Создать мир</RouterLink>
       </EmptyState>
 
       <div v-else class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <WorldCard v-for="world in worlds.items" :key="world.id" :world="world" />
+        <WorldCard v-for="(world, index) in worlds.items" :key="world.id" :world="world" :style="{ animationDelay: `${Math.min(index, 8) * 40}ms` }" />
       </div>
 
       <div v-if="worlds.meta.current_page < worlds.meta.last_page" class="mt-5 text-center">

@@ -9,7 +9,7 @@ help: ## показать все цели
 
 up: ## поднять весь стенд (postgres+redis+все php-сервисы Sprint 0)
 	for s in gateway auth-service realtime-service world-service chat-service ai-orchestrator; do cp -n $$s/.env.example $$s/.env 2>/dev/null; done; true
-	$(COMPOSE) up -d --build postgres redis mailhog gateway auth-service realtime-service world-service chat-service ai-orchestrator
+	$(COMPOSE) up -d --build postgres redis mailhog gateway auth-service realtime-service world-service chat-service ai-orchestrator admin-service
 
 up-all: ## поднять всё включая Sprint 1/2/фронт профили
 	$(COMPOSE) --profile sprint1 --profile sprint2 --profile frontend up -d --build
@@ -36,7 +36,7 @@ migrate: ## миграции всех сервисов
 	for s in $(SERVICES); do docker compose -f infra/docker-compose.yml exec $$s php artisan migrate --force || true; done
 
 seed: ## сиды всех сервисов (идемпотентно: demo-юзеры, миры, демо-чат, балансы)
-	@for s in auth-service world-service chat-service ai-orchestrator; do echo "seeding $$s"; docker compose -f infra/docker-compose.yml exec -T $$s php artisan db:seed --force || exit 1; done
+	@for s in auth-service world-service chat-service ai-orchestrator admin-service; do echo "seeding $$s"; docker compose -f infra/docker-compose.yml exec -T $$s php artisan db:seed --force || exit 1; done
 
 shell-gateway: ## шелл в gateway
 	docker compose -f infra/docker-compose.yml exec gateway sh
