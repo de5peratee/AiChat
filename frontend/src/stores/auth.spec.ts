@@ -74,3 +74,39 @@ describe('auth store: обновление профиля (PATCH /me)', () => {
     expect(mocks.storeSession).not.toHaveBeenCalled();
   });
 });
+
+describe('auth store: entitlements (TICKET-032)', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    vi.clearAllMocks();
+  });
+
+  it('fetchMe подхватывает entitlements и isPro', async () => {
+    mocks.get.mockResolvedValue({
+      data: { data: { user: { ...user, plan: 'pro', entitlements: { plan: 'pro', daily_messages: null, worlds: null, recent_context: 15, pins: 30, providers: 'all', custom_prompts: true, voice: true } } } },
+    });
+
+    const auth = useAuthStore();
+    auth.token = 'token-1';
+    await auth.fetchMe();
+
+    expect(auth.isPro).toBe(true);
+    expect(auth.entitlements?.providers).toBe('all');
+    expect(auth.can('custom_prompts')).toBe(true);
+    expect(auth.can('voice')).toBe(true);
+  });
+
+  it('loadEntitlements обновляет матрицу отдельным запросом', async () => {
+    mocks.get.mockResolvedValue({
+      data: { data: { plan: 'free', daily_messages: 50, worlds: 3, recent_context: 8, pins: 10, providers: 'default', custom_prompts: false, voice: true } },
+    });
+
+    const auth = useAuthStore();
+    await auth.loadEntitlements();
+
+    expect(mocks.get).toHaveBeenCalledWith('/me/entitlements');
+    expect(auth.isPro).toBe(false);
+    expect(auth.entitlements?.daily_messages).toBe(50);
+    expect(auth.can('custom_prompts')).toBe(false);
+  });
+});

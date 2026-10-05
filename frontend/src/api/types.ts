@@ -1,9 +1,21 @@
+export interface Entitlements {
+  plan: 'free' | 'pro';
+  daily_messages: number | null;
+  worlds: number | null;
+  recent_context: number;
+  pins: number;
+  providers: 'default' | 'all';
+  custom_prompts: boolean;
+  voice: boolean;
+}
+
 export interface User {
   id: number;
   name: string;
   email: string;
   avatar_url: string | null;
   plan: 'free' | 'pro';
+  entitlements?: Entitlements;
   age_confirmed: boolean;
   is_admin: boolean;
   created_at?: string;

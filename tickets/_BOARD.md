@@ -76,7 +76,7 @@
 
 ## Sprint 7 — Free/Pro → `tickets/backend/` + `tickets/frontend/`
 - [x] TICKET-031 — Матрица прав Free/Pro + enforcement — `tickets/backend/TICKET-031.md` (DONE 2026-10-06, auth 26/chat 93/world 75/ai 46)
-- [ ] TICKET-032 — UI плашки Free/Pro и лимитов — `tickets/frontend/TICKET-032.md`
+- [x] TICKET-032 — UI плашки Free/Pro и лимитов — `tickets/frontend/TICKET-032.md` (DONE 2026-10-06, vitest 21)
 
 ## Sprint 8 — Фронт-гибкость и надёжность → `tickets/frontend/` + `tickets/backend/`
 - [ ] TICKET-033 — Гарантированное отображение чатов и миров — `tickets/frontend/TICKET-033.md`

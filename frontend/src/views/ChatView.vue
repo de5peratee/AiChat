@@ -9,6 +9,7 @@ import RightPanel from '@/components/RightPanel.vue';
 import MemoryDrawer from '@/components/MemoryDrawer.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import SkeletonChat from '@/components/SkeletonChat.vue';
+import { useAuthStore } from '@/stores/auth';
 import { useChatStore } from '@/stores/chat';
 import { useWorldsStore } from '@/stores/worlds';
 import { useRealtimeStore } from '@/stores/realtime';
@@ -18,6 +19,7 @@ import type { Chat, ChatMessage as ChatMessageType, MessageVariant } from '@/api
 
 const route = useRoute();
 const router = useRouter();
+const auth = useAuthStore();
 const chat = useChatStore();
 const worlds = useWorldsStore();
 const realtime = useRealtimeStore();
@@ -35,11 +37,13 @@ const chatId = computed(() => Number(route.params.id));
 const visibleMessages = computed(() => chat.messages.filter((m) => m.role !== 'system'));
 const persona = computed(() => worlds.personas.find((p) => p.id === chat.current?.persona_id) ?? null);
 const contextTokens = computed(() => {
+  // Серверная оценка сборки (TICKET-030/032) с локальным фолбэком
+  if (chat.current?.context_estimate) return chat.current.context_estimate.tokens;
   const messagesTokens = chat.messages.reduce((sum, m) => sum + Math.ceil(m.content.length / 4), 0);
   const systemTokens = Math.ceil((chat.current?.prompt_snapshot?.rendered_system.length ?? 0) / 4);
   return messagesTokens + systemTokens;
 });
-const contextLimit = 8192;
+const contextLimit = computed(() => chat.current?.context_estimate?.limit ?? 8192);
 const showWelcomeBack = computed(() => {
   if (welcomeDismissed.value || !chat.summary || !chat.current?.last_message_at) return false;
   const pause = Date.now() - new Date(chat.current.last_message_at).getTime();
@@ -200,7 +204,12 @@ async function togglePinChat(): Promise<void> {
             </div>
             <span v-if="contextTokens / contextLimit > 0.8">скоро саммари</span>
           </div>
-          <span v-if="chat.usage?.limit" class="chip hidden text-xs sm:inline-flex">{{ chat.usage.used }}/{{ chat.usage.limit }} сегодня</span>
+          <span v-if="auth.isPro" class="chip hidden text-xs sm:inline-flex">Pro: без ограничений</span>
+          <span
+            v-else-if="chat.usage?.limit"
+            class="chip hidden text-xs sm:inline-flex"
+            :class="chat.usage.used / chat.usage.limit >= 0.8 ? 'text-amber-400' : ''"
+          >{{ chat.usage.used }}/{{ chat.usage.limit }} сегодня</span>
           <button class="btn-ghost px-2 py-1 text-xs" :aria-label="chat.current?.is_pinned ? 'Открепить чат' : 'Закрепить чат'" :title="chat.current?.is_pinned ? 'Открепить' : 'Закрепить'" @click="chat.current && togglePinChat()">
             <Pin class="h-3.5 w-3.5" :class="chat.current?.is_pinned ? 'fill-current text-accent' : ''" />
           </button>
@@ -332,6 +341,7 @@ async function togglePinChat(): Promise<void> {
     </div>
 
     <MemoryDrawer
+      :pins-limit="auth.entitlements?.pins ?? 30"
       :open="memoryOpen"
       :pins="chat.pins"
       :summary="chat.summary"

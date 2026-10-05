@@ -1,7 +1,7 @@
 # TICKET-032 — UI Free/Pro: плашка сравнения, лимиты, апселл
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, vitest 21 passed, +2)
 Sprint: 7
 Depends: TICKET-031
 Skills: —
@@ -34,3 +34,9 @@ Estimate: M
 
 ## Follow-ups
 - Оплата/подписка — вне MVP (отдельный тикет).
+
+## Итог выполнения
+- Дата: 2026-10-06.
+- Что сделано: `Entitlements` в типах; auth-store `entitlements`/`isPro`/`loadEntitlements`/`can` (подхват из `/me` и отдельного `/me/entitlements`); ChatView — серверный `context_estimate` вместо хардкода 8192, чип «Pro: без ограничений» / used-limit с предупреждением на 80%; Settings — плашка «Free vs Pro» (данные текущего плана из API, CTA «Апгрейд скоро»); MemoryDrawer — лимит пинов по плану с подсказкой.
+- Проверки: typecheck/lint/`vitest` 21 passed (+2).
+- Follow-ups: селектор провайдера и конструктор промптов получат гейты в TICKET-035/037; оплата — вне MVP.

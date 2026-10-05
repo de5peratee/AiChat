@@ -7,7 +7,10 @@ const props = defineProps<{
   open: boolean;
   pins: MemoryPin[];
   summary: string | null;
+  pinsLimit?: number;
 }>();
+
+const pinsLimit = () => props.pinsLimit ?? 30;
 const emit = defineEmits<{
   close: [];
   addPin: [content: string];
@@ -20,6 +23,7 @@ const summaryDraft = ref(props.summary ?? '');
 const editingSummary = ref(false);
 
 function addPin(): void {
+  if (props.pins.length >= pinsLimit()) return;
   if (newPin.value.trim() === '') return;
   emit('addPin', newPin.value.trim());
   newPin.value = '';
@@ -42,7 +46,10 @@ function saveSummary(): void {
 
         <div class="min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
           <section>
-            <h3 class="text-xs uppercase tracking-wide text-muted">Пины-факты ({{ pins.length }}/30)</h3>
+            <h3 class="text-xs uppercase tracking-wide text-muted">Пины-факты ({{ pins.length }}/{{ pinsLimit() }})</h3>
+            <p v-if="pins.length >= pinsLimit()" class="mt-1 text-xs text-amber-400">
+              Достигнут лимит пинов плана — на Pro доступно больше.
+            </p>
             <p class="mt-1 text-xs text-muted">Короткие факты всегда попадают в контекст — герой их «помнит».</p>
             <form class="mt-2 flex gap-2" @submit.prevent="addPin">
               <input v-model="newPin" class="input" maxlength="500" placeholder="Например: у героя есть факел" aria-label="Новый пин" />

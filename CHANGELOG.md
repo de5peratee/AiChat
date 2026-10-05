@@ -20,6 +20,13 @@
 
 TTS/голос и звонки; генерация изображений в чате и обложек (кредиты); групповые чаты (`chat_participants`); RAG/векторная память (`memory_embeddings`); web search с цитированием; automations; SSO/OIDC + RBAC; Canvas/артефакты; маркетплейс миров и выплаты создателям; подписки/биллинг (честный block при overdraft); BYOK; мобильные приложения. Обоснование — `RESEARCH.md`.
 
+## Frontend: Free/Pro плашка и лимиты (TICKET-032) — 2026-10-06
+
+- auth-store: entitlements/isPro/loadEntitlements/can; подхват из /me.
+- ChatView: серверный context_estimate, «Pro: без ограничений», предупреждение лимита на 80%.
+- Settings: таблица Free vs Pro (текущий план из API), CTA «Апгрейд скоро»; MemoryDrawer — лимит пинов по плану.
+- Vitest 21 passed (+2), typecheck/lint зелёные.
+
 ## Free/Pro: единая матрица прав и enforcement (TICKET-031) — 2026-10-06
 
 - `config/plans.php` + `GET /me/entitlements`: сообщения/день, миры, контекст, пины, провайдеры, кастомные промпты, голос.

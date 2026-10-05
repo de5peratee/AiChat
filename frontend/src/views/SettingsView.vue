@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Check, Compass, KeyRound, Moon, Palette, Play, Sun } from 'lucide-vue-next';
-import { onMounted, ref } from 'vue';
+import { Check, Compass, KeyRound, Moon, Palette, Play, Sparkles, Sun } from 'lucide-vue-next';
+import { computed, onMounted, ref } from 'vue';
 import AppShell from '@/components/AppShell.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import { useAuthStore } from '@/stores/auth';
@@ -15,7 +15,21 @@ const newPersonaName = ref('');
 const newPersonaDetails = ref('');
 const saving = ref(false);
 
-onMounted(() => void auth.loadPersonas());
+const planRows = computed(() => [
+  { label: 'Сообщений в день', free: String(auth.entitlements?.daily_messages ?? 50), pro: 'без ограничений' },
+  { label: 'Миров', free: String(auth.entitlements?.worlds ?? 3), pro: 'без ограничений' },
+  { label: 'Окно контекста', free: `${auth.entitlements?.recent_context ?? 8} сообщений`, pro: '15 сообщений' },
+  { label: 'Пины на чат', free: String(auth.entitlements?.pins ?? 10), pro: '30' },
+  { label: 'Провайдеры', free: 'базовый', pro: 'все доступные' },
+  { label: 'Кастомные промпты', free: '—', pro: '✓' },
+  { label: 'Голосовой ввод', free: '✓', pro: '✓' },
+]);
+
+function upgrade(): void {
+  ui.toast('Апгрейд скоро: оплата появится в следующем релизе', 'info');
+}
+
+onMounted(() => { void auth.loadPersonas(); void auth.loadEntitlements(); });
 
 async function saveProfile(): Promise<void> {
   const trimmed = name.value.trim();
@@ -67,6 +81,32 @@ async function addPersona(): Promise<void> {
           <button class="btn-primary" :disabled="saving" @click="saveProfile">{{ saving ? 'Сохраняем…' : 'Сохранить' }}</button>
           <RouterLink :to="{ name: 'profile' }" class="btn-ghost">Открыть профиль</RouterLink>
         </div>
+      </section>
+
+      <section class="card p-4">
+        <h2 class="flex items-center gap-2 font-semibold"><Sparkles class="h-4 w-4 text-accent" /> Free vs Pro</h2>
+        <p class="mt-1 text-sm text-muted">
+          Текущий план: <span class="chip">{{ auth.isPro ? 'Pro' : 'Free' }}</span>. Лимиты применяются автоматически.
+        </p>
+        <div class="mt-3 overflow-hidden rounded-xl border border-edge text-sm">
+          <table class="w-full">
+            <thead class="bg-edge/30 text-left text-xs uppercase tracking-wide text-muted">
+              <tr>
+                <th class="px-3 py-2">Возможность</th>
+                <th class="px-3 py-2">Free</th>
+                <th class="px-3 py-2">Pro</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in planRows" :key="row.label" class="border-t border-edge/60">
+                <td class="px-3 py-2">{{ row.label }}</td>
+                <td class="px-3 py-2" :class="!auth.isPro ? 'font-semibold text-accent' : 'text-muted'">{{ row.free }}</td>
+                <td class="px-3 py-2" :class="auth.isPro ? 'font-semibold text-accent' : 'text-muted'">{{ row.pro }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <button v-if="!auth.isPro" class="btn-primary mt-3" @click="upgrade">Апгрейд на Pro</button>
       </section>
 
       <section class="card p-4">

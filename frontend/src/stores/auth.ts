@@ -1,15 +1,17 @@
 import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { api, clearSession, storeSession, storedToken, storedUser } from '@/api/client';
-import type { AuthPayload, User, UserPersona } from '@/api/types';
+import type { AuthPayload, Entitlements, User, UserPersona } from '@/api/types';
 
 export const useAuthStore = defineStore('auth', () => {
   const token = ref<string | null>(storedToken());
   const user = ref<User | null>(storedUser<User>());
   const personas = ref<UserPersona[]>([]);
+  const entitlements = ref<Entitlements | null>(storedUser<User>()?.entitlements ?? null);
   const loading = ref(false);
 
   const isAuthed = computed(() => token.value !== null);
+  const isPro = computed(() => entitlements.value?.plan === 'pro');
   const defaultPersona = computed(() => personas.value.find((p) => p.is_default) ?? personas.value[0] ?? null);
 
   function apply(payload: AuthPayload): void {
@@ -47,7 +49,20 @@ export const useAuthStore = defineStore('auth', () => {
   async function fetchMe(): Promise<void> {
     const { data } = await api.get<{ data: { user: User } }>('/me');
     user.value = data.data.user;
+    if (data.data.user.entitlements) entitlements.value = data.data.user.entitlements;
     if (token.value) storeSession(token.value, data.data.user);
+  }
+
+  /** Матрица прав плана (TICKET-032): источник — auth-service. */
+  async function loadEntitlements(): Promise<void> {
+    const { data } = await api.get<{ data: Entitlements }>('/me/entitlements');
+    entitlements.value = data.data;
+  }
+
+  /** Гейт фичи по матрице (например, providers: 'all' только на Pro). */
+  function can(feature: keyof Entitlements): boolean {
+    const value = entitlements.value?.[feature];
+    return typeof value === 'boolean' ? value : false;
   }
 
   async function loadPersonas(): Promise<void> {
@@ -95,7 +110,8 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   return {
-    token, user, personas, loading, isAuthed, defaultPersona,
+    token, user, personas, entitlements, loading, isAuthed, isPro, defaultPersona,
     login, register, fetchMe, loadPersonas, createPersona, makeDefaultPersona, deletePersona, confirmAge, updateProfile, logout, clear,
+    loadEntitlements, can,
   };
 });
