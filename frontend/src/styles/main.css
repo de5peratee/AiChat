@@ -15,6 +15,7 @@
     --muted: 100 116 139;
     --accent: 37 99 235;
     --accent-2: 14 165 233;
+    --accent-ink: 255 255 255;
     --glow-1: 191 219 254;
     --glow-2: 186 230 253;
     --glow-3: 226 232 240;
@@ -47,6 +48,25 @@
     --glow-3: 254 226 226;
   }
 
+  [data-palette='cocoa'] {
+    --canvas: 250 246 242;
+    --accent: 146 64 14;
+    --accent-2: 180 83 9;
+    --glow-1: 231 213 187;
+    --glow-2: 245 222 179;
+    --glow-3: 245 235 220;
+  }
+
+  [data-palette='sunny'] {
+    --canvas: 250 250 240;
+    --accent: 202 138 4;
+    --accent-2: 250 204 21;
+    --accent-ink: 66 32 6;
+    --glow-1: 254 240 138;
+    --glow-2: 253 224 71;
+    --glow-3: 254 249 195;
+  }
+
   .dark {
     /* Графитовое стекло (вторичная тема) — без фиолетового */
     --canvas: 2 6 23;
@@ -69,8 +89,9 @@
   }
 
   .dark[data-palette='amber'] {
-    --accent: 251 191 36;
-    --accent-2: 245 158 11;
+    --accent: 245 158 11;
+    --accent-2: 251 191 36;
+    --accent-ink: 69 26 3;
     --glow-1: 120 53 15;
     --glow-2: 146 64 14;
   }
@@ -80,6 +101,22 @@
     --accent-2: 244 63 94;
     --glow-1: 136 19 55;
     --glow-2: 159 18 57;
+  }
+
+  .dark[data-palette='cocoa'] {
+    --accent: 217 119 6;
+    --accent-2: 245 158 11;
+    --accent-ink: 66 32 6;
+    --glow-1: 69 26 3;
+    --glow-2: 120 53 15;
+  }
+
+  .dark[data-palette='sunny'] {
+    --accent: 250 204 21;
+    --accent-2: 234 179 8;
+    --accent-ink: 66 32 6;
+    --glow-1: 113 63 18;
+    --glow-2: 161 98 7;
   }
 
   html,
@@ -133,17 +170,19 @@
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn text-white shadow-glass;
-    background-image: linear-gradient(135deg, rgb(var(--accent)), rgb(var(--accent-2)));
+    @apply btn bg-accent text-accent-ink;
   }
   .btn-primary:hover:not(:disabled) {
-    @apply -translate-y-px brightness-105;
+    @apply bg-accent/90;
+  }
+  .btn-primary:active:not(:disabled) {
+    @apply bg-accent/80;
   }
   .btn-ghost {
-    @apply btn border border-white/60 bg-surface/50 backdrop-blur-glass hover:bg-surface/80;
+    @apply btn border border-white/60 bg-surface/50 hover:bg-surface/80;
   }
   .dark .btn-ghost {
     @apply border-white/10;

@@ -104,17 +104,82 @@ final class AdminPanelTest extends TestCase
         $this->assertTrue(Hash::check('password123', $fresh->password));
     }
 
-    public function test_authenticated_admin_sees_dashboard_and_moderation_page(): void
+    public function test_authenticated_admin_sees_dashboard_with_stats(): void
     {
         $this->seed();
         $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
 
-        $this->actingAs($admin, 'moonshine')->get('/admin')->assertOk();
+        $this->actingAs($admin, 'moonshine')
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee('Открытые жалобы')
+            ->assertSee('Быстрые действия');
+    }
+
+    public function test_admin_resources_index_pages_render(): void
+    {
+        $this->seed();
+        $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
+
+        foreach (['reports', 'moderations', 'ai-requests', 'credits', 'users'] as $resource) {
+            $this->actingAs($admin, 'moonshine')
+                ->get("/admin/resource/{$resource}/index")
+                ->assertOk();
+        }
+    }
+
+    public function test_admin_profile_page_renders_and_ru_locale_is_loaded(): void
+    {
+        $this->seed();
+        $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
 
         $this->actingAs($admin, 'moonshine')
-            ->get('/admin/page/moderation-page')
+            ->get('/admin/page/admin-profile-page')
             ->assertOk()
-            ->assertSee('Модерация');
+            ->assertSee('Профиль администратора');
+
+        $this->assertSame('Сохранить', __('moonshine::ui.save'));
+        $this->assertSame('Фильтры', __('moonshine::ui.filters'));
+    }
+
+    public function test_admin_profile_update_saves_name_and_password(): void
+    {
+        $this->seed();
+        $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
+
+        $this->actingAs($admin, 'moonshine')->post('/admin/profile', [
+            'name' => 'Новый Админ',
+            'email' => 'admin@demo.local',
+            'avatar' => '',
+            'password' => 'newpassword123',
+            'password_repeat' => 'newpassword123',
+        ])->assertRedirect();
+
+        $fresh = $admin->fresh();
+        $this->assertSame('Новый Админ', $fresh->name);
+        $this->assertTrue(Hash::check('newpassword123', $fresh->password));
+    }
+
+    public function test_report_approve_and_reject_actions_call_moderator(): void
+    {
+        $this->seed();
+        $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
+
+        Http::fake(['http://chat-service:8000/*' => Http::response(['data' => ['status' => 'ok']], 200)]);
+
+        $this->actingAs($admin, 'moonshine')
+            ->post('/admin-moderation/reports/7/approve')
+            ->assertRedirect();
+
+        Http::assertSent(fn ($request): bool => str_ends_with($request->url(), '/api/v1/internal/reports/7/moderate')
+            && $request['status'] === 'approved');
+
+        $this->actingAs($admin, 'moonshine')
+            ->post('/admin-moderation/reports/8/reject')
+            ->assertRedirect();
+
+        Http::assertSent(fn ($request): bool => str_ends_with($request->url(), '/api/v1/internal/reports/8/moderate')
+            && $request['status'] === 'rejected');
     }
 
     public function test_cross_db_models_point_to_service_databases(): void

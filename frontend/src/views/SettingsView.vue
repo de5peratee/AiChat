@@ -84,19 +84,19 @@ async function addPersona(): Promise<void> {
         </div>
 
         <p class="mt-4 text-sm font-medium">Палитра</p>
-        <div class="mt-2 flex flex-wrap gap-2">
+        <div class="mt-2 flex flex-wrap items-center gap-2">
           <button
             v-for="option in PALETTES"
             :key="option.id"
-            class="flex items-center gap-2 rounded-xl border px-3 py-2 text-sm transition"
-            :class="ui.palette === option.id ? 'border-accent bg-accent/10 font-medium' : 'border-edge hover:border-accent/50'"
+            type="button"
+            class="h-7 w-7 rounded-full border border-edge/70 transition hover:scale-105"
+            :class="ui.palette === option.id ? 'ring-2 ring-accent ring-offset-2 ring-offset-canvas' : ''"
+            :style="{ background: `linear-gradient(135deg, ${option.accent}, ${option.accent2})` }"
+            :title="option.label"
+            :aria-label="`Палитра: ${option.label}`"
             :aria-pressed="ui.palette === option.id"
             @click="ui.setPalette(option.id)"
-          >
-            <span class="h-5 w-5 rounded-full shadow-glass" :style="{ background: `linear-gradient(135deg, ${option.accent}, ${option.accent2})` }" />
-            {{ option.label }}
-            <Check v-if="ui.palette === option.id" class="h-4 w-4 text-accent" />
-          </button>
+          />
         </div>
       </section>
 

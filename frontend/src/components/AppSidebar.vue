@@ -62,7 +62,7 @@ function planLabel(): string {
     aria-label="Навигация"
   >
     <div class="flex items-center gap-2 px-3 py-3" :class="collapsed ? 'flex-col' : ''">
-      <RouterLink to="/worlds" class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-accent to-accent-2 text-white shadow-glass" aria-label="AI-Chat RPG">
+      <RouterLink to="/worlds" class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-accent to-accent-2 text-accent-ink shadow-glass" aria-label="AI-Chat RPG">
         <Sparkles class="h-5 w-5" />
       </RouterLink>
       <template v-if="!collapsed">
@@ -135,7 +135,7 @@ function planLabel(): string {
       <div class="flex items-center gap-2" :class="collapsed ? 'flex-col' : ''">
         <RouterLink
           to="/profile"
-          class="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-accent to-accent-2 text-xs text-white"
+          class="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-accent to-accent-2 text-xs text-accent-ink"
           aria-label="Профиль"
         >
           <img v-if="auth.user?.avatar_url" :src="auth.user.avatar_url" alt="" class="h-full w-full object-cover" />

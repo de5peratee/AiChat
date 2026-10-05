@@ -113,7 +113,7 @@ function locationName(id: number | null): string {
       <template v-else>
         <div v-if="persona" class="text-center">
           <img v-if="persona.avatar_url" :src="persona.avatar_url" :alt="persona.name" class="mx-auto h-20 w-20 rounded-full object-cover" />
-          <div v-else class="mx-auto grid h-20 w-20 place-items-center rounded-full bg-gradient-to-br from-accent to-accent-2 text-2xl text-white">
+          <div v-else class="mx-auto grid h-20 w-20 place-items-center rounded-full bg-gradient-to-br from-accent to-accent-2 text-2xl text-accent-ink">
             {{ persona.name[0] }}
           </div>
           <h3 class="mt-2 font-semibold">{{ persona.name }}</h3>

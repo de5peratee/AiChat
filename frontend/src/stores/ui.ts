@@ -12,7 +12,7 @@ export interface Toast {
 
 export type ThemeMode = 'dark' | 'light';
 
-export type PaletteName = 'sky' | 'emerald' | 'amber' | 'rose';
+export type PaletteName = 'sky' | 'emerald' | 'amber' | 'rose' | 'cocoa' | 'sunny';
 
 export interface PaletteOption {
   id: PaletteName;
@@ -27,6 +27,8 @@ export const PALETTES: PaletteOption[] = [
   { id: 'emerald', label: 'Изумрудная', accent: '#059669', accent2: '#14b8a6' },
   { id: 'amber', label: 'Янтарная', accent: '#d97706', accent2: '#f59e0b' },
   { id: 'rose', label: 'Розовая', accent: '#e11d48', accent2: '#f43f5e' },
+  { id: 'cocoa', label: 'Кофейная', accent: '#92400e', accent2: '#b45309' },
+  { id: 'sunny', label: 'Солнечная', accent: '#ca8a04', accent2: '#facc15' },
 ];
 
 const THEME_KEY = 'aichat.theme';

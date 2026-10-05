@@ -21,6 +21,11 @@ describe('ui store: тема, палитры и сайдбар', () => {
     expect(localStorage.getItem('aichat.palette')).toBe('sky');
   });
 
+  it('набор палитр содержит расширенные цвета (коричневый, жёлтый)', () => {
+    expect(PALETTES.map((p) => p.id)).toEqual(['sky', 'emerald', 'amber', 'rose', 'cocoa', 'sunny']);
+    expect(PALETTES.every((p) => p.label.length > 0 && p.accent.startsWith('#'))).toBe(true);
+  });
+
   it('setPalette переключает каждую палитру и персистит значение', () => {
     const ui = useUiStore();
 

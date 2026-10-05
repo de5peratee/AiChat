@@ -28,7 +28,7 @@ async function submit(): Promise<void> {
   <div class="grid min-h-full place-items-center p-4">
     <div class="card w-full max-w-sm p-6">
       <div class="mb-5 text-center">
-        <div class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-accent to-accent-2 text-white shadow-glass"><Sparkles class="h-6 w-6" /></div>
+        <div class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-accent to-accent-2 text-accent-ink shadow-glass"><Sparkles class="h-6 w-6" /></div>
         <h1 class="mt-3 text-lg font-semibold">Вход в AI-Chat RPG</h1>
         <p class="text-sm text-muted">Живые миры, которые реагируют на ваши слова</p>
       </div>

@@ -58,7 +58,7 @@ async function saveProfile(): Promise<void> {
     <div class="mx-auto max-w-2xl space-y-5 overflow-y-auto p-4">
       <section class="card p-4">
         <div class="flex items-center gap-4">
-          <div class="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-accent to-accent-2 text-xl font-semibold text-white">
+          <div class="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-accent to-accent-2 text-xl font-semibold text-accent-ink">
             <img v-if="auth.user?.avatar_url" :src="auth.user.avatar_url" alt="Аватар" class="h-full w-full object-cover" />
             <template v-else>{{ initials }}</template>
           </div>

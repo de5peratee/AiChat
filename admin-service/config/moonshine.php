@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\AdminUser;
 use App\MoonShine\Layouts\MoonShineLayout;
+use App\MoonShine\Pages\AdminProfilePage;
 use App\MoonShine\Pages\Dashboard;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -13,7 +14,7 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
-use MoonShine\ColorManager\Palettes\PurplePalette;
+use MoonShine\ColorManager\Palettes\SkyPalette;
 use MoonShine\Crud\Forms\FiltersForm;
 use MoonShine\Crud\Forms\LoginForm;
 use MoonShine\Laravel\Exceptions\MoonShineNotFoundException;
@@ -21,10 +22,9 @@ use MoonShine\Laravel\Http\Middleware\Authenticate;
 use MoonShine\Laravel\Http\Middleware\ChangeLocale;
 use MoonShine\Laravel\Pages\ErrorPage;
 use MoonShine\Laravel\Pages\LoginPage;
-use MoonShine\Laravel\Pages\ProfilePage;
 
 return [
-    'title' => env('MOONSHINE_TITLE', 'MoonShine'),
+    'title' => env('MOONSHINE_TITLE', 'AI-Chat Admin'),
     'logo' => '/vendor/moonshine/logo-small.svg',
     'logo_small' => '/vendor/moonshine/logo-small.svg',
 
@@ -91,7 +91,7 @@ return [
 
     // Layout, palette, pages, forms
     'layout' => MoonShineLayout::class,
-    'palette' => PurplePalette::class,
+    'palette' => SkyPalette::class,
 
     'forms' => [
         'login' => LoginForm::class,
@@ -100,13 +100,13 @@ return [
 
     'pages' => [
         'dashboard' => Dashboard::class,
-        'profile' => ProfilePage::class,
+        'profile' => AdminProfilePage::class,
         'login' => LoginPage::class,
         'error' => ErrorPage::class,
     ],
 
     // Localizations
-    'locale' => 'en',
+    'locale' => env('MOONSHINE_LOCALE', 'ru'),
     'locale_key' => ChangeLocale::KEY,
     'locales' => [
         // en
