@@ -82,7 +82,7 @@
 - [x] TICKET-033 — Гарантированное отображение чатов и миров — `tickets/frontend/TICKET-033.md` (DONE 2026-10-06, vitest 25)
 - [x] TICKET-034 — Удаление мира: guard по чатам + force — `tickets/backend/TICKET-034.md` (DONE 2026-10-06, world 77/chat 94/admin 41)
 - [x] TICKET-035 — Редактирование чата/мира из сайдбара + модалка удаления — `tickets/frontend/TICKET-035.md` (DONE 2026-10-06, vitest 28)
-- [ ] TICKET-036 — Голосовой ввод — `tickets/frontend/TICKET-036.md`
+- [x] TICKET-036 — Голосовой ввод — `tickets/frontend/TICKET-036.md` (DONE 2026-10-06, vitest 30)
 - [ ] TICKET-037 — Конструктор промптов — `tickets/frontend/TICKET-037.md`
 
 ## Техдолг

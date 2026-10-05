@@ -1,7 +1,7 @@
 # TICKET-036 — Голосовой ввод
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, vitest 30 passed, +2)
 Sprint: 8
 Depends: —
 Skills: —
@@ -32,3 +32,9 @@ Estimate: S
 
 ## Follow-ups
 - Голосовой ответ (TTS) — отдельный тикет при необходимости.
+
+## Итог выполнения
+- Дата: 2026-10-06.
+- Что сделано: композабл `useVoiceInput` (Web Speech API, ru-RU, interim+final, маппинг ошибок, стоп на unmount); ChatComposer — активная кнопка микрофона (пульсация при записи, aria-pressed, MicOff и подсказка для неподдерживаемых браузеров), диктовка не затирает набранное, лимит 8000 соблюдается.
+- Проверки: typecheck/lint/`vitest` 30 passed (+2).
+- Follow-ups: голосовой ответ (TTS) — отдельный тикет при необходимости.

@@ -216,8 +216,8 @@ describe('chat store: настройки чата и провайдеры (TICKE
     await store.updateChatSettings({ title: 'Новое', provider: 'openrouter' });
 
     expect(mocks.patch).toHaveBeenCalledWith('/chats/1', { title: 'Новое', provider: 'openrouter' });
-    expect(store.current?.title).toBe('Новое');
-    expect(store.chats[0].title).toBe('Новое');
+    expect((store.current as { title: string } | null)?.title).toBe('Новое');
+    expect((store.chats[0] as { title: string }).title).toBe('Новое');
   });
 
   it('loadProviders заполняет каталог и переживает ошибку', async () => {

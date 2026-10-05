@@ -20,6 +20,12 @@
 
 TTS/голос и звонки; генерация изображений в чате и обложек (кредиты); групповые чаты (`chat_participants`); RAG/векторная память (`memory_embeddings`); web search с цитированием; automations; SSO/OIDC + RBAC; Canvas/артефакты; маркетплейс миров и выплаты создателям; подписки/биллинг (честный block при overdraft); BYOK; мобильные приложения. Обоснование — `RESEARCH.md`.
 
+## Frontend: голосовой ввод (TICKET-036) — 2026-10-06
+
+- useVoiceInput (Web Speech API, ru-RU, interim/final, обработка ошибок).
+- Композер: рабочая кнопка микрофона (пульсация, aria-pressed, MicOff + подсказка без поддержки).
+- Vitest 30 passed (+2), typecheck/lint зелёные.
+
 ## Frontend: правка чата/мира из сайдбара + модалка удаления (TICKET-035) — 2026-10-06
 
 - DrawerPanel; ChatSettingsDrawer (название, провайдер с Pro-гейтом, окно контекста, слои) из иконки в сайдбаре.

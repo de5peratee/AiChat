@@ -1,13 +1,36 @@
 <script setup lang="ts">
-import { Mic, Paperclip, Send, Square } from 'lucide-vue-next';
+import { Mic, MicOff, Paperclip, Send, Square } from 'lucide-vue-next';
 import { computed, nextTick, ref } from 'vue';
+import { useVoiceInput } from '@/composables/useVoiceInput';
+import { useUiStore } from '@/stores/ui';
 
 defineProps<{ streaming: boolean; queuedCount: number }>();
 const emit = defineEmits<{ send: [content: string]; stop: [] }>();
 
+const ui = useUiStore();
 const draft = ref('');
 const textarea = ref<HTMLTextAreaElement | null>(null);
 const MAX = 8000;
+const voiceBase = ref('');
+
+const voice = useVoiceInput((transcript, final) => {
+  draft.value = (voiceBase.value + transcript).slice(0, MAX);
+  if (final) voiceBase.value = draft.value;
+  void autosize();
+});
+
+function toggleVoice(): void {
+  if (!voice.supported.value) {
+    ui.toast('Голосовой ввод не поддерживается этим браузером (нужен Chrome/Edge).', 'info');
+    return;
+  }
+  if (!voice.listening.value) {
+    voiceBase.value = draft.value;
+  } else if (voice.error.value) {
+    ui.toast(voice.error.value, 'error');
+  }
+  voice.toggle();
+}
 
 const remaining = computed(() => MAX - draft.value.length);
 
@@ -45,7 +68,17 @@ function submit(): void {
         @input="autosize"
         @keydown.enter.exact.prevent="submit"
       />
-      <button class="btn-ghost px-2 py-1.5" disabled title="Голосовой ввод — v2"><Mic class="h-4 w-4" /></button>
+      <button
+        class="btn-ghost px-2 py-1.5"
+        :class="voice.listening.value ? 'border-rose-500/50 text-rose-500' : ''"
+        :disabled="!voice.supported.value"
+        :aria-pressed="voice.listening.value"
+        :title="voice.supported.value ? (voice.listening.value ? 'Остановить диктовку' : 'Голосовой ввод') : 'Голосовой ввод не поддерживается'"
+        @click="toggleVoice"
+      >
+        <Mic v-if="voice.supported.value" class="h-4 w-4" :class="{ 'animate-pulse': voice.listening.value }" />
+        <MicOff v-else class="h-4 w-4" />
+      </button>
       <button v-if="streaming" class="btn-ghost border-rose-500/40 text-rose-500" @click="emit('stop')"><Square class="h-3.5 w-3.5 fill-current" /> Stop</button>
       <button v-else class="btn-primary" :disabled="draft.trim() === ''" @click="submit"><Send class="h-4 w-4" /> Отправить</button>
     </div>
