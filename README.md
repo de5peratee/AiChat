@@ -145,6 +145,10 @@ WebSocket (Reverb) рвётся — это нормально. После пер
 
 ## Известные отклонения Sprint 0-2
 
+- **Белый экран фронта после правки `tailwind.config.js`**: Vite читает конфиг Tailwind только
+  при старте; если контейнер был поднят до изменений — CSS-плагин падает на несуществующих
+  классах. Лечится `make fe-restart` (в логах `ai-chat-frontend` при этом `shadow-glass` does not exist).
+
 - Laravel 12 вместо 11 из спеки: ветка 11.x EOL, Composer блокирует её установку
   security-advisories (PKSA-*). API/очереди/Reverb-совместимы, PHP 8.3 соблюдён.
 - MinIO за профилем `media`: registry Docker Hub 05.10.2026 не отдаёт образ `minio/minio`;

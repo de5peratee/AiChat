@@ -2,7 +2,7 @@
 COMPOSE := docker compose -f infra/docker-compose.yml
 SERVICES := gateway auth-service world-service chat-service ai-orchestrator realtime-service
 
-.PHONY: help up down logs ps test migrate seed shell-gateway shell-auth health config
+.PHONY: help up down logs ps test migrate seed shell-gateway shell-auth health config fe-restart
 
 help: ## показать все цели
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -43,3 +43,6 @@ shell-gateway: ## шелл в gateway
 
 shell-auth: ## шелл в auth-service
 	docker compose -f infra/docker-compose.yml exec auth-service sh
+
+fe-restart: ## перезапуск фронта (нужен после правки tailwind.config.js — Vite перечитывает конфиг только при старте)
+	docker compose -f infra/docker-compose.yml --profile frontend restart frontend
