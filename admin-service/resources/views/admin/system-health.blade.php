@@ -7,48 +7,53 @@
 @endphp
 
 <div class="space-elements">
-  <div class="flex flex-wrap items-center gap-3">
-    <span class="inline-flex items-center gap-2 text-sm font-semibold">
-      <span class="inline-block h-2.5 w-2.5 rounded-full" style="background: {{ $statusMeta[$overall]['color'] }}"></span>
+  <div class="flex flex-wrap items-center gap-4 text-sm">
+    <span class="flex items-center gap-4 font-semibold">
+      <span style="display:inline-block;width:10px;height:10px;border-radius:9999px;background:{{ $statusMeta[$overall]['color'] }}"></span>
       {{ $statusMeta[$overall]['label'] }}
     </span>
-    <span class="text-sm opacity-70">
+    <span class="opacity-70">
       Здоровы: <b>{{ $summary['healthy'] }}</b>
       · Предупреждения: <b>{{ $summary['warning'] }}</b>
       · Ошибки: <b>{{ $summary['critical'] }}</b>
     </span>
-    <span class="text-xs opacity-60">обновлено {{ $checkedAt }}</span>
-    <a href="?fresh=1" class="btn btn-primary ml-auto">Проверить снова</a>
+    <span class="opacity-60" style="font-size:.75rem">обновлено {{ $checkedAt }}</span>
+    <a href="?fresh=1" class="btn btn-primary" style="margin-left:auto">Проверить снова</a>
   </div>
 
-  <div class="grid gap-x-8 gap-y-5 lg:grid-cols-2">
+  <x-moonshine::layout.grid :gap="4">
     @foreach ($groups as $group => $items)
-      <div>
-        <p class="mb-2 font-semibold">{{ $group }}</p>
-        <div class="space-y-2">
-          @foreach ($items as $check)
-            @php
-              $meta = $statusMeta[$check['status']];
-              $isProblem = $check['status'] !== 'healthy';
-            @endphp
-            <div class="flex items-start gap-2.5 text-sm">
-              <span class="mt-1.5 inline-block h-2 w-2 shrink-0 rounded-full" style="background: {{ $meta['color'] }}" title="{{ $meta['label'] }}"></span>
-              <span class="min-w-0 flex-1">
-                <span class="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <span class="font-medium">{{ $check['label'] }}</span>
-                  <span class="text-right" @if ($isProblem) style="color: {{ $meta['color'] }}" @endif>
-                    {{ $check['value'] }}
-                    @if ($check['ms'] !== null)
-                      <span class="text-xs opacity-60">{{ $check['ms'] }} ms</span>
-                    @endif
+      <x-moonshine::layout.column :colSpan="6" :adaptiveColSpan="12">
+        <div class="box">
+          <h2 class="box-title">{{ $group }}</h2>
+          <div class="space-y-3">
+            @foreach ($items as $check)
+              @php
+                $meta = $statusMeta[$check['status']];
+                $isProblem = $check['status'] !== 'healthy';
+              @endphp
+              <div class="flex items-start gap-4">
+                <span
+                  style="display:inline-block;width:8px;height:8px;border-radius:9999px;margin-top:6px;background:{{ $meta['color'] }}"
+                  title="{{ $meta['label'] }}"
+                ></span>
+                <span style="min-width:0;flex:1">
+                  <span class="flex flex-wrap items-baseline gap-4" style="justify-content:space-between">
+                    <span class="font-semibold">{{ $check['label'] }}</span>
+                    <span style="text-align:right;{{ $isProblem ? 'color:'.$meta['color'].';font-weight:600' : 'opacity:.8' }}">
+                      {{ $check['value'] }}
+                      @if ($check['ms'] !== null)
+                        <span class="opacity-60" style="font-size:.75rem">{{ $check['ms'] }} ms</span>
+                      @endif
+                    </span>
                   </span>
+                  <span class="block truncate opacity-60" style="font-size:.75rem" title="{{ $check['detail'] }}">{{ $check['detail'] }}</span>
                 </span>
-                <span class="block truncate text-xs opacity-60" title="{{ $check['detail'] }}">{{ $check['detail'] }}</span>
-              </span>
-            </div>
-          @endforeach
+              </div>
+            @endforeach
+          </div>
         </div>
-      </div>
+      </x-moonshine::layout.column>
     @endforeach
-  </div>
+  </x-moonshine::layout.grid>
 </div>

@@ -16,10 +16,11 @@ use MoonShine\Laravel\Pages\Page;
 use MoonShine\MenuManager\Attributes\SkipMenu;
 use MoonShine\UI\Components\ActionButton;
 use MoonShine\UI\Components\Layout\Box;
-use MoonShine\UI\Components\Layout\Flex;
+use MoonShine\UI\Components\Layout\Column;
+use MoonShine\UI\Components\Layout\Grid;
 
 /**
- * Дашборд: обзор → активность (2×2) → аналитика → топ миров → здоровье → последние действия.
+ * Дашборд: обзор → здоровье и последние действия → графики → аналитика.
  * Данные реальные (DashboardStats/SystemHealth), тяжёлые агрегаты кешируются.
  */
 #[SkipMenu]
@@ -55,8 +56,9 @@ class Dashboard extends Page
         ]);
 
         return [
+            // Обзорная статистика: сетка 3×2 на всю ширину, карточки равной высоты
             Box::make('Обзор', [
-                Flex::make([
+                Grid::make([
                     StatCard::make(
                         'Пользователи',
                         (string) $stats['users_total'],
@@ -100,45 +102,61 @@ class Dashboard extends Page
                         true,
                         $link('users'),
                     )->columnSpan(4),
-                ])->withoutSpace()->class('gap-6'),
+                ], gap: 6),
             ]),
 
-            Box::make('Активность, 14 дней', [
-                Flex::make([
-                    LineChartMetric::make('AI-запросы')
-                        ->series([
-                            SeriesItem::make('Успешные', $stats['chart_ai_ok'])->color('#1e96fc')->area(),
-                            SeriesItem::make('С ошибкой', $stats['chart_ai_error'])->color('#ef4444'),
-                        ])
-                        ->height(self::CHART_HEIGHT)
-                        ->columnSpan(12),
+            // Здоровье системы и последние действия — рядом, под «Обзором»
+            Grid::make([
+                Column::make([
+                    Box::make('Состояние системы', [HealthSummary::make()]),
+                ], colSpan: 6, adaptiveColSpan: 12),
 
-                    LineChartMetric::make('Сообщения в чатах')
-                        ->series([
-                            SeriesItem::make('Сообщения', $stats['chart_messages'])->color('#0ea5e9')->area(),
-                        ])
-                        ->height(self::CHART_HEIGHT)
-                        ->columnSpan(12),
+                Column::make([
+                    Box::make('Последние действия', [
+                        RecentActivity::make(6),
+                        ActionButton::make('Весь журнал', $link('activity'))
+                            ->secondary()
+                            ->icon('clock'),
+                    ]),
+                ], colSpan: 6, adaptiveColSpan: 12),
+            ], gap: 6),
 
-                    LineChartMetric::make('Регистрации')
-                        ->series([
-                            SeriesItem::make('Новые пользователи', $stats['chart_registrations'])->color('#16a34a')->column(),
-                        ])
-                        ->height(self::CHART_HEIGHT)
-                        ->columnSpan(12),
+            // Графики — отдельными блоками на всю ширину
+            Grid::make([
+                LineChartMetric::make('AI-запросы')
+                    ->series([
+                        SeriesItem::make('Успешные', $stats['chart_ai_ok'])->color('#1e96fc')->area(),
+                        SeriesItem::make('С ошибкой', $stats['chart_ai_error'])->color('#ef4444'),
+                    ])
+                    ->height(self::CHART_HEIGHT)
+                    ->columnSpan(12),
 
-                    LineChartMetric::make('Токены (вход/выход)')
-                        ->series([
-                            SeriesItem::make('Вход', $stats['chart_tokens_in'])->color('#22c55e')->area(),
-                            SeriesItem::make('Выход', $stats['chart_tokens_out'])->color('#f59e0b'),
-                        ])
-                        ->height(self::CHART_HEIGHT)
-                        ->columnSpan(12),
-                ]),
-            ]),
+                LineChartMetric::make('Сообщения в чатах')
+                    ->series([
+                        SeriesItem::make('Сообщения', $stats['chart_messages'])->color('#0ea5e9')->area(),
+                    ])
+                    ->height(self::CHART_HEIGHT)
+                    ->columnSpan(12),
 
+                LineChartMetric::make('Регистрации')
+                    ->series([
+                        SeriesItem::make('Новые пользователи', $stats['chart_registrations'])->color('#16a34a')->column(),
+                    ])
+                    ->height(self::CHART_HEIGHT)
+                    ->columnSpan(12),
+
+                LineChartMetric::make('Токены (вход/выход)')
+                    ->series([
+                        SeriesItem::make('Вход', $stats['chart_tokens_in'])->color('#22c55e')->area(),
+                        SeriesItem::make('Выход', $stats['chart_tokens_out'])->color('#f59e0b'),
+                    ])
+                    ->height(self::CHART_HEIGHT)
+                    ->columnSpan(12),
+            ], gap: 6),
+
+            // Аналитика
             Box::make('Аналитика', [
-                Flex::make([
+                Grid::make([
                     DonutChartMetric::make('Жалобы по статусам')
                         ->values($stats['reports_by_status'])
                         ->height(self::CHART_HEIGHT)
@@ -148,20 +166,7 @@ class Dashboard extends Page
                         ->values($stats['plans'])
                         ->height(self::CHART_HEIGHT)
                         ->columnSpan(6),
-                ]),
-            ]),
-
-            Box::make('Состояние системы', [
-                HealthSummary::make(),
-            ]),
-
-            Box::make('Последние действия', [
-                RecentActivity::make(8),
-                Flex::make([
-                    ActionButton::make('Весь журнал', $link('activity'))
-                        ->secondary()
-                        ->icon('clock'),
-                ], justifyAlign: 'start'),
+                ], gap: 6),
             ]),
         ];
     }

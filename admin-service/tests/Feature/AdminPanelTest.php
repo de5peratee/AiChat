@@ -136,7 +136,7 @@ final class AdminPanelTest extends TestCase
             ->assertSee('Открытые жалобы')
             ->assertSee('Последние действия')
             ->assertSee('Состояние системы')
-            ->assertSee('Активность, 14 дней');
+            ->assertSee('Сообщения в чатах');
     }
 
     public function test_admin_resources_index_pages_render(): void

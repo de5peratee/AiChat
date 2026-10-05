@@ -23,7 +23,7 @@ use MoonShine\Contracts\ColorManager\ColorManagerContract;
 use MoonShine\Contracts\ColorManager\PaletteContract;
 use MoonShine\Laravel\Layouts\AppLayout;
 use MoonShine\Laravel\MoonShineAuth;
-use MoonShine\MenuManager\MenuGroup;
+use MoonShine\MenuManager\MenuDivider;
 use MoonShine\MenuManager\MenuItem;
 use MoonShine\UI\Components\Layout\Logo;
 
@@ -42,9 +42,9 @@ final class MoonShineLayout extends AppLayout
     }
 
     /**
-     * Навигация по смыслу: модерация → контент → платформа → система.
+     * Навигация по смыслу: плашки-разделы + пункты (без сворачиваемых «папок»).
      *
-     * @return list<MenuGroup>
+     * @return list<MoonShine\MenuManager\MenuElement>
      */
     protected function menu(): array
     {
@@ -63,20 +63,21 @@ final class MoonShineLayout extends AppLayout
         $system[] = MenuItem::make(SystemInfoPage::class, 'О системе', 'information-circle');
 
         return [
-            MenuGroup::make('Модерация', [
-                MenuItem::make(ReportResource::class, 'Жалобы', 'flag'),
-                MenuItem::make(ModerationResource::class, 'Модерация', 'shield-exclamation'),
-            ]),
-            MenuGroup::make('Контент', [
-                MenuItem::make(ChatResource::class, 'Чаты', 'chat-bubble-left-right'),
-                MenuItem::make(WorldResource::class, 'Миры', 'globe-alt'),
-            ]),
-            MenuGroup::make('Платформа', [
-                MenuItem::make(PlatformUserResource::class, 'Пользователи', 'users'),
-                MenuItem::make(AiRequestResource::class, 'AI-запросы', 'cpu-chip'),
-                MenuItem::make(CreditsLedgerResource::class, 'Кредиты', 'banknotes'),
-            ]),
-            MenuGroup::make('Система', $system),
+            MenuDivider::make('Модерация'),
+            MenuItem::make(ReportResource::class, 'Жалобы', 'flag'),
+            MenuItem::make(ModerationResource::class, 'Заблокированные', 'shield-exclamation'),
+
+            MenuDivider::make('Контент'),
+            MenuItem::make(ChatResource::class, 'Чаты', 'chat-bubble-left-right'),
+            MenuItem::make(WorldResource::class, 'Миры', 'globe-alt'),
+
+            MenuDivider::make('Платформа'),
+            MenuItem::make(PlatformUserResource::class, 'Пользователи', 'users'),
+            MenuItem::make(AiRequestResource::class, 'AI-запросы', 'cpu-chip'),
+            MenuItem::make(CreditsLedgerResource::class, 'Кредиты', 'banknotes'),
+
+            MenuDivider::make('Система'),
+            ...$system,
         ];
     }
 

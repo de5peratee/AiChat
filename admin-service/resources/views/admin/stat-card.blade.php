@@ -1,8 +1,8 @@
 <x-moonshine::layout.column :colSpan="$columnSpanValue" :adaptiveColSpan="$adaptiveColumnSpanValue" class="h-full">
   @if ($url)
-    <a href="{{ $url }}" class="box flex h-full min-h-[7rem] flex-col p-4 transition hover:opacity-90">
+    <a href="{{ $url }}" class="box flex h-full flex-col p-4 transition hover:opacity-90" style="min-height:7rem">
   @else
-    <div class="box flex h-full min-h-[7rem] flex-col p-4">
+    <div class="box flex h-full flex-col p-4" style="min-height:7rem">
   @endif
       <div class="flex items-center justify-between gap-2">
         <span class="text-xs uppercase tracking-wide opacity-60">{{ $label }}</span>
