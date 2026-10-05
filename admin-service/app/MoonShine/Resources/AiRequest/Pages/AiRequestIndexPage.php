@@ -7,6 +7,7 @@ namespace App\MoonShine\Resources\AiRequest\Pages;
 use App\Models\ChatRecord;
 use App\MoonShine\Resources\AiRequest\AiRequestResource;
 use App\MoonShine\Resources\Chat\ChatResource;
+use App\MoonShine\Resources\Concerns\TranslatesAdminValues;
 use MoonShine\Laravel\Fields\Relationships\BelongsTo;
 use MoonShine\Laravel\Pages\Crud\IndexPage;
 use MoonShine\Support\Enums\Color;
@@ -22,6 +23,8 @@ use MoonShine\UI\Fields\Text;
  */
 final class AiRequestIndexPage extends IndexPage
 {
+    use TranslatesAdminValues;
+
     public function getUriKey(): string
     {
         return 'index';
@@ -46,11 +49,8 @@ final class AiRequestIndexPage extends IndexPage
             Number::make('Out', 'tokens_out'),
             Number::make('Латентность, мс', 'latency_ms'),
             Text::make('Статус', 'status')
-                ->badge(fn (string $value): Color => match ($value) {
-                    'ok' => Color::SUCCESS,
-                    'error' => Color::ERROR,
-                    default => Color::WARNING,
-                }),
+                ->changePreview(fn (string $value): string => $this->aiStatus($value))
+                ->badge(fn (string $value): Color => $this->aiStatusColor($value)),
             Text::make('Ошибка', 'error')->changePreview(fn (?string $value): string => $value ? mb_strimwidth($value, 0, 60, '…') : '—'),
             Date::make('Когда', 'created_at')->format('d.m.Y H:i')->sortable(),
         ];
@@ -62,7 +62,7 @@ final class AiRequestIndexPage extends IndexPage
             DateRange::make('Когда', 'created_at')->nullable(),
 
             Select::make('Статус', 'status')
-                ->options(['ok' => 'Успех', 'error' => 'Ошибка'])
+                ->options(['ok' => 'Успех', 'error' => 'Ошибка', 'pending' => 'В обработке'])
                 ->nullable(),
             Select::make('Провайдер', 'provider')
                 ->options(['fake' => 'fake', 'openai' => 'openai', 'anthropic' => 'anthropic'])

@@ -7,13 +7,11 @@ namespace App\MoonShine\Resources\MoonShineUser\Pages;
 use App\MoonShine\Resources\MoonShineUser\MoonShineUserResource;
 use App\MoonShine\Resources\MoonShineUserRole\MoonShineUserRoleResource;
 use Illuminate\Contracts\Database\Eloquent\Builder;
-use MoonShine\Contracts\UI\ComponentContract;
 use MoonShine\Contracts\UI\FieldContract;
 use MoonShine\Laravel\Fields\Relationships\BelongsTo;
 use MoonShine\Laravel\Models\MoonshineUserRole;
 use MoonShine\Laravel\Pages\Crud\IndexPage;
 use MoonShine\Support\Enums\Color;
-use MoonShine\UI\Components\Table\TableBuilder;
 use MoonShine\UI\Fields\Date;
 use MoonShine\UI\Fields\Email;
 use MoonShine\UI\Fields\ID;
@@ -72,13 +70,5 @@ final class MoonShineUserIndexPage extends IndexPage
 
             Email::make('E-mail', 'email'),
         ];
-    }
-
-    /**
-     * @param  TableBuilder  $component
-     */
-    protected function modifyListComponent(ComponentContract $component): TableBuilder
-    {
-        return $component->columnSelection();
     }
 }

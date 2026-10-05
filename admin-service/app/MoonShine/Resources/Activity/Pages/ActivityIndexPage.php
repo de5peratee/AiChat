@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\MoonShine\Resources\Activity\Pages;
 
 use App\MoonShine\Resources\Activity\ActivityResource;
+use App\MoonShine\Resources\Concerns\TranslatesAdminValues;
 use MoonShine\Laravel\Pages\Crud\IndexPage;
 use MoonShine\Support\Enums\Color;
 use MoonShine\UI\Fields\Date;
@@ -18,6 +19,8 @@ use MoonShine\UI\Fields\Text;
  */
 final class ActivityIndexPage extends IndexPage
 {
+    use TranslatesAdminValues;
+
     public function getUriKey(): string
     {
         return 'index';
@@ -30,18 +33,8 @@ final class ActivityIndexPage extends IndexPage
             Date::make('Когда', 'created_at')->format('d.m.Y H:i')->sortable(),
             Text::make('Кто', 'user_name')->sortable(),
             Text::make('Действие', 'action')
-                ->badge(fn (string $value): Color => match ($value) {
-                    'created' => Color::SUCCESS,
-                    'updated' => Color::PRIMARY,
-                    'deleted' => Color::ERROR,
-                    'report_approved' => Color::WARNING,
-                    'report_rejected' => Color::ERROR,
-                    'report_reopened' => Color::INFO,
-                    'credits_topup' => Color::SUCCESS,
-                    'password_reset' => Color::WARNING,
-                    'cache_cleared' => Color::SECONDARY,
-                    default => Color::GRAY,
-                }),
+                ->changePreview(fn (string $value): string => $this->activityAction($value))
+                ->badge(fn (string $value): Color => $this->activityActionColor($value)),
             Text::make('Объект', 'subject_label'),
             Text::make('Описание', 'description'),
             Text::make('IP', 'ip'),

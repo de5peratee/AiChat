@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\MoonShine\Resources\Report\Pages;
 
 use App\Models\ReportRecord;
+use App\MoonShine\Resources\Concerns\TranslatesAdminValues;
 use App\MoonShine\Resources\PlatformUser\PlatformUserResource;
 use App\MoonShine\Resources\Report\ReportResource;
 use MoonShine\Laravel\Fields\Relationships\BelongsTo;
@@ -19,10 +20,14 @@ use MoonShine\UI\Fields\Text;
 use MoonShine\UI\Fields\Textarea;
 
 /**
+ * Карточка жалобы: полные данные + действия модерации.
+ *
  * @extends DetailPage<ReportResource>
  */
 final class ReportDetailPage extends DetailPage
 {
+    use TranslatesAdminValues;
+
     public function getUriKey(): string
     {
         return 'detail';
@@ -44,12 +49,8 @@ final class ReportDetailPage extends DetailPage
             Text::make('Причина', 'reason'),
             Textarea::make('Детали', 'details'),
             Text::make('Статус', 'status')
-                ->badge(fn (string $value): Color => match ($value) {
-                    'open' => Color::WARNING,
-                    'approved' => Color::SUCCESS,
-                    'rejected' => Color::ERROR,
-                    default => Color::GRAY,
-                }),
+                ->changePreview(fn (string $value): string => $this->reportStatus($value))
+                ->badge(fn (string $value): Color => $this->reportStatusColor($value)),
             Date::make('Создана', 'created_at')->format('d.m.Y H:i'),
             Date::make('Обновлена', 'updated_at')->format('d.m.Y H:i'),
         ];
@@ -78,7 +79,7 @@ final class ReportDetailPage extends DetailPage
                 ->icon('x-mark')
                 ->canSee(fn (ReportRecord $item): bool => $item->status === 'open'),
 
-            ActionButton::make('Вернуть')
+            ActionButton::make('Вернуть в работу')
                 ->setUrl(fn (ReportRecord $item): string => route('admin.reports.reopen', $item->getKey()))
                 ->withConfirm('Вернуть жалобу в работу?', 'Статус снова станет «открыта».', 'Вернуть', method: HttpMethod::POST)
                 ->warning()

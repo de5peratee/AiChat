@@ -9,6 +9,7 @@ use App\Http\Controllers\ChatMemoryController;
 use App\Http\Controllers\ChatShareController;
 use App\Http\Controllers\InternalChatController;
 use App\Http\Controllers\InternalUserCacheController;
+use App\Http\Controllers\InternalWorldCacheController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\ModerationAdminController;
 use App\Http\Controllers\ReportController;
@@ -22,6 +23,7 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/chats/{chat}/members', [InternalChatController::class, 'members']);
         Route::post('/reports/{report}/moderate', [ReportController::class, 'internalModerate']);
         Route::delete('/users/{user}/cache', [InternalUserCacheController::class, 'forget']);
+        Route::delete('/worlds/{world}/cache', [InternalWorldCacheController::class, 'forget']);
     });
 
     // Публичная read-only лента диалога — без авторизации

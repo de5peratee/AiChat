@@ -6,6 +6,7 @@ namespace App\MoonShine\Resources\Moderation;
 
 use App\Models\ModerationRecord;
 use App\MoonShine\Resources\BaseResource;
+use App\MoonShine\Resources\Moderation\Pages\ModerationDetailPage;
 use App\MoonShine\Resources\Moderation\Pages\ModerationIndexPage;
 use MoonShine\Support\Attributes\Icon;
 use MoonShine\Support\Enums\Action;
@@ -14,7 +15,7 @@ use MoonShine\Support\ListOf;
 /**
  * Flagged-сообщения (chat_db.moderations): что и почему поймал модератор.
  *
- * @extends BaseResource<ModerationRecord, ModerationIndexPage, null, null>
+ * @extends BaseResource<ModerationRecord, ModerationIndexPage, null, ModerationDetailPage>
  */
 #[Icon('shield-exclamation')]
 final class ModerationResource extends BaseResource
@@ -46,6 +47,7 @@ final class ModerationResource extends BaseResource
     {
         return [
             ModerationIndexPage::class,
+            ModerationDetailPage::class,
         ];
     }
 

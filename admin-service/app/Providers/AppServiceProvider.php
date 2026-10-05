@@ -15,6 +15,7 @@ use App\Models\ReportRecord;
 use App\Models\WorldRecord;
 use App\Observers\AdminActivityObserver;
 use App\Observers\PlatformUserCacheObserver;
+use App\Observers\WorldCacheObserver;
 use App\Policies\AdminPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\JsonResponse;
@@ -23,6 +24,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use MoonShine\Laravel\Models\MoonshineUser;
+use MoonShine\Laravel\Models\MoonshineUserRole;
 
 final class AppServiceProvider extends ServiceProvider
 {
@@ -47,6 +49,7 @@ final class AppServiceProvider extends ServiceProvider
         AdminActivity::class,
         AdminUser::class,
         MoonshineUser::class,
+        MoonshineUserRole::class,
     ];
 
     public function register(): void {}
@@ -65,6 +68,9 @@ final class AppServiceProvider extends ServiceProvider
 
         // Сброс кэша имени/плана/18+ в chat-service после правок пользователя
         PlatformUser::observe(PlatformUserCacheObserver::class);
+
+        // Сброс кэшей мира (chat-service + публичный каталог) после правок мира
+        WorldRecord::observe(WorldCacheObserver::class);
 
         // TICKET-002: общий API-лимит 60/мин (ключ — юзер, иначе IP), честный 429 с Retry-After.
         RateLimiter::for('api', function (Request $request): Limit {

@@ -12,9 +12,6 @@ use App\MoonShine\Resources\World\WorldResource;
 use MoonShine\Laravel\Fields\Relationships\BelongsTo;
 use MoonShine\Laravel\Pages\Crud\IndexPage;
 use MoonShine\Support\Enums\Color;
-use MoonShine\Support\Enums\HttpMethod;
-use MoonShine\Support\ListOf;
-use MoonShine\UI\Components\ActionButton;
 use MoonShine\UI\Fields\Date;
 use MoonShine\UI\Fields\DateRange;
 use MoonShine\UI\Fields\ID;
@@ -23,6 +20,8 @@ use MoonShine\UI\Fields\Select;
 use MoonShine\UI\Fields\Text;
 
 /**
+ * Список чатов — только данные и фильтры, действия доступны в карточке.
+ *
  * @extends IndexPage<ChatResource>
  */
 final class ChatIndexPage extends IndexPage
@@ -56,6 +55,9 @@ final class ChatIndexPage extends IndexPage
             Text::make('Закреплён', 'is_pinned')
                 ->changePreview(fn (bool $value): string => $value ? 'Да' : 'Нет')
                 ->badge(fn (bool $value): Color => $value ? Color::PRIMARY : Color::GRAY),
+            Text::make('В архиве', 'is_archived')
+                ->changePreview(fn (bool $value): string => $value ? 'Да' : 'Нет')
+                ->badge(fn (bool $value): Color => $value ? Color::WARNING : Color::GRAY),
 
             Number::make('Сообщений', 'messages_count'),
             Text::make('Последнее сообщение', 'last_message_snippet'),
@@ -73,29 +75,10 @@ final class ChatIndexPage extends IndexPage
             Select::make('Закреплён', 'is_pinned')
                 ->options([1 => 'Да', 0 => 'Нет'])
                 ->nullable(),
+
+            Select::make('В архиве', 'is_archived')
+                ->options([1 => 'Да', 0 => 'Нет'])
+                ->nullable(),
         ];
-    }
-
-    protected function buttons(): ListOf
-    {
-        return parent::buttons()->add(
-            ActionButton::make('Пин')
-                ->setUrl(fn ($item): string => route('admin.chats.pin', $item->getKey()))
-                ->withConfirm('Закрепить/открепить чат?', null, 'Переключить', method: HttpMethod::POST)
-                ->secondary()
-                ->icon('bookmark'),
-
-            ActionButton::make('Архив')
-                ->setUrl(fn ($item): string => route('admin.chats.archive', $item->getKey()))
-                ->withConfirm('Убрать/вернуть из архива?', null, 'Переключить', method: HttpMethod::POST)
-                ->secondary()
-                ->icon('archive-box'),
-
-            ActionButton::make('Удалить')
-                ->setUrl(fn ($item): string => route('admin.chats.destroy', $item->getKey()))
-                ->withConfirm('Удалить чат?', 'Soft delete: данные можно восстановить.', 'Удалить', method: HttpMethod::DELETE)
-                ->error()
-                ->icon('trash'),
-        );
     }
 }

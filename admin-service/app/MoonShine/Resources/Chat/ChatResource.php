@@ -41,7 +41,7 @@ final class ChatResource extends BaseResource
 
     protected function activeActions(): ListOf
     {
-        return parent::activeActions()->except(Action::CREATE, Action::DELETE);
+        return parent::activeActions()->except(Action::CREATE, Action::DELETE, Action::MASS_DELETE);
     }
 
     protected function pages(): array

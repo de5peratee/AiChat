@@ -292,6 +292,22 @@ final class ChatTest extends TestCase
         $this->assertNull(Cache::get('auth:user:7'));
     }
 
+    public function test_internal_world_cache_forget_clears_world_client_cache(): void
+    {
+        Cache::put('world:9', ['title' => 'Старое'], 60);
+        Cache::put('world:9:locations', [['id' => 1]], 60);
+
+        $this->deleteJson('/api/v1/internal/worlds/9/cache')->assertForbidden();
+
+        $this->withHeaders(['X-Internal-Token' => 'test-internal-secret'])
+            ->deleteJson('/api/v1/internal/worlds/9/cache')
+            ->assertOk()
+            ->assertJsonPath('data.forgotten', true);
+
+        $this->assertNull(Cache::get('world:9'));
+        $this->assertNull(Cache::get('world:9:locations'));
+    }
+
     public function test_chat_share_flow(): void
     {
         $chat = Chat::factory()->create(['user_id' => 2]);

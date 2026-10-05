@@ -1,0 +1,7 @@
+/* Ссылки на связанные ресурсы: мягко подсвечиваем кликабельность штатным цветом темы. */
+.layout-content td[data-column-selection] a:not(.btn),
+.layout-content .box.space-elements a:not(.btn):not(.box) {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}

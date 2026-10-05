@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\MoonShine\Resources\CreditsLedger\Pages;
 
-use App\Models\PlatformUser;
+use App\MoonShine\Resources\Concerns\TranslatesAdminValues;
 use App\MoonShine\Resources\CreditsLedger\CreditsLedgerResource;
 use App\MoonShine\Resources\PlatformUser\PlatformUserResource;
 use MoonShine\Laravel\Fields\Relationships\BelongsTo;
@@ -17,13 +17,19 @@ use MoonShine\UI\Fields\Date;
 use MoonShine\UI\Fields\DateRange;
 use MoonShine\UI\Fields\ID;
 use MoonShine\UI\Fields\Number;
+use MoonShine\UI\Fields\Select;
 use MoonShine\UI\Fields\Text;
 
 /**
+ * Журнал кредитов: движения и балансы. Начисление — глобальное действие сверху,
+ * действия над конкретной записью не делаются (журнал неизменяемый).
+ *
  * @extends IndexPage<CreditsLedgerResource>
  */
 final class CreditsLedgerIndexPage extends IndexPage
 {
+    use TranslatesAdminValues;
+
     public function getUriKey(): string
     {
         return 'index';
@@ -37,12 +43,13 @@ final class CreditsLedgerIndexPage extends IndexPage
             BelongsTo::make(
                 'Пользователь',
                 'user',
-                formatted: static fn (?PlatformUser $model): string => $model?->name ?? '—',
+                formatted: static fn ($model): string => $model?->name ?? '—',
                 resource: PlatformUserResource::class,
             ),
             Number::make('Δ', 'delta')->sortable(),
             Text::make('Причина', 'reason'),
-            Text::make('Тип ссылки', 'ref_type'),
+            Text::make('Тип ссылки', 'ref_type')
+                ->changePreview(fn (?string $value): string => $this->creditRefType($value)),
             Number::make('ID ссылки', 'ref_id'),
             Number::make('Баланс после', 'balance_after')
                 ->badge(fn (int $value): Color => $value > 0 ? Color::SUCCESS : Color::ERROR),
@@ -56,6 +63,15 @@ final class CreditsLedgerIndexPage extends IndexPage
         return [
             DateRange::make('Период', 'created_at')->nullable(),
             Text::make('Причина', 'reason')->nullable(),
+            Select::make('Тип ссылки', 'ref_type')
+                ->options([
+                    'admin' => 'Администратор',
+                    'chat' => 'Чат',
+                    'message' => 'Сообщение',
+                    'image' => 'Изображение',
+                    'subscription' => 'Подписка',
+                ])
+                ->nullable(),
         ];
     }
 

@@ -47,3 +47,11 @@ storage/framework/views/*
 
 # Docker/локальные данные
 infra/.env
+
+# Ru-локализация MoonShine в приложении (иначе правило **/vendor/ её скрывает)
+!admin-service/lang/vendor/
+!admin-service/lang/vendor/moonshine/
+!admin-service/lang/vendor/moonshine/ru/
+!admin-service/lang/vendor/moonshine/ru/**
+# английские заготовки не коммитим
+admin-service/lang/vendor/moonshine/en/

@@ -22,6 +22,7 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/worlds/{world}/chats-count', [InternalWorldController::class, 'chatsCount']);
         Route::post('/worlds/{world}/hidden', [InternalWorldController::class, 'setHidden']);
         Route::post('/personas/{persona}/hidden', [InternalWorldController::class, 'setPersonaHidden']);
+        Route::post('/cache/worlds/clear', [InternalWorldController::class, 'clearWorldsCatalogCache']);
     });
 
     // Публичная витрина по токену — без авторизации

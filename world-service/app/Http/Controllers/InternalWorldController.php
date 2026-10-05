@@ -9,8 +9,10 @@ use App\Models\Persona;
 use App\Models\PromptTemplate;
 use App\Models\World;
 use App\Services\LoreInjector;
+use Illuminate\Cache\RedisStore;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Внутренние ручки для других сервисов (chat-service/ai-orchestrator),
@@ -132,5 +134,25 @@ final class InternalWorldController extends Controller
         $persona->update(['is_hidden' => $validated['hidden']]);
 
         return response()->json(['data' => ['id' => $persona->id, 'is_hidden' => $persona->is_hidden]]);
+    }
+
+    /** Сброс публичного каталога (после правок мира в админке). */
+    public function clearWorldsCatalogCache(): JsonResponse
+    {
+        $store = Cache::store();
+
+        if (! $store instanceof RedisStore) {
+            return response()->json(['data' => ['cleared' => 0]]);
+        }
+
+        $connection = $store->connection();
+        $cleared = 0;
+
+        foreach ($connection->keys('*worlds:public:*') as $key) {
+            $connection->del($key);
+            $cleared++;
+        }
+
+        return response()->json(['data' => ['cleared' => $cleared]]);
     }
 }

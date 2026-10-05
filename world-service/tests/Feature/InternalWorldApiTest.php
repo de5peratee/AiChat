@@ -127,6 +127,16 @@ final class InternalWorldApiTest extends TestCase
         $this->getJson('/api/v1/worlds')->assertOk()->assertJsonCount(1, 'data');
     }
 
+    public function test_catalog_cache_clear_requires_token_and_reports_count(): void
+    {
+        $this->postJson('/api/v1/internal/cache/worlds/clear')->assertForbidden();
+
+        $this->withHeaders($this->internal())
+            ->postJson('/api/v1/internal/cache/worlds/clear')
+            ->assertOk()
+            ->assertJsonStructure(['data' => ['cleared']]);
+    }
+
     public function test_hidden_persona_is_excluded_for_guests(): void
     {
         $world = World::factory()->public()->create(['owner_id' => 2]);

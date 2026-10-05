@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\MoonShine\Resources\AiRequest;
 
 use App\Models\AiRequestRecord;
+use App\MoonShine\Resources\AiRequest\Pages\AiRequestDetailPage;
 use App\MoonShine\Resources\AiRequest\Pages\AiRequestIndexPage;
 use App\MoonShine\Resources\BaseResource;
 use MoonShine\Support\Attributes\Icon;
@@ -14,7 +15,7 @@ use MoonShine\Support\ListOf;
 /**
  * AI-запросы (ai_db.ai_requests): провайдер, модель, токены, латентность, статус.
  *
- * @extends BaseResource<AiRequestRecord, AiRequestIndexPage, null, null>
+ * @extends BaseResource<AiRequestRecord, AiRequestIndexPage, null, AiRequestDetailPage>
  */
 #[Icon('cpu-chip')]
 final class AiRequestResource extends BaseResource
@@ -46,6 +47,7 @@ final class AiRequestResource extends BaseResource
     {
         return [
             AiRequestIndexPage::class,
+            AiRequestDetailPage::class,
         ];
     }
 

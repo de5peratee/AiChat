@@ -36,6 +36,14 @@ final class ModerationRecord extends Model
         return ['score' => 'float', 'created_at' => 'immutable_datetime'];
     }
 
+    /** Полный текст сообщения для карточки срабатывания. */
+    public function getMessageContentAttribute(): string
+    {
+        $content = $this->message?->content;
+
+        return is_string($content) && trim($content) !== '' ? trim($content) : '—';
+    }
+
     /** @return BelongsTo<ChatRecord, $this> */
     public function chat(): BelongsTo
     {

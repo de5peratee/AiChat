@@ -5,11 +5,16 @@ declare(strict_types=1);
 namespace App\MoonShine\Resources\World\Pages;
 
 use App\Models\PlatformUser;
+use App\Models\WorldRecord;
+use App\MoonShine\Resources\Concerns\TranslatesAdminValues;
 use App\MoonShine\Resources\PlatformUser\PlatformUserResource;
 use App\MoonShine\Resources\World\WorldResource;
 use MoonShine\Laravel\Fields\Relationships\BelongsTo;
 use MoonShine\Laravel\Pages\Crud\DetailPage;
 use MoonShine\Support\Enums\Color;
+use MoonShine\Support\Enums\HttpMethod;
+use MoonShine\Support\ListOf;
+use MoonShine\UI\Components\ActionButton;
 use MoonShine\UI\Fields\Date;
 use MoonShine\UI\Fields\ID;
 use MoonShine\UI\Fields\Number;
@@ -17,10 +22,14 @@ use MoonShine\UI\Fields\Text;
 use MoonShine\UI\Fields\Textarea;
 
 /**
+ * Карточка мира: полные данные + быстрые действия (редактирование, доступ, 18+, избранное).
+ *
  * @extends DetailPage<WorldResource>
  */
 final class WorldDetailPage extends DetailPage
 {
+    use TranslatesAdminValues;
+
     public function getUriKey(): string
     {
         return 'detail';
@@ -41,23 +50,18 @@ final class WorldDetailPage extends DetailPage
             ),
 
             Text::make('Жанр', 'genre')
-                ->badge(fn (string $value): Color => match ($value) {
-                    'fantasy' => Color::PRIMARY,
-                    'scifi' => Color::INFO,
-                    'cyberpunk' => Color::SECONDARY,
-                    'horror' => Color::ERROR,
-                    'romance' => Color::PINK,
-                    default => Color::GRAY,
-                }),
+                ->changePreview(fn (string $value): string => $this->worldGenre($value))
+                ->badge(fn (string $value): Color => $this->worldGenreColor($value)),
             Text::make('Доступ', 'visibility')
-                ->badge(fn (string $value): Color => match ($value) {
-                    'public' => Color::SUCCESS,
-                    'unlisted' => Color::WARNING,
-                    default => Color::GRAY,
-                }),
+                ->changePreview(fn (string $value): string => $this->worldVisibility($value))
+                ->badge(fn (string $value): Color => $this->worldVisibilityColor($value)),
             Text::make('18+', 'nsfw')
                 ->changePreview(fn (bool $value): string => $value ? 'Да' : 'Нет')
                 ->badge(fn (bool $value): Color => $value ? Color::ERROR : Color::GRAY),
+            Text::make('Избранное', 'is_featured')
+                ->changePreview(fn (bool $value): string => $value ? 'Да' : 'Нет')
+                ->badge(fn (bool $value): Color => $value ? Color::PRIMARY : Color::GRAY),
+
             Number::make('Чатов', 'chats_count'),
             Number::make('Персон', 'personas_count'),
             Number::make('Локаций', 'locations_count'),
@@ -68,5 +72,37 @@ final class WorldDetailPage extends DetailPage
             Date::make('Создан', 'created_at')->format('d.m.Y H:i'),
             Date::make('Обновлён', 'updated_at')->format('d.m.Y H:i'),
         ];
+    }
+
+    protected function buttons(): ListOf
+    {
+        return parent::buttons()->add(
+            ActionButton::make('Редактировать')
+                ->setUrl(fn (WorldRecord $item): string => route('moonshine.resource.page', [
+                    'resourceUri' => 'worlds',
+                    'pageUri' => 'form',
+                    'resourceItem' => $item->getKey(),
+                ]))
+                ->primary()
+                ->icon('pencil-square'),
+
+            ActionButton::make('Переключить доступ')
+                ->setUrl(fn (WorldRecord $item): string => route('admin.worlds.visibility', $item->getKey()))
+                ->withConfirm('Изменить доступ?', 'Публичный ↔ Приватный.', 'Переключить', method: HttpMethod::POST)
+                ->secondary()
+                ->icon('eye'),
+
+            ActionButton::make('Переключить 18+')
+                ->setUrl(fn (WorldRecord $item): string => route('admin.worlds.nsfw', $item->getKey()))
+                ->withConfirm('Изменить метку 18+?', null, 'Переключить', method: HttpMethod::POST)
+                ->secondary()
+                ->icon('shield-exclamation'),
+
+            ActionButton::make('Переключить избранное')
+                ->setUrl(fn (WorldRecord $item): string => route('admin.worlds.featured', $item->getKey()))
+                ->withConfirm('Изменить избранное?', null, 'Переключить', method: HttpMethod::POST)
+                ->secondary()
+                ->icon('star'),
+        );
     }
 }

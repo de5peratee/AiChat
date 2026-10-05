@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\MoonShine\Resources\Activity;
 
 use App\Models\AdminActivity;
+use App\MoonShine\Resources\Activity\Pages\ActivityDetailPage;
 use App\MoonShine\Resources\Activity\Pages\ActivityIndexPage;
 use App\MoonShine\Resources\BaseResource;
 use MoonShine\Support\Attributes\Icon;
@@ -14,7 +15,7 @@ use MoonShine\Support\ListOf;
 /**
  * Журнал действий администраторов (admin_db.admin_activity): audit log.
  *
- * @extends BaseResource<AdminActivity, ActivityIndexPage, null, null>
+ * @extends BaseResource<AdminActivity, ActivityIndexPage, null, ActivityDetailPage>
  */
 #[Icon('clock')]
 final class ActivityResource extends BaseResource
@@ -48,6 +49,7 @@ final class ActivityResource extends BaseResource
     {
         return [
             ActivityIndexPage::class,
+            ActivityDetailPage::class,
         ];
     }
 

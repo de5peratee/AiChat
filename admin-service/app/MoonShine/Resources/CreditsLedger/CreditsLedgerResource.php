@@ -6,6 +6,7 @@ namespace App\MoonShine\Resources\CreditsLedger;
 
 use App\Models\CreditsLedgerRecord;
 use App\MoonShine\Resources\BaseResource;
+use App\MoonShine\Resources\CreditsLedger\Pages\CreditsLedgerDetailPage;
 use App\MoonShine\Resources\CreditsLedger\Pages\CreditsLedgerIndexPage;
 use MoonShine\Support\Attributes\Icon;
 use MoonShine\Support\Enums\Action;
@@ -14,7 +15,7 @@ use MoonShine\Support\ListOf;
 /**
  * Движения кредитов (ai_db.credits_ledger): начисления/списания и баланс после.
  *
- * @extends BaseResource<CreditsLedgerRecord, CreditsLedgerIndexPage, null, null>
+ * @extends BaseResource<CreditsLedgerRecord, CreditsLedgerIndexPage, null, CreditsLedgerDetailPage>
  */
 #[Icon('banknotes')]
 final class CreditsLedgerResource extends BaseResource
@@ -46,6 +47,7 @@ final class CreditsLedgerResource extends BaseResource
     {
         return [
             CreditsLedgerIndexPage::class,
+            CreditsLedgerDetailPage::class,
         ];
     }
 

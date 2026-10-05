@@ -17,6 +17,7 @@ use App\MoonShine\Resources\MoonShineUserRole\MoonShineUserRoleResource;
 use App\MoonShine\Resources\PlatformUser\PlatformUserResource;
 use App\MoonShine\Resources\Report\ReportResource;
 use App\MoonShine\Resources\World\WorldResource;
+use MoonShine\AssetManager\Css;
 use MoonShine\ColorManager\ColorManager;
 use MoonShine\ColorManager\Palettes\SkyPalette;
 use MoonShine\Contracts\ColorManager\ColorManagerContract;
@@ -38,6 +39,7 @@ final class MoonShineLayout extends AppLayout
     {
         return [
             ...parent::assets(),
+            Css::make('/css/admin.css'),
         ];
     }
 

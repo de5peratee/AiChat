@@ -606,4 +606,186 @@ final class AdminPanelTest extends TestCase
         $this->assertSame('users', (new PlatformUser)->getTable());
         $this->assertContains('password', (new PlatformUser)->getHidden());
     }
+
+    public function test_roles_page_is_allowed_and_ui_is_russian(): void
+    {
+        $this->seed();
+        $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
+
+        $this->actingAs($admin, 'moonshine')
+            ->get('/admin/resource/roles/index')
+            ->assertOk()
+            ->assertSee('Создать')
+            ->assertSee('Название');
+    }
+
+    public function test_index_pages_have_no_object_actions_while_details_do(): void
+    {
+        $this->seed();
+        $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
+
+        $world = WorldRecord::query()->create([
+            'owner_id' => 1, 'title' => 'Список мир '.uniqid(), 'genre' => 'fantasy',
+            'description' => 'Мир для проверки списков.', 'system_prompt' => 'Ты — мастер.',
+        ]);
+        $chat = ChatRecord::query()->create([
+            'user_id' => 1, 'world_id' => $world->getKey(), 'title' => 'Список чат',
+        ]);
+        $report = ReportRecord::query()->create([
+            'reporter_id' => 1, 'subject_type' => 'world', 'subject_id' => $world->getKey(),
+            'reason' => 'spam', 'status' => 'open',
+        ]);
+
+        try {
+            $this->actingAs($admin, 'moonshine')
+                ->get('/admin/resource/worlds/index')
+                ->assertOk()
+                ->assertDontSee('Переключить доступ')
+                ->assertDontSee('Переключить избранное');
+
+            $this->actingAs($admin, 'moonshine')
+                ->get("/admin/resource/worlds/detail/{$world->getKey()}")
+                ->assertOk()
+                ->assertSee('Редактировать')
+                ->assertSee('Переключить доступ')
+                ->assertSee('Переключить 18+')
+                ->assertSee('Переключить избранное');
+
+            $this->actingAs($admin, 'moonshine')
+                ->get('/admin/resource/chats/index')
+                ->assertOk()
+                ->assertDontSee('Переключить архив');
+
+            $this->actingAs($admin, 'moonshine')
+                ->get("/admin/resource/chats/detail/{$chat->getKey()}")
+                ->assertOk()
+                ->assertSee('Переключить закрепление')
+                ->assertSee('Переключить архив')
+                ->assertSee('Удалить');
+
+            $this->actingAs($admin, 'moonshine')
+                ->get('/admin/resource/reports/index')
+                ->assertOk()
+                ->assertDontSee('Вернуть в работу');
+
+            $this->actingAs($admin, 'moonshine')
+                ->get("/admin/resource/reports/detail/{$report->getKey()}")
+                ->assertOk()
+                ->assertSee('Принять')
+                ->assertSee('Отклонить');
+        } finally {
+            $report->delete();
+            $chat->forceDelete();
+            $world->forceDelete();
+        }
+    }
+
+    public function test_statuses_and_labels_render_in_russian(): void
+    {
+        $this->seed();
+        $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
+
+        $world = WorldRecord::query()->create([
+            'owner_id' => 1, 'title' => 'Русский мир '.uniqid(), 'genre' => 'horror',
+            'description' => 'Мир для проверки подписей.', 'system_prompt' => 'Ты — мастер.',
+            'visibility' => 'unlisted', 'nsfw' => true,
+        ]);
+        $chat = ChatRecord::query()->create([
+            'user_id' => 1, 'world_id' => $world->getKey(), 'title' => 'Русский чат',
+        ]);
+        $report = ReportRecord::query()->create([
+            'reporter_id' => 1, 'subject_type' => 'world', 'subject_id' => $world->getKey(),
+            'reason' => 'spam', 'status' => 'rejected',
+        ]);
+        $moderation = ModerationRecord::query()->create([
+            'chat_id' => $chat->getKey(), 'message_id' => null, 'flag' => 'sexual', 'score' => 0.9, 'action' => 'block',
+        ]);
+
+        try {
+            $this->actingAs($admin, 'moonshine')
+                ->get('/admin/resource/worlds/index')
+                ->assertOk()
+                ->assertSee('Хоррор')
+                ->assertSee('По ссылке');
+
+            $this->actingAs($admin, 'moonshine')
+                ->get('/admin/resource/reports/index')
+                ->assertOk()
+                ->assertSee('Отклонена');
+
+            $this->actingAs($admin, 'moonshine')
+                ->get('/admin/resource/moderations/index')
+                ->assertOk()
+                ->assertSee('Сексуальное')
+                ->assertSee('Заблокировано');
+        } finally {
+            $moderation->delete();
+            $report->delete();
+            $chat->forceDelete();
+            $world->forceDelete();
+        }
+    }
+
+    public function test_new_detail_pages_render_for_log_resources(): void
+    {
+        $this->seed();
+        $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
+
+        $world = WorldRecord::query()->create([
+            'owner_id' => 1, 'title' => 'Лог мир '.uniqid(), 'genre' => 'fantasy',
+            'description' => 'Мир для проверки логов.', 'system_prompt' => 'Ты — мастер.',
+        ]);
+        $chat = ChatRecord::query()->create([
+            'user_id' => 1, 'world_id' => $world->getKey(), 'title' => 'Лог чат',
+        ]);
+        $moderation = ModerationRecord::query()->create([
+            'chat_id' => $chat->getKey(), 'message_id' => null, 'flag' => 'spam', 'score' => 0.5, 'action' => 'warn',
+        ]);
+        $aiRequest = AiRequestRecord::query()->forceCreate([
+            'chat_id' => $chat->getKey(), 'provider' => 'fake', 'model' => 'fake-model', 'purpose' => 'reply',
+            'tokens_in' => 10, 'tokens_out' => 20, 'latency_ms' => 42, 'status' => 'error', 'error' => 'Таймаут провайдера',
+        ]);
+        $ledger = CreditsLedgerRecord::query()->create([
+            'user_id' => 1, 'delta' => 100, 'reason' => 'тест', 'ref_type' => 'admin', 'ref_id' => null, 'balance_after' => 100,
+        ]);
+        $activity = AdminActivity::query()->create([
+            'user_id' => $admin->getKey(), 'user_name' => 'Админ', 'action' => 'credits_topup',
+            'subject_type' => WorldRecord::class, 'subject_id' => 5, 'description' => 'Начислено 100 кредитов',
+            'ip' => '127.0.0.1', 'meta' => ['amount' => 100],
+        ]);
+
+        try {
+            $this->actingAs($admin, 'moonshine')
+                ->get("/admin/resource/moderations/detail/{$moderation->getKey()}")
+                ->assertOk()
+                ->assertSee('Текст сообщения')
+                ->assertSee('Предупреждение')
+                ->assertSee('Открыть чат');
+
+            $this->actingAs($admin, 'moonshine')
+                ->get("/admin/resource/ai-requests/detail/{$aiRequest->getKey()}")
+                ->assertOk()
+                ->assertSee('Латентность, мс')
+                ->assertSee('Таймаут провайдера');
+
+            $this->actingAs($admin, 'moonshine')
+                ->get("/admin/resource/credits/detail/{$ledger->getKey()}")
+                ->assertOk()
+                ->assertSee('Баланс после')
+                ->assertSee('Администратор');
+
+            $this->actingAs($admin, 'moonshine')
+                ->get("/admin/resource/activity/detail/{$activity->getKey()}")
+                ->assertOk()
+                ->assertSee('Начисление кредитов')
+                ->assertSee('Мир #5');
+        } finally {
+            $activity->delete();
+            $ledger->delete();
+            $aiRequest->delete();
+            $moderation->delete();
+            $chat->forceDelete();
+            $world->forceDelete();
+        }
+    }
 }
