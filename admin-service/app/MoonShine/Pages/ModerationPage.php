@@ -23,6 +23,12 @@ final class ModerationPage extends Page
 
     protected string $view = 'admin.moderation';
 
+    /** Контент рендерится кастомным Blade-шаблоном (view + viewData) */
+    protected function components(): iterable
+    {
+        return [];
+    }
+
     /** @return array<string, mixed> */
     protected function viewData(): array
     {

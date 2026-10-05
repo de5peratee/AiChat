@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Check, KeyRound } from 'lucide-vue-next';
+import { Check, KeyRound, Moon, Palette, Sun } from 'lucide-vue-next';
 import { onMounted, ref } from 'vue';
 import AppShell from '@/components/AppShell.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import { useAuthStore } from '@/stores/auth';
-import { useUiStore } from '@/stores/ui';
-import { api, apiErrorMessage } from '@/api/client';
+import { useUiStore, PALETTES } from '@/stores/ui';
+import { apiErrorMessage } from '@/api/client';
 
 const auth = useAuthStore();
 const ui = useUiStore();
@@ -18,13 +18,15 @@ const saving = ref(false);
 onMounted(() => void auth.loadPersonas());
 
 async function saveProfile(): Promise<void> {
+  const trimmed = name.value.trim();
+  if (trimmed.length < 2) {
+    ui.toast('Имя — минимум 2 символа.', 'error');
+    return;
+  }
   saving.value = true;
   try {
-    const { data } = await api.patch<{ data: { user: typeof auth.user } }>('/me', { name: name.value });
-    if (data.data.user) {
-      auth.user = data.data.user;
-      ui.toast('Профиль сохранён', 'success');
-    }
+    await auth.updateProfile({ name: trimmed });
+    ui.toast('Профиль сохранён', 'success');
   } catch (error) {
     ui.toast(apiErrorMessage(error), 'error');
   } finally {
@@ -61,7 +63,41 @@ async function addPersona(): Promise<void> {
           <input v-model="name" class="input mt-1" minlength="2" />
         </label>
         <p class="mt-2 text-sm text-muted">Тариф: <span class="chip">{{ auth.user?.plan === 'pro' ? 'Pro' : 'Free' }}</span></p>
-        <button class="btn-primary mt-3" :disabled="saving" @click="saveProfile">{{ saving ? 'Сохраняем…' : 'Сохранить' }}</button>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button class="btn-primary" :disabled="saving" @click="saveProfile">{{ saving ? 'Сохраняем…' : 'Сохранить' }}</button>
+          <RouterLink :to="{ name: 'profile' }" class="btn-ghost">Открыть профиль</RouterLink>
+        </div>
+      </section>
+
+      <section class="card p-4">
+        <h2 class="flex items-center gap-2 font-semibold"><Palette class="h-4 w-4 text-accent" /> Оформление</h2>
+        <p class="mt-1 text-sm text-muted">Тема и цветовая палитра сохраняются в этом браузере.</p>
+
+        <p class="mt-3 text-sm font-medium">Тема</p>
+        <div class="mt-2 flex gap-2">
+          <button :class="ui.theme === 'light' ? 'btn-primary' : 'btn-ghost'" :aria-pressed="ui.theme === 'light'" @click="ui.setTheme('light')">
+            <Sun class="h-4 w-4" /> Светлая
+          </button>
+          <button :class="ui.theme === 'dark' ? 'btn-primary' : 'btn-ghost'" :aria-pressed="ui.theme === 'dark'" @click="ui.setTheme('dark')">
+            <Moon class="h-4 w-4" /> Тёмная
+          </button>
+        </div>
+
+        <p class="mt-4 text-sm font-medium">Палитра</p>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <button
+            v-for="option in PALETTES"
+            :key="option.id"
+            class="flex items-center gap-2 rounded-xl border px-3 py-2 text-sm transition"
+            :class="ui.palette === option.id ? 'border-accent bg-accent/10 font-medium' : 'border-edge hover:border-accent/50'"
+            :aria-pressed="ui.palette === option.id"
+            @click="ui.setPalette(option.id)"
+          >
+            <span class="h-5 w-5 rounded-full shadow-glass" :style="{ background: `linear-gradient(135deg, ${option.accent}, ${option.accent2})` }" />
+            {{ option.label }}
+            <Check v-if="ui.palette === option.id" class="h-4 w-4 text-accent" />
+          </button>
+        </div>
       </section>
 
       <section class="card p-4">

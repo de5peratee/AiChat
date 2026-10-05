@@ -14,6 +14,7 @@ app.use(router);
 
 const ui = useUiStore(pinia);
 ui.applyTheme();
+ui.applyPalette();
 
 onUnauthorized(() => {
   const auth = useAuthStore(pinia);

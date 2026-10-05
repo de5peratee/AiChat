@@ -11,6 +11,7 @@ const router = createRouter({
     { path: '/worlds/new', name: 'world-wizard', component: () => import('@/views/WorldWizardView.vue'), meta: { requiresAuth: true } },
     { path: '/worlds/:id(\\d+)', name: 'world-detail', component: () => import('@/views/WorldDetailView.vue'), meta: { requiresAuth: true } },
     { path: '/chat/:id(\\d+)', name: 'chat', component: () => import('@/views/ChatView.vue'), meta: { requiresAuth: true } },
+    { path: '/profile', name: 'profile', component: () => import('@/views/ProfileView.vue'), meta: { requiresAuth: true } },
     { path: '/settings', name: 'settings', component: () => import('@/views/SettingsView.vue'), meta: { requiresAuth: true } },
     { path: '/s/:token', name: 'shared-world', component: () => import('@/views/SharedWorldView.vue') },
     { path: '/shared/chats/:token', name: 'shared-chat', component: () => import('@/views/SharedChatView.vue') },

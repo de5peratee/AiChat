@@ -12,12 +12,42 @@ export interface Toast {
 
 export type ThemeMode = 'dark' | 'light';
 
+export type PaletteName = 'sky' | 'emerald' | 'amber' | 'rose';
+
+export interface PaletteOption {
+  id: PaletteName;
+  label: string;
+  /** Цвета только для свотча в UI — сами токены живут в main.css ([data-palette]) */
+  accent: string;
+  accent2: string;
+}
+
+export const PALETTES: PaletteOption[] = [
+  { id: 'sky', label: 'Небесная', accent: '#2563eb', accent2: '#0ea5e9' },
+  { id: 'emerald', label: 'Изумрудная', accent: '#059669', accent2: '#14b8a6' },
+  { id: 'amber', label: 'Янтарная', accent: '#d97706', accent2: '#f59e0b' },
+  { id: 'rose', label: 'Розовая', accent: '#e11d48', accent2: '#f43f5e' },
+];
+
 const THEME_KEY = 'aichat.theme';
+const PALETTE_KEY = 'aichat.palette';
+const SIDEBAR_KEY = 'aichat.sidebar';
+
+function isPalette(value: string | null): value is PaletteName {
+  return PALETTES.some((p) => p.id === value);
+}
+
+function isTheme(value: string | null): value is ThemeMode {
+  return value === 'light' || value === 'dark';
+}
 
 export const useUiStore = defineStore('ui', () => {
   // Бело-glass тема по умолчанию (см. tickets/frontend/DESIGN.md)
-  const theme = ref<ThemeMode>((localStorage.getItem(THEME_KEY) as ThemeMode | null) ?? 'light');
-  const sidebarCollapsed = ref(localStorage.getItem('aichat.sidebar') === 'collapsed');
+  const storedTheme = localStorage.getItem(THEME_KEY);
+  const storedPalette = localStorage.getItem(PALETTE_KEY);
+  const theme = ref<ThemeMode>(isTheme(storedTheme) ? storedTheme : 'light');
+  const palette = ref<PaletteName>(isPalette(storedPalette) ? storedPalette : 'sky');
+  const sidebarCollapsed = ref(localStorage.getItem(SIDEBAR_KEY) === 'collapsed');
   const mobileSidebarOpen = ref(false);
   const commandPaletteOpen = ref(false);
   const toasts = ref<Toast[]>([]);
@@ -30,14 +60,28 @@ export const useUiStore = defineStore('ui', () => {
     localStorage.setItem(THEME_KEY, theme.value);
   }
 
-  function toggleTheme(): void {
-    theme.value = theme.value === 'dark' ? 'light' : 'dark';
+  function setTheme(value: ThemeMode): void {
+    theme.value = value;
     applyTheme();
+  }
+
+  function toggleTheme(): void {
+    setTheme(theme.value === 'dark' ? 'light' : 'dark');
+  }
+
+  function applyPalette(): void {
+    document.documentElement.dataset.palette = palette.value;
+    localStorage.setItem(PALETTE_KEY, palette.value);
+  }
+
+  function setPalette(value: PaletteName): void {
+    palette.value = value;
+    applyPalette();
   }
 
   function toggleSidebar(): void {
     sidebarCollapsed.value = !sidebarCollapsed.value;
-    localStorage.setItem('aichat.sidebar', sidebarCollapsed.value ? 'collapsed' : 'expanded');
+    localStorage.setItem(SIDEBAR_KEY, sidebarCollapsed.value ? 'collapsed' : 'expanded');
   }
 
   function toast(message: string, kind: ToastKind = 'info'): void {
@@ -70,8 +114,8 @@ export const useUiStore = defineStore('ui', () => {
   }
 
   return {
-    theme, sidebarCollapsed, mobileSidebarOpen, commandPaletteOpen, toasts, ageGateOpen,
-    applyTheme, toggleTheme, toggleSidebar, toast, dismissToast,
+    theme, palette, sidebarCollapsed, mobileSidebarOpen, commandPaletteOpen, toasts, ageGateOpen,
+    applyTheme, setTheme, toggleTheme, applyPalette, setPalette, toggleSidebar, toast, dismissToast,
     openAgeGate, acceptAgeGate, declineAgeGate,
   };
 });

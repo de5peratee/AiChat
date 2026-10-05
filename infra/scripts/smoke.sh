@@ -21,6 +21,14 @@ echo "== Health =="
 for p in 8080 8081 8082 8083 8084 8095 8086; do check "health:$p" "ok" "$(curl -s -m 5 localhost:$p/health | jqget "['status']")"; done
 check "admin login page" "200" "$(code "$ADMIN/admin/login")"
 
+# Полный вход в MoonShine (bcrypt-пароль): csrf → authenticate → дашборд → модерация
+ADMIN_JAR=$(mktemp)
+CSRF=$(curl -s -c "$ADMIN_JAR" -m 10 "$ADMIN/admin/login" | grep -o 'name="_token" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"$//')
+check "admin login" "302" "$(curl -s -b "$ADMIN_JAR" -c "$ADMIN_JAR" -o /dev/null -w '%{http_code}' -m 10 -X POST "$ADMIN/admin/authenticate" --data-urlencode "_token=$CSRF" --data-urlencode "username=admin@demo.local" --data-urlencode "password=password123")"
+check "admin dashboard" "200" "$(curl -s -b "$ADMIN_JAR" -o /dev/null -w '%{http_code}' -m 10 "$ADMIN/admin")"
+check "admin moderation page" "200" "$(curl -s -b "$ADMIN_JAR" -o /dev/null -w '%{http_code}' -m 10 "$ADMIN/admin/page/moderation-page")"
+rm -f "$ADMIN_JAR"
+
 echo "== Auth =="
 # Свежий пользователь на каждый прогон: лимит Free и возрастной гейт проверяются честно
 SMOKE_EMAIL="smoke+$(date +%s)@demo.local"
@@ -30,6 +38,13 @@ ADMIN_TOKEN=$(json -X POST "$API/login" -d '{"email":"admin@demo.local","passwor
 check "login token" "1" "$([[ -n "$TOKEN" ]] && echo 1 || echo 0)"
 AUTH=(-H "Authorization: Bearer $TOKEN")
 ADMIN_AUTH=(-H "Authorization: Bearer $ADMIN_TOKEN")
+
+echo "== Profile =="
+SMOKE_NAME="Смоук-$(date +%s)"
+check "profile rename" "200" "$(code -X PATCH "$API/me" "${AUTH[@]}" -d "{\"name\":\"$SMOKE_NAME\"}")"
+check "profile name persisted" "$SMOKE_NAME" "$(json "$API/me" "${AUTH[@]}" | jqget "['data']['user']['name']")"
+check "profile name validation" "422" "$(code -X PATCH "$API/me" "${AUTH[@]}" -d '{"name":"x"}')"
+check "profile avatar" "200" "$(code -X PATCH "$API/me" "${AUTH[@]}" -d '{"avatar_url":"https://example.com/avatar.png"}')"
 
 echo "== Worlds =="
 WORLD_RESP=$(json -X POST "$API/worlds" "${AUTH[@]}" -d '{"title":"Smoke мир","tagline":"Проверяем всё","genre":"fantasy","tags":["smoke-test"],"description":"Мир для сквозной проверки функционала.","visibility":"public"}')

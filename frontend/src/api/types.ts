@@ -6,6 +6,7 @@ export interface User {
   plan: 'free' | 'pro';
   age_confirmed: boolean;
   is_admin: boolean;
+  created_at?: string;
 }
 
 export interface UserPersona {

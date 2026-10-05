@@ -77,6 +77,28 @@ final class GatewayProxyTest extends TestCase
         });
     }
 
+    public function test_patch_me_proxies_to_auth_service_with_payload(): void
+    {
+        $this->fakeIntrospect(5);
+        Http::fake([
+            'http://auth-service:8000/api/v1/internal/me' => Http::response([
+                'data' => ['user' => ['id' => 5, 'is_admin' => false]],
+            ], 200),
+            'http://auth-service:8000/api/v1/me' => Http::response([
+                'data' => ['user' => ['id' => 5, 'name' => 'Новое имя']],
+            ], 200),
+        ]);
+
+        $response = $this->withToken('good-token')
+            ->patchJson('/api/v1/me', ['name' => 'Новое имя']);
+
+        $response->assertOk()->assertJsonPath('data.user.name', 'Новое имя');
+        Http::assertSent(fn ($request): bool => $request->method() === 'PATCH'
+            && $request->url() === 'http://auth-service:8000/api/v1/me'
+            && $request['name'] === 'Новое имя'
+            && $request->header('X-User-Id') === ['5']);
+    }
+
     public function test_response_generates_request_id_when_missing(): void
     {
         $this->fakeIntrospect();

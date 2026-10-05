@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import AppSidebar from '@/components/AppSidebar.vue';
 import AppTopbar from '@/components/AppTopbar.vue';
+import { useMediaQuery } from '@/composables/useMediaQuery';
 import { useUiStore } from '@/stores/ui';
 import { useWorldsStore } from '@/stores/worlds';
 import { useChatStore } from '@/stores/chat';
@@ -10,16 +11,21 @@ const ui = useUiStore();
 const worlds = useWorldsStore();
 const chat = useChatStore();
 
+const isDesktop = useMediaQuery('(min-width: 1024px)');
+
 /** Тонкая полоса загрузки — общий индикатор подгрузки данных (см. DESIGN.md) */
 const loading = computed(() => worlds.loading || chat.chatsLoading || chat.messagesLoading);
+
+// На десктопе мобильный drawer не нужен — закрываем, чтобы не оставался висеть
+watch(isDesktop, (desktop) => {
+  if (desktop) ui.mobileSidebarOpen = false;
+});
 </script>
 
 <template>
   <div class="flex h-full">
-    <!-- Desktop sidebar -->
-    <div class="hidden lg:block">
-      <AppSidebar />
-    </div>
+    <!-- Desktop sidebar: монтируем только на desktop (без дублей запросов на мобилке) -->
+    <AppSidebar v-if="isDesktop" />
 
     <!-- Mobile drawer -->
     <Teleport to="body">
@@ -30,7 +36,7 @@ const loading = computed(() => worlds.loading || chat.chatsLoading || chat.messa
         leave-to-class="-translate-x-full"
       >
         <div v-if="ui.mobileSidebarOpen" class="fixed inset-0 z-40 flex lg:hidden">
-          <AppSidebar />
+          <AppSidebar force-expanded />
           <button class="flex-1 bg-black/50" aria-label="Закрыть меню" @click="ui.mobileSidebarOpen = false" />
         </div>
       </Transition>

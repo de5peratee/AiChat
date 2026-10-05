@@ -4,18 +4,24 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Models\AdminUser;
 use App\Models\AiRequestRecord;
 use App\Models\CreditsLedgerRecord;
 use App\Models\ModerationRecord;
 use App\Models\PlatformUser;
 use App\Models\ReportRecord;
 use App\Services\ReportModerator;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use MoonShine\Laravel\Models\MoonshineUserRole;
 use RuntimeException;
 use Tests\TestCase;
 
 final class AdminPanelTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_health_endpoint(): void
     {
         $this->getJson('/health')->assertOk()->assertJsonPath('service', 'admin-service');
@@ -58,6 +64,57 @@ final class AdminPanelTest extends TestCase
     {
         $this->expectException(RuntimeException::class);
         app(ReportModerator::class)->moderate(7, 'deleted');
+    }
+
+    public function test_seeded_admin_password_is_hashed_and_login_succeeds(): void
+    {
+        $this->seed();
+
+        $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
+
+        $this->assertTrue(Hash::isHashed($admin->password), 'Пароль админа должен быть bcrypt-хэшем');
+        $this->assertTrue(Hash::check('password123', $admin->password));
+
+        $this->post('/admin/authenticate', [
+            'username' => 'admin@demo.local',
+            'password' => 'password123',
+        ])->assertRedirect();
+
+        $this->assertAuthenticatedAs($admin, 'moonshine');
+    }
+
+    public function test_seeder_heals_legacy_plaintext_password(): void
+    {
+        $role = MoonshineUserRole::firstOrCreate(['name' => 'Admin']);
+        $admin = AdminUser::create([
+            'name' => 'Broken',
+            'email' => 'admin@demo.local',
+            'password' => 'password123',
+            'moonshine_user_role_id' => $role->id,
+        ]);
+        // Имитируем данные, засеянные до фикса (plaintext в БД в обход cast)
+        $admin->getConnection()->table($admin->getTable())
+            ->where('id', $admin->id)
+            ->update(['password' => 'password123']);
+
+        $this->seed();
+
+        $fresh = $admin->fresh();
+        $this->assertTrue(Hash::isHashed($fresh->password));
+        $this->assertTrue(Hash::check('password123', $fresh->password));
+    }
+
+    public function test_authenticated_admin_sees_dashboard_and_moderation_page(): void
+    {
+        $this->seed();
+        $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
+
+        $this->actingAs($admin, 'moonshine')->get('/admin')->assertOk();
+
+        $this->actingAs($admin, 'moonshine')
+            ->get('/admin/page/moderation-page')
+            ->assertOk()
+            ->assertSee('Модерация');
     }
 
     public function test_cross_db_models_point_to_service_databases(): void

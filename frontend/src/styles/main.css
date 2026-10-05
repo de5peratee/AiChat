@@ -3,8 +3,11 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    /* Бело-glass тема (по умолчанию): светлые стеклянные поверхности, синий акцент */
+  /* Палитры (см. DESIGN.md, раздел «Палитры»): токены RGB, [data-palette] на <html>.
+     :root даёт базовые значения, палитра переопределяет только свои токены. */
+  :root,
+  [data-palette='sky'] {
+    /* Бело-glass (по умолчанию): светлые стеклянные поверхности, синий акцент */
     --canvas: 241 245 249;
     --surface: 255 255 255;
     --edge: 203 213 225;
@@ -12,6 +15,36 @@
     --muted: 100 116 139;
     --accent: 37 99 235;
     --accent-2: 14 165 233;
+    --glow-1: 191 219 254;
+    --glow-2: 186 230 253;
+    --glow-3: 226 232 240;
+  }
+
+  [data-palette='emerald'] {
+    --canvas: 240 250 245;
+    --accent: 5 150 105;
+    --accent-2: 20 184 166;
+    --glow-1: 167 243 208;
+    --glow-2: 153 246 228;
+    --glow-3: 209 250 229;
+  }
+
+  [data-palette='amber'] {
+    --canvas: 250 246 238;
+    --accent: 217 119 6;
+    --accent-2: 245 158 11;
+    --glow-1: 253 230 138;
+    --glow-2: 254 215 170;
+    --glow-3: 254 243 199;
+  }
+
+  [data-palette='rose'] {
+    --canvas: 250 242 244;
+    --accent: 225 29 72;
+    --accent-2: 244 63 94;
+    --glow-1: 254 205 211;
+    --glow-2: 253 164 175;
+    --glow-3: 254 226 226;
   }
 
   .dark {
@@ -23,6 +56,30 @@
     --muted: 148 163 184;
     --accent: 96 165 250;
     --accent-2: 56 189 248;
+    --glow-1: 30 58 138;
+    --glow-2: 12 74 110;
+    --glow-3: 15 23 42;
+  }
+
+  .dark[data-palette='emerald'] {
+    --accent: 52 211 153;
+    --accent-2: 45 212 191;
+    --glow-1: 6 78 59;
+    --glow-2: 4 120 87;
+  }
+
+  .dark[data-palette='amber'] {
+    --accent: 251 191 36;
+    --accent-2: 245 158 11;
+    --glow-1: 120 53 15;
+    --glow-2: 146 64 14;
+  }
+
+  .dark[data-palette='rose'] {
+    --accent: 251 113 133;
+    --accent-2: 244 63 94;
+    --glow-1: 136 19 55;
+    --glow-2: 159 18 57;
   }
 
   html,
@@ -34,16 +91,16 @@
   body {
     @apply bg-canvas text-ink font-sans antialiased;
     background-image:
-      radial-gradient(90rem 50rem at 12% -10%, rgb(191 219 254 / 0.75), transparent 60%),
-      radial-gradient(70rem 40rem at 95% 0%, rgb(186 230 253 / 0.6), transparent 55%),
-      radial-gradient(60rem 60rem at 50% 120%, rgb(226 232 240 / 0.9), transparent 60%);
+      radial-gradient(90rem 50rem at 12% -10%, rgb(var(--glow-1) / 0.75), transparent 60%),
+      radial-gradient(70rem 40rem at 95% 0%, rgb(var(--glow-2) / 0.6), transparent 55%),
+      radial-gradient(60rem 60rem at 50% 120%, rgb(var(--glow-3) / 0.9), transparent 60%);
     background-attachment: fixed;
   }
 
   .dark body {
     background-image:
-      radial-gradient(90rem 50rem at 12% -10%, rgb(30 58 138 / 0.35), transparent 60%),
-      radial-gradient(70rem 40rem at 95% 0%, rgb(12 74 110 / 0.35), transparent 55%);
+      radial-gradient(90rem 50rem at 12% -10%, rgb(var(--glow-1) / 0.35), transparent 60%),
+      radial-gradient(70rem 40rem at 95% 0%, rgb(var(--glow-2) / 0.35), transparent 55%);
   }
 
   * {

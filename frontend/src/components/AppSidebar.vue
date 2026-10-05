@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronRight, Globe2, Moon, PanelLeftClose, PanelLeftOpen, Pin, Plus, Settings, Sun } from 'lucide-vue-next';
+import { ChevronRight, Globe2, Moon, PanelLeftClose, PanelLeftOpen, Pin, Plus, Settings, Sparkles, Sun, UserRound } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useUiStore } from '@/stores/ui';
@@ -10,6 +10,8 @@ import { errorCode } from '@/api/client';
 import LoadingSkeleton from '@/components/LoadingSkeleton.vue';
 import ModalDialog from '@/components/ModalDialog.vue';
 
+const props = withDefaults(defineProps<{ forceExpanded?: boolean }>(), { forceExpanded: false });
+
 const ui = useUiStore();
 const chat = useChatStore();
 const worlds = useWorldsStore();
@@ -18,6 +20,9 @@ const router = useRouter();
 
 const newChatOpen = ref(false);
 const creating = ref(false);
+
+/** В мобильном drawer сайдбар всегда развёрнут (сворачивание — только desktop) */
+const collapsed = computed(() => !props.forceExpanded && ui.sidebarCollapsed);
 
 const pinnedChats = computed(() => chat.chats.filter((c) => c.is_pinned));
 const recentChats = computed(() => chat.chats.filter((c) => !c.is_pinned));
@@ -52,29 +57,29 @@ function planLabel(): string {
 
 <template>
   <aside
-    class="flex h-full flex-col border-r border-edge bg-surface/60 transition-[width] duration-200"
-    :class="ui.sidebarCollapsed ? 'w-[72px]' : 'w-[280px]'"
+    class="flex h-full shrink-0 flex-col overflow-hidden border-r border-edge bg-surface/60 transition-[width] duration-200"
+    :class="collapsed ? 'w-[72px]' : 'w-[280px]'"
     aria-label="Навигация"
   >
-    <div class="flex items-center gap-2 px-3 py-3">
+    <div class="flex items-center gap-2 px-3 py-3" :class="collapsed ? 'flex-col' : ''">
       <RouterLink to="/worlds" class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-accent to-accent-2 text-white shadow-glass" aria-label="AI-Chat RPG">
         <Sparkles class="h-5 w-5" />
       </RouterLink>
-      <template v-if="!ui.sidebarCollapsed">
+      <template v-if="!collapsed">
         <span class="truncate font-semibold">AI-Chat RPG</span>
         <button class="ml-auto text-muted transition hover:text-ink" aria-label="Свернуть сайдбар" @click="ui.toggleSidebar()"><PanelLeftClose class="h-4 w-4" /></button>
       </template>
-      <button v-else class="mx-auto text-muted transition hover:text-ink" aria-label="Развернуть сайдбар" @click="ui.toggleSidebar()"><PanelLeftOpen class="h-4 w-4" /></button>
+      <button v-else class="text-muted transition hover:text-ink" aria-label="Развернуть сайдбар" @click="ui.toggleSidebar()"><PanelLeftOpen class="h-4 w-4" /></button>
     </div>
 
     <div class="px-3">
       <button class="btn-primary w-full" @click="newChatOpen = true">
-        <Plus class="h-4 w-4" /><span v-if="!ui.sidebarCollapsed">Новый чат</span>
+        <Plus class="h-4 w-4" /><span v-if="!collapsed">Новый чат</span>
       </button>
     </div>
 
     <nav class="mt-3 flex-1 space-y-4 overflow-y-auto px-3 pb-3">
-      <template v-if="!ui.sidebarCollapsed">
+      <template v-if="!collapsed">
         <section v-if="pinnedChats.length">
           <h3 class="px-1 pb-1 text-xs uppercase tracking-wide text-muted">Закреплённые</h3>
           <RouterLink
@@ -113,25 +118,34 @@ function planLabel(): string {
             <Globe2 class="mr-1 inline h-3.5 w-3.5 text-muted" />{{ world.title }}
           </RouterLink>
           <RouterLink to="/worlds" class="flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm text-accent transition hover:bg-edge/40">Все миры <ChevronRight class="h-3.5 w-3.5" /></RouterLink>
+          <RouterLink to="/profile" class="flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm text-muted transition hover:bg-edge/40 hover:text-ink">
+            <UserRound class="h-3.5 w-3.5" /> Профиль
+          </RouterLink>
         </section>
       </template>
 
       <template v-else>
         <RouterLink to="/worlds" class="block rounded-lg py-2 text-center transition hover:bg-edge/40" aria-label="Миры"><Globe2 class="mx-auto h-4 w-4" /></RouterLink>
+        <RouterLink to="/profile" class="block rounded-lg py-2 text-center transition hover:bg-edge/40" aria-label="Профиль"><UserRound class="mx-auto h-4 w-4" /></RouterLink>
         <RouterLink to="/settings" class="block rounded-lg py-2 text-center transition hover:bg-edge/40" aria-label="Настройки"><Settings class="mx-auto h-4 w-4" /></RouterLink>
       </template>
     </nav>
 
     <div class="border-t border-edge p-3">
-      <div class="flex items-center gap-2">
-        <div class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-accent to-accent-2 text-xs text-white">
-          {{ auth.user?.name?.[0]?.toUpperCase() ?? '?' }}
-        </div>
-        <template v-if="!ui.sidebarCollapsed">
-          <div class="min-w-0 flex-1">
+      <div class="flex items-center gap-2" :class="collapsed ? 'flex-col' : ''">
+        <RouterLink
+          to="/profile"
+          class="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-accent to-accent-2 text-xs text-white"
+          aria-label="Профиль"
+        >
+          <img v-if="auth.user?.avatar_url" :src="auth.user.avatar_url" alt="" class="h-full w-full object-cover" />
+          <template v-else>{{ auth.user?.name?.[0]?.toUpperCase() ?? '?' }}</template>
+        </RouterLink>
+        <template v-if="!collapsed">
+          <RouterLink to="/profile" class="min-w-0 flex-1 rounded-lg px-1 py-0.5 transition hover:bg-edge/40">
             <p class="truncate text-sm">{{ auth.user?.name }}</p>
             <p class="text-xs text-muted">{{ planLabel() }}</p>
-          </div>
+          </RouterLink>
           <RouterLink to="/settings" class="text-muted transition hover:text-ink" aria-label="Настройки"><Settings class="h-4 w-4" /></RouterLink>
           <button class="text-muted transition hover:text-ink" :aria-label="ui.theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'" @click="ui.toggleTheme()">
             <Sun v-if="ui.theme === 'dark'" class="h-4 w-4" />

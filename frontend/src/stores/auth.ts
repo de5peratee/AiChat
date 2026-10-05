@@ -70,6 +70,12 @@ export const useAuthStore = defineStore('auth', () => {
     await loadPersonas();
   }
 
+  async function updateProfile(payload: { name?: string; avatar_url?: string | null }): Promise<void> {
+    const { data } = await api.patch<{ data: { user: User } }>('/me', payload);
+    user.value = data.data.user;
+    if (token.value) storeSession(token.value, data.data.user);
+  }
+
   async function confirmAge(): Promise<void> {
     const { data } = await api.patch<{ data: { user: User } }>('/me', { age_confirmed: true });
     user.value = data.data.user;
@@ -90,6 +96,6 @@ export const useAuthStore = defineStore('auth', () => {
 
   return {
     token, user, personas, loading, isAuthed, defaultPersona,
-    login, register, fetchMe, loadPersonas, createPersona, makeDefaultPersona, deletePersona, confirmAge, logout, clear,
+    login, register, fetchMe, loadPersonas, createPersona, makeDefaultPersona, deletePersona, confirmAge, updateProfile, logout, clear,
   };
 });
