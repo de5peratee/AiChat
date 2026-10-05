@@ -20,6 +20,13 @@
 
 TTS/голос и звонки; генерация изображений в чате и обложек (кредиты); групповые чаты (`chat_participants`); RAG/векторная память (`memory_embeddings`); web search с цитированием; automations; SSO/OIDC + RBAC; Canvas/артефакты; маркетплейс миров и выплаты создателям; подписки/биллинг (честный block при overdraft); BYOK; мобильные приложения. Обоснование — `RESEARCH.md`.
 
+## World: guard удаления по чатам + force-очистка (TICKET-034) — 2026-10-06
+
+- `DELETE /worlds/{id}`: без чатов — удаление; с чатами — 409 `WORLD_HAS_CHATS` (+число); `?force=1` — вместе с чатами.
+- chat-service internal: chats-count и идемпотентная очистка чатов мира; удаляются и шары мира.
+- Админка: кнопка «Удалить мир» (confirm, force) с аудитом `world_deleted`.
+- Тесты: world 77, chat 94, admin 41.
+
 ## Frontend: надёжное отображение чатов и миров (TICKET-033) — 2026-10-06
 
 - ErrorState + error/retry в сайдбаре, каталоге миров, ленте чата; тосты вместо тихих сбоев.

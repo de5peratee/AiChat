@@ -80,7 +80,7 @@
 
 ## Sprint 8 — Фронт-гибкость и надёжность → `tickets/frontend/` + `tickets/backend/`
 - [x] TICKET-033 — Гарантированное отображение чатов и миров — `tickets/frontend/TICKET-033.md` (DONE 2026-10-06, vitest 25)
-- [ ] TICKET-034 — Удаление мира: guard по чатам + force — `tickets/backend/TICKET-034.md`
+- [x] TICKET-034 — Удаление мира: guard по чатам + force — `tickets/backend/TICKET-034.md` (DONE 2026-10-06, world 77/chat 94/admin 41)
 - [ ] TICKET-035 — Редактирование чата/мира из сайдбара + модалка удаления — `tickets/frontend/TICKET-035.md`
 - [ ] TICKET-036 — Голосовой ввод — `tickets/frontend/TICKET-036.md`
 - [ ] TICKET-037 — Конструктор промптов — `tickets/frontend/TICKET-037.md`

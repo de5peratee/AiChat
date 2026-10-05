@@ -9,6 +9,7 @@ use App\Http\Requests\StoreWorldRequest;
 use App\Http\Requests\UpdateWorldRequest;
 use App\Http\Resources\WorldResource;
 use App\Models\World;
+use App\Services\WorldDeleter;
 use App\Services\WorldService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,10 @@ use Illuminate\Validation\ValidationException;
 
 final class WorldController extends Controller
 {
-    public function __construct(private readonly WorldService $worlds) {}
+    public function __construct(
+        private readonly WorldService $worlds,
+        private readonly WorldDeleter $deleter,
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -117,7 +121,25 @@ final class WorldController extends Controller
         if ($identity === null || Gate::forUser($identity)->denies('manage', $world)) {
             abort(403);
         }
-        $world->delete(); // soft delete + каскад персон/локаций (FK cascade)
+
+        $force = $request->boolean('force');
+        $count = $this->deleter->countChats($world);
+
+        if ($count > 0 && ! $force) {
+            return response()->json([
+                'code' => 'WORLD_HAS_CHATS',
+                'message' => "В мире {$count} чатов. Удаление возможно только вместе с ними.",
+                'chats_count' => $count,
+            ], 409);
+        }
+
+        if (! $this->deleter->delete($world, $force)) {
+            return response()->json([
+                'code' => 'WORLD_HAS_CHATS',
+                'message' => "В мире {$count} чатов. Удаление возможно только вместе с ними.",
+                'chats_count' => $count,
+            ], 409);
+        }
 
         return response()->json(null, 204);
     }

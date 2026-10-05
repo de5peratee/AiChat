@@ -38,4 +38,7 @@ return [
     // TICKET-009: база публичной страницы /s/{token}
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
 
+    // TICKET-034: проверка чатов мира перед удалением и их очистка
+    'chat_url' => env('CHAT_SERVICE_URL', 'http://chat-service:8000'),
+
 ];

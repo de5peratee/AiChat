@@ -788,4 +788,30 @@ final class AdminPanelTest extends TestCase
             $world->forceDelete();
         }
     }
+
+    public function test_world_delete_action_calls_world_service_and_logs(): void
+    {
+        $this->seed();
+        $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
+
+        $world = WorldRecord::query()->create([
+            'owner_id' => 1, 'title' => 'Удаляемый мир '.uniqid(), 'genre' => 'fantasy',
+            'description' => 'Мир для удаления.', 'system_prompt' => 'Ты — мастер.',
+        ]);
+
+        Http::fake(['http://world-service:8000/*' => Http::response(['data' => ['deleted' => true, 'chats_deleted' => 2]])]);
+
+        try {
+            $this->actingAs($admin, 'moonshine')
+                ->delete("/admin-manage/worlds/{$world->getKey()}")
+                ->assertRedirect();
+
+            Http::assertSent(fn ($request): bool => $request->method() === 'DELETE'
+                && str_ends_with($request->url(), "/api/v1/internal/worlds/{$world->getKey()}"));
+
+            $this->assertDatabaseHas('admin_activity', ['action' => 'world_deleted']);
+        } finally {
+            $world->forceDelete();
+        }
+    }
 }

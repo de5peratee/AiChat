@@ -9,6 +9,7 @@ use App\Models\Persona;
 use App\Models\PromptTemplate;
 use App\Models\World;
 use App\Services\LoreInjector;
+use App\Services\WorldDeleter;
 use Illuminate\Cache\RedisStore;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -134,6 +135,16 @@ final class InternalWorldController extends Controller
         $persona->update(['is_hidden' => $validated['hidden']]);
 
         return response()->json(['data' => ['id' => $persona->id, 'is_hidden' => $persona->is_hidden]]);
+    }
+
+    /** Удаление мира из админки (TICKET-034): force — вместе с чатами. */
+    public function destroy(World $world, WorldDeleter $deleter): JsonResponse
+    {
+        $deletedChats = $deleter->deleteChats((int) $world->id);
+        $world->shares()->delete();
+        $world->delete();
+
+        return response()->json(['data' => ['deleted' => true, 'chats_deleted' => $deletedChats]]);
     }
 
     /** Сброс публичного каталога (после правок мира в админке). */

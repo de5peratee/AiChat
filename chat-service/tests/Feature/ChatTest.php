@@ -343,4 +343,27 @@ final class ChatTest extends TestCase
 
         $this->getJson("/api/v1/shared/chats/{$share->share_token}")->assertGone();
     }
+
+    public function test_internal_world_chats_count_and_destroy(): void
+    {
+        $chat = Chat::factory()->create(['user_id' => 2, 'world_id' => 777]);
+        Message::factory()->for($chat)->create();
+
+        $headers = ['X-Internal-Token' => 'test-internal-secret'];
+
+        $this->withHeaders($headers)->getJson('/api/v1/internal/worlds/777/chats-count')
+            ->assertOk()
+            ->assertJsonPath('data.count', 1);
+
+        $this->withHeaders($headers)->deleteJson('/api/v1/internal/worlds/777/chats')
+            ->assertOk()
+            ->assertJsonPath('data.deleted', 1);
+
+        $this->assertSoftDeleted('chats', ['id' => $chat->id]);
+        $this->assertSoftDeleted('messages', ['chat_id' => $chat->id]);
+
+        $this->withHeaders($headers)->deleteJson('/api/v1/internal/worlds/777/chats')
+            ->assertOk()
+            ->assertJsonPath('data.deleted', 0);
+    }
 }

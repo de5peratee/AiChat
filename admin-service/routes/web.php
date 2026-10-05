@@ -43,6 +43,7 @@ Route::middleware(['web', Authenticate::class])->group(function (): void {
         Route::post('/visibility', [WorldAdminController::class, 'toggleVisibility'])->name('admin.worlds.visibility');
         Route::post('/nsfw', [WorldAdminController::class, 'toggleNsfw'])->name('admin.worlds.nsfw');
         Route::post('/featured', [WorldAdminController::class, 'toggleFeatured'])->name('admin.worlds.featured');
+        Route::delete('/', [WorldAdminController::class, 'destroy'])->name('admin.worlds.destroy');
     });
 
     // Чаты

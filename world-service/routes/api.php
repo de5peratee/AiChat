@@ -15,6 +15,7 @@ Route::prefix('v1')->group(function (): void {
     // Внутренние ручки для сервисов (X-Internal-Token), НЕ для браузера
     Route::middleware('internal.token')->prefix('internal')->group(function (): void {
         Route::get('/worlds/{world}', [InternalWorldController::class, 'show']);
+        Route::delete('/worlds/{world}', [InternalWorldController::class, 'destroy']);
         Route::get('/worlds/{world}/personas/{persona}', [InternalWorldController::class, 'persona']);
         Route::get('/prompt-templates/{prompt_template}', [InternalWorldController::class, 'template']);
         Route::get('/worlds/{world}/locations', [InternalWorldController::class, 'locations']);

@@ -6,12 +6,17 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\AuthorizesAdmin;
 use App\Models\WorldRecord;
+use App\Services\AdminActivityLogger;
+use Illuminate\Support\Facades\Http;
+use Throwable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 final class WorldAdminController extends Controller
 {
     use AuthorizesAdmin;
+
+    public function __construct(private readonly AdminActivityLogger $logger) {}
 
     public function toggleVisibility(Request $request, int $world): RedirectResponse
     {
@@ -49,8 +54,38 @@ final class WorldAdminController extends Controller
             : "Мир «{$record->title}» убран из избранного");
     }
 
-    private function toast(string $message): RedirectResponse
+    /** Удаление мира (TICKET-034): force — вместе с чатами, через world-service. */
+    public function destroy(Request $request, int $world): RedirectResponse
     {
-        return back()->with('toast', ['type' => 'success', 'message' => $message]);
+        $this->requireSuperAdmin($request);
+        $record = WorldRecord::query()->findOrFail($world);
+
+        try {
+            $response = Http::withHeaders(['X-Internal-Token' => (string) config('services.internal_secret')])
+                ->timeout(10)
+                ->acceptJson()
+                ->delete(rtrim((string) config('services.world_url'), '/')."/api/v1/internal/worlds/{$world}");
+        } catch (Throwable $e) {
+            return $this->toast('Не удалось удалить мир: '.$e->getMessage(), 'error');
+        }
+
+        if ($response->failed()) {
+            return $this->toast('Не удалось удалить мир: HTTP '.$response->status(), 'error');
+        }
+
+        $chatsDeleted = (int) $response->json('data.chats_deleted', 0);
+        $this->logger->log('world_deleted', "Удалён мир «{$record->title}» (чатов: {$chatsDeleted})", meta: [
+            'world_id' => $world,
+            'chats_deleted' => $chatsDeleted,
+        ]);
+
+        return $this->toast($chatsDeleted > 0
+            ? "Мир «{$record->title}» удалён вместе с чатами ({$chatsDeleted})"
+            : "Мир «{$record->title}» удалён");
+    }
+
+    private function toast(string $message, string $type = 'success'): RedirectResponse
+    {
+        return back()->with('toast', ['type' => $type, 'message' => $message]);
     }
 }

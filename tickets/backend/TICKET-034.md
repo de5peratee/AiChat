@@ -1,7 +1,7 @@
 # TICKET-034 — Удаление мира: guard по чатам, очистка, force
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, тесты: world 77, chat 94, admin 41)
 Sprint: 8
 Depends: —
 Skills: laravel-specialist, clean-code
@@ -42,3 +42,9 @@ Estimate: M
 
 ## Follow-ups
 - TICKET-035: модалка удаления на фронте.
+
+## Итог выполнения
+- Дата: 2026-10-06.
+- Что сделано: `WorldDeleter` (актуальный count из chat-service, 409 `WORLD_HAS_CHATS` без force, force — чистка чатов, удаление шар и soft-delete мира); `DELETE /worlds/{world}?force=1`; internal `DELETE /internal/worlds/{world}` (админ); chat-service internal `GET /internal/worlds/{world}/chats-count` и идемпотентный `DELETE /internal/worlds/{world}/chats`; admin-service — кнопка «Удалить мир» в карточке с confirm и аудитом `world_deleted`.
+- Проверки: world 77 (+2), chat 94 (+1), admin 41 (+1), pint ok.
+- Follow-ups: TICKET-035 — модалка удаления на фронте с числом чатов.

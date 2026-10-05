@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Models\World;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 final class WorldTest extends TestCase
@@ -139,12 +140,49 @@ final class WorldTest extends TestCase
 
     public function test_destroy_soft_deletes(): void
     {
+        Http::fake(['*chats-count*' => Http::response(['data' => ['count' => 0]])]);
+
         $world = World::factory()->create(['owner_id' => 2]);
 
         $this->withHeaders($this->asUser(2))->deleteJson("/api/v1/worlds/{$world->id}")->assertNoContent();
 
         $this->assertSoftDeleted('worlds', ['id' => $world->id]);
         $this->withHeaders($this->asUser(2))->getJson("/api/v1/worlds/{$world->id}")->assertNotFound();
+    }
+
+    public function test_destroy_with_chats_requires_force_and_cleans_them(): void
+    {
+        $world = World::factory()->create(['owner_id' => 2]);
+
+        Http::fake(['*chats-count*' => Http::response(['data' => ['count' => 2]])]);
+        $this->withHeaders($this->asUser(2))->deleteJson("/api/v1/worlds/{$world->id}")
+            ->assertStatus(409)
+            ->assertJsonPath('code', 'WORLD_HAS_CHATS')
+            ->assertJsonPath('chats_count', 2);
+        $this->assertNotSoftDeleted('worlds', ['id' => $world->id]);
+
+        Http::fake([
+            '*chats-count*' => Http::response(['data' => ['count' => 2]]),
+            '*worlds/*/chats' => Http::response(['data' => ['deleted' => 2]]),
+        ]);
+        $this->withHeaders($this->asUser(2))->deleteJson("/api/v1/worlds/{$world->id}?force=1")->assertNoContent();
+
+        $this->assertSoftDeleted('worlds', ['id' => $world->id]);
+        Http::assertSent(fn ($request): bool => $request->method() === 'DELETE'
+            && str_ends_with($request->url(), "/api/v1/internal/worlds/{$world->id}/chats"));
+    }
+
+    public function test_internal_destroy_removes_world_and_chats(): void
+    {
+        $world = World::factory()->create(['owner_id' => 2]);
+        Http::fake(['*worlds/*/chats' => Http::response(['data' => ['deleted' => 3]])]);
+
+        $this->withHeaders(['X-Internal-Token' => 'test-internal-secret'])
+            ->deleteJson("/api/v1/internal/worlds/{$world->id}")
+            ->assertOk()
+            ->assertJsonPath('data.chats_deleted', 3);
+
+        $this->assertSoftDeleted('worlds', ['id' => $world->id]);
     }
 
     public function test_free_plan_world_limit_and_pro_unlimited(): void

@@ -98,6 +98,12 @@ final class WorldDetailPage extends DetailPage
                 ->secondary()
                 ->icon('shield-exclamation'),
 
+            ActionButton::make('Удалить мир')
+                ->setUrl(fn (WorldRecord $item): string => route('admin.worlds.destroy', $item->getKey()))
+                ->withConfirm('Удалить мир?', 'Мир будет удалён вместе со всеми чатами (soft delete). Действие необратимо из панели.', 'Удалить', method: HttpMethod::DELETE)
+                ->error()
+                ->icon('trash'),
+
             ActionButton::make('Переключить избранное')
                 ->setUrl(fn (WorldRecord $item): string => route('admin.worlds.featured', $item->getKey()))
                 ->withConfirm('Изменить избранное?', null, 'Переключить', method: HttpMethod::POST)
