@@ -32,6 +32,15 @@ final class Chat extends Model
         'last_message_at',
     ];
 
+    /** Настройки контекста: дефолты config/context.php + переопределения чата. */
+    public function contextSettings(): array
+    {
+        $defaults = (array) config('context');
+        $overrides = (array) ($this->settings['context'] ?? []);
+
+        return array_merge($defaults, array_intersect_key($overrides, $defaults));
+    }
+
     protected function casts(): array
     {
         return [

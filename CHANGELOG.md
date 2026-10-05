@@ -20,6 +20,13 @@
 
 TTS/голос и звонки; генерация изображений в чате и обложек (кредиты); групповые чаты (`chat_participants`); RAG/векторная память (`memory_embeddings`); web search с цитированием; automations; SSO/OIDC + RBAC; Canvas/артефакты; маркетплейс миров и выплаты создателям; подписки/биллинг (честный block при overdraft); BYOK; мобильные приложения. Обоснование — `RESEARCH.md`.
 
+## Chat: гибкая стратегия контекста и бюджет промпта (TICKET-030) — 2026-10-06
+
+- `config/context.php` + `chats.settings.context`: recent_limit, слои (summary/lore/pins), max_context_tokens.
+- ChatContextBuilder: слоистая сборка, отключаемые слои (lore не дергается зря), жёсткий бюджет с урезанием истории → lore → pins → summary.
+- `context_estimate` в `GET /chats/{id}` (заменяет клиентский хардкод в 032).
+- Тесты: chat 92 passed (+4), snapshot v1 совместим.
+
 ## Frontend: UI асинхронных операций (TICKET-029) — 2026-10-06
 
 - Chat-store: операции regenerate/fork/delete с operation_id, ожидание статуса (WS + polling), повтор failed-операций, очистка таймеров.

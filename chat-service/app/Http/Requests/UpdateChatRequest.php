@@ -22,6 +22,12 @@ final class UpdateChatRequest extends FormRequest
             'prompt_template_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'model' => ['sometimes', 'string', 'max:60'],
             'provider' => ['sometimes', 'nullable', 'string', 'max:40'],
+            'context' => ['sometimes', 'nullable', 'array'],
+            'context.recent_limit' => ['sometimes', 'integer', 'min:4', 'max:40'],
+            'context.summary_enabled' => ['sometimes', 'boolean'],
+            'context.lore_enabled' => ['sometimes', 'boolean'],
+            'context.pins_enabled' => ['sometimes', 'boolean'],
+            'context.max_context_tokens' => ['sometimes', 'integer', 'min:1000', 'max:12000'],
             'is_pinned' => ['sometimes', 'boolean'],
             'is_archived' => ['sometimes', 'boolean'],
         ];

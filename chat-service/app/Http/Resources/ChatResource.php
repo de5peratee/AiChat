@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use App\Services\AiProviderCatalog;
+use App\Services\ChatContextBuilder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -21,6 +22,10 @@ final class ChatResource extends JsonResource
             'persona_name' => $this->persona_name,
             'current_location' => $this->current_location,
             'provider' => $this->effectiveProvider(),
+            'context_estimate' => $this->when(
+                $request->route('chat') !== null,
+                fn (): array => app(ChatContextBuilder::class)->estimate($this->resource),
+            ),
             'provider_reset' => $this->isProviderReset(),
             'is_pinned' => $this->is_pinned,
             'is_archived' => $this->is_archived,

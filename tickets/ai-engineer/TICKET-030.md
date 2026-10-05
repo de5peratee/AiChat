@@ -1,7 +1,7 @@
 # TICKET-030 — Гибкая стратегия контекста/памяти + гарантия бюджета
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, тесты: chat 92 passed, +4)
 Sprint: 6
 Depends: —
 Skills: laravel-specialist, clean-code
@@ -43,3 +43,9 @@ Estimate: L
 
 ## Follow-ups
 - TICKET-031: free/pro капы на recent_limit/слои.
+
+## Итог выполнения
+- Дата: 2026-10-06.
+- Что сделано: `config/context.php` (recent_limit 15/8, слои, max_context_tokens 6000); `Chat::contextSettings()` (дефолты + settings.context); PATCH чата принимает `context` (валидация диапазонов); `ChatContextBuilder` — слоистый (snapshot → guard → lore → pins → summary → окно N → nudge), lore не запрашивается при выключенном слое, жёсткий бюджет с урезанием (история → lore → pins → summary, последнее сообщение не режется); `estimate()` и `context_estimate` в `GET /chats/{id}`.
+- Проверки: chat-service 92 passed (384 assertions, +4), pint ok; snapshot v1 совместим.
+- Follow-ups: TICKET-031 — free/pro капы (recent_limit_free и т.д.); TICKET-032 — замена хардкода 8192 в UI.

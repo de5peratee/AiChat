@@ -72,7 +72,7 @@
 ## Sprint 6 — Надёжность и память → `tickets/backend/` + `tickets/frontend/` + `tickets/ai-engineer/`
 - [x] TICKET-028 — Асинхронные гарантированные операции сообщений — `tickets/backend/TICKET-028.md` (DONE 2026-10-06, chat 88)
 - [x] TICKET-029 — UI операций (статусы/ретраи/WS) — `tickets/frontend/TICKET-029.md` (DONE 2026-10-06, vitest 19)
-- [ ] TICKET-030 — Гибкая стратегия контекста + бюджет — `tickets/ai-engineer/TICKET-030.md`
+- [x] TICKET-030 — Гибкая стратегия контекста + бюджет — `tickets/ai-engineer/TICKET-030.md` (DONE 2026-10-06, chat 92)
 
 ## Sprint 7 — Free/Pro → `tickets/backend/` + `tickets/frontend/`
 - [ ] TICKET-031 — Матрица прав Free/Pro + enforcement — `tickets/backend/TICKET-031.md`

@@ -83,6 +83,10 @@ final class ChatService
             $data = $this->applyProvider($chat, $data);
         }
 
+        if (array_key_exists('context', $data)) {
+            $data = $this->applyContext($chat, $data);
+        }
+
         $chat->fill(collect($data)->only(['title', 'settings', 'prompt_template_id', 'is_pinned', 'is_archived'])->all());
 
         if ($needsSnapshot) {
@@ -98,6 +102,30 @@ final class ChatService
     {
         $chat->delete();
         $this->worlds->chatsCount($chat->world_id, -1);
+    }
+
+    /**
+     * Настройки контекста хранятся в chat.settings.context (TICKET-030):
+     * частичное обновление слоёв/лимитов, null — сброс к дефолтам.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function applyContext(Chat $chat, array $data): array
+    {
+        $settings = (array) ($chat->settings ?? []);
+        $context = $data['context'];
+
+        if ($context === null || $context === []) {
+            unset($settings['context']);
+        } else {
+            $settings['context'] = array_merge((array) ($settings['context'] ?? []), $context);
+        }
+
+        $data['settings'] = $settings;
+        unset($data['context']);
+
+        return $data;
     }
 
     /**
