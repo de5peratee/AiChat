@@ -9,8 +9,11 @@ use App\Http\Requests\EditMessageRequest;
 use App\Http\Requests\RateMessageRequest;
 use App\Http\Requests\StoreMessageRequest;
 use App\Http\Resources\MessageResource;
+use App\Jobs\DeleteMessageOperation;
 use App\Models\Chat;
 use App\Models\Message;
+use App\Models\MessageOperation;
+use App\Services\MessageOperationService;
 use App\Services\MessageService;
 use App\Services\SendGateService;
 use Illuminate\Http\JsonResponse;
@@ -22,6 +25,7 @@ final class MessageController extends Controller
     public function __construct(
         private readonly MessageService $messages,
         private readonly SendGateService $gate,
+        private readonly MessageOperationService $operations,
     ) {}
 
     /** Keyset-пагинация по id (ASC для ленты): активные варианты + variants_count. */
@@ -139,9 +143,26 @@ final class MessageController extends Controller
     public function destroy(Request $request, Message $message): JsonResponse
     {
         $this->authorizeMessage($request, $message);
-        $this->messages->delete($message->chat, $message);
 
-        return response()->json(null, 204);
+        $validated = $request->validate(['operation_id' => ['sometimes', 'nullable', 'uuid']]);
+        $operation = $this->operations->start(
+            $message->chat_id,
+            MessageOperation::TYPE_DELETE,
+            $message->id,
+            [],
+            $validated['operation_id'] ?? null,
+        );
+
+        if ($operation->wasRecentlyCreated) {
+            DeleteMessageOperation::dispatch($operation->id);
+        }
+
+        $operation->refresh();
+
+        return response()->json(['data' => [
+            'operation_id' => $operation->operation_id,
+            'status' => $operation->status,
+        ]], 202);
     }
 
     private function authorizeChat(Request $request, Chat $chat): void

@@ -6,6 +6,7 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ChatLocationController;
 use App\Http\Controllers\ChatManageController;
 use App\Http\Controllers\ChatMemoryController;
+use App\Http\Controllers\ChatOperationController;
 use App\Http\Controllers\ChatShareController;
 use App\Http\Controllers\InternalChatController;
 use App\Http\Controllers\InternalUserCacheController;
@@ -68,6 +69,9 @@ Route::prefix('v1')->group(function (): void {
     Route::get('/chats/{chat}/location-history', [ChatLocationController::class, 'history']);
 
     // Память: ручное саммари + пины
+    Route::get('/chats/{chat}/operations', [ChatOperationController::class, 'index']);
+    Route::get('/chats/{chat}/operations/{operation}', [ChatOperationController::class, 'show']);
+
     Route::get('/chats/{chat}/summary', [ChatMemoryController::class, 'summary']);
     Route::patch('/chats/{chat}/summary', [ChatMemoryController::class, 'updateSummary']);
     Route::get('/chats/{chat}/pins', [ChatMemoryController::class, 'indexPins']);

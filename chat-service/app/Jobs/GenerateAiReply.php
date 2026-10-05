@@ -9,8 +9,10 @@ use App\Events\MessageCompleted;
 use App\Llm\LlmClient;
 use App\Models\Chat;
 use App\Models\Message;
+use App\Models\MessageOperation;
 use App\Services\AiProviderCatalog;
 use App\Services\ChatContextBuilder;
+use App\Services\MessageOperationService;
 use App\Streaming\StreamChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -43,15 +45,28 @@ final class GenerateAiReply implements ShouldQueue
         public readonly int $chatId,
         public readonly int $userMessageId,
         public readonly ?int $regenerateOfId = null,
+        public readonly ?int $operationId = null,
     ) {
         $this->onQueue('ai-replies');
     }
 
     public function handle(ChatContextBuilder $builder, LlmClient $llm, StreamChannel $channel): void
     {
+        $operation = $this->operationId !== null ? MessageOperation::query()->find($this->operationId) : null;
+        if ($operation !== null) {
+            if (in_array($operation->status, [MessageOperation::STATUS_DONE, MessageOperation::STATUS_FAILED], true)) {
+                return;
+            }
+            app(MessageOperationService::class)->markRunning($operation);
+        }
+
         $chat = Chat::find($this->chatId);
         $userMessage = Message::find($this->userMessageId);
         if ($chat === null || $userMessage === null) {
+            if ($operation !== null) {
+                app(MessageOperationService::class)->markFailed($operation, 'Чат или сообщение не найдены');
+            }
+
             return;
         }
 
@@ -67,6 +82,10 @@ final class GenerateAiReply implements ShouldQueue
             'message_id' => $this->userMessageId,
             'error' => $e->getMessage(),
         ]);
+
+        if ($this->operationId !== null) {
+            app(MessageOperationService::class)->markFailedById($this->operationId, $e->getMessage());
+        }
     }
 
     private function generate(Chat $chat, Message $userMessage, ChatContextBuilder $builder, LlmClient $llm, StreamChannel $channel): void
@@ -78,11 +97,15 @@ final class GenerateAiReply implements ShouldQueue
         if (! $regenerating && Message::where('parent_id', $userMessage->id)
             ->whereNotIn('status', ['superseded', 'failed'])
             ->exists()) {
+            $this->markOperationDone([]);
+
             return;
         }
 
         $parentId = $regenerating ? $target?->parent_id : $userMessage->id;
         if ($parentId === null) {
+            $this->markOperationFailed('Не найден родительский ответ');
+
             return;
         }
 
@@ -104,6 +127,7 @@ final class GenerateAiReply implements ShouldQueue
                     $assistant = $this->saveAssistant($chat, (int) $parentId, $content, 'partial', $options['model']);
                     $channel->push($clientMessageId, '[DONE]');
                     broadcast(new MessageCompleted($chat->id, $this->payload($assistant), partial: true));
+                    $this->markOperationDone(['message_id' => $assistant->id, 'partial' => true]);
 
                     return;
                 }
@@ -118,6 +142,7 @@ final class GenerateAiReply implements ShouldQueue
             $channel->push($clientMessageId, '__ERROR__'.json_encode(['code' => 'llm_error', 'message' => $e->getMessage()]));
             broadcast(new MessageCompleted($chat->id, $this->payload($assistant)));
             Log::warning('GenerateAiReply stream failed', ['chat_id' => $chat->id, 'error' => $e->getMessage()]);
+            $this->markOperationFailed($e->getMessage());
         }
 
         if ($failed) {
@@ -128,6 +153,7 @@ final class GenerateAiReply implements ShouldQueue
         $channel->push($clientMessageId, '[DONE]');
         $chat->update(['last_message_at' => now()]);
         broadcast(new MessageCompleted($chat->id, $this->payload($assistant)));
+        $this->markOperationDone(['message_id' => $assistant->id]);
 
         if (! $regenerating) {
             $this->dispatchFollowUps($chat, $assistant);
@@ -162,6 +188,26 @@ final class GenerateAiReply implements ShouldQueue
         $sinceSummary = $chat->messages()->where('id', '>', (int) ($chat->summary_upto_message_id ?? 0))->count();
         if ($sinceSummary >= max(1, (int) config('services.summary_every'))) {
             SummarizeChat::dispatch($chat->id);
+        }
+    }
+
+    /** @param array<string, mixed> $result */
+    private function markOperationDone(array $result): void
+    {
+        if ($this->operationId === null) {
+            return;
+        }
+
+        $operation = MessageOperation::query()->find($this->operationId);
+        if ($operation !== null) {
+            app(MessageOperationService::class)->markDone($operation, $result);
+        }
+    }
+
+    private function markOperationFailed(string $error): void
+    {
+        if ($this->operationId !== null) {
+            app(MessageOperationService::class)->markFailedById($this->operationId, $error);
         }
     }
 

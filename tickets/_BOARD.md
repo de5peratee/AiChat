@@ -70,7 +70,7 @@
 - [x] TICKET-027 — Выбор провайдера + сброс на дефолт — `tickets/backend/TICKET-027.md` (DONE 2026-10-06, chat 83)
 
 ## Sprint 6 — Надёжность и память → `tickets/backend/` + `tickets/frontend/` + `tickets/ai-engineer/`
-- [ ] TICKET-028 — Асинхронные гарантированные операции сообщений — `tickets/backend/TICKET-028.md`
+- [x] TICKET-028 — Асинхронные гарантированные операции сообщений — `tickets/backend/TICKET-028.md` (DONE 2026-10-06, chat 88)
 - [ ] TICKET-029 — UI операций (статусы/ретраи/WS) — `tickets/frontend/TICKET-029.md`
 - [ ] TICKET-030 — Гибкая стратегия контекста + бюджет — `tickets/ai-engineer/TICKET-030.md`
 

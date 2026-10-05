@@ -183,7 +183,9 @@ final class MessageTest extends TestCase
         $user = Message::factory()->for($chat)->create();
         $reply = Message::factory()->for($chat)->assistant()->create(['parent_id' => $user->id]);
 
-        $this->withHeaders($this->asUser(2))->deleteJson("/api/v1/messages/{$user->id}")->assertNoContent();
+        $response = $this->withHeaders($this->asUser(2))->deleteJson("/api/v1/messages/{$user->id}")->assertStatus(202);
+        $response->assertJsonPath('data.status', 'done');
+        $this->assertDatabaseHas('message_operations', ['type' => 'delete', 'status' => 'done']);
 
         $this->assertSoftDeleted('messages', ['id' => $user->id]);
         $this->assertSame('superseded', $reply->fresh()->status);

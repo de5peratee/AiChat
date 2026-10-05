@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Auth\ServiceIdentity;
+use App\Jobs\ForkMessageOperation;
 use App\Jobs\GenerateAiReply;
 use App\Llm\LlmClient;
 use App\Models\Chat;
 use App\Models\ChatMemoryPin;
 use App\Models\Message;
+use App\Models\MessageOperation;
 use App\Services\ChatPresenter;
+use App\Services\MessageOperationService;
 use App\Services\WorldClient;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -29,6 +32,7 @@ final class ChatManageController extends Controller
         private readonly WorldClient $worlds,
         private readonly LlmClient $llm,
         private readonly ChatPresenter $presenter,
+        private readonly MessageOperationService $operations,
     ) {}
 
     /** Перегенерировать ответ: новый вариант с тем же parent_id (свайпы ←/→). */
@@ -52,9 +56,27 @@ final class ChatManageController extends Controller
             throw ValidationException::withMessages(['message' => ['Перегенерировать можно только последний ответ.']]);
         }
 
-        GenerateAiReply::dispatch($message->chat_id, (int) $message->parent_id, $message->id);
+        $validated = $request->validate(['operation_id' => ['sometimes', 'nullable', 'uuid']]);
+        $operation = $this->operations->start(
+            $message->chat_id,
+            MessageOperation::TYPE_REGENERATE,
+            $message->id,
+            ['variant_index' => $message->variant_index + 1],
+            $validated['operation_id'] ?? null,
+        );
 
-        return response()->json(['data' => ['queued' => true, 'variant_index' => $message->variant_index + 1]], 202);
+        if ($operation->wasRecentlyCreated) {
+            GenerateAiReply::dispatch($message->chat_id, (int) $message->parent_id, $message->id, $operation->id);
+        }
+
+        $operation->refresh();
+
+        return response()->json(['data' => [
+            'queued' => true,
+            'operation_id' => $operation->operation_id,
+            'status' => $operation->status,
+            'variant_index' => $message->variant_index + 1,
+        ]], 202);
     }
 
     /** Дешёвое автоназвание чата; фолбэк — первые 40 символов первого user-сообщения. */
@@ -241,47 +263,26 @@ final class ChatManageController extends Controller
         if (Gate::forUser($identity)->denies('view', $message)) {
             abort(403);
         }
-        $source = $message->chat;
-        $messages = $source->messages()
-            ->where('id', '<=', $message->id)
-            ->whereNotIn('status', ['superseded'])
-            ->orderBy('id')
-            ->get();
 
-        $chat = DB::transaction(function () use ($source, $messages, $identity): Chat {
-            $copy = Chat::create([
-                'user_id' => $identity->id,
-                'world_id' => $source->world_id,
-                'persona_id' => $source->persona_id,
-                'prompt_template_id' => $source->prompt_template_id,
-                'title' => mb_substr('Форк: '.$source->title, 0, 150),
-                'current_location_id' => $source->current_location_id,
-                'prompt_snapshot' => $source->prompt_snapshot,
-                'settings' => $source->settings,
-                'last_message_at' => now(),
-            ]);
+        $validated = $request->validate(['operation_id' => ['sometimes', 'nullable', 'uuid']]);
+        $operation = $this->operations->start(
+            $message->chat_id,
+            MessageOperation::TYPE_FORK,
+            $message->id,
+            ['user_id' => $identity->id, 'forked_from_message' => $message->id],
+            $validated['operation_id'] ?? null,
+        );
 
-            /** @var array<int, int> $idMap */
-            $idMap = [];
-            foreach ($messages as $row) {
-                $messageCopy = $copy->messages()->create([
-                    'role' => $row->role,
-                    'content' => $row->content,
-                    'parent_id' => $row->parent_id !== null ? ($idMap[$row->parent_id] ?? null) : null,
-                    'variant_index' => $row->variant_index,
-                    'status' => $row->status,
-                    'model_used' => $row->model_used,
-                    'client_message_id' => (string) Str::uuid(),
-                ]);
-                $idMap[$row->id] = $messageCopy->id;
-            }
+        if ($operation->wasRecentlyCreated) {
+            ForkMessageOperation::dispatch($operation->id);
+        }
 
-            return $copy;
-        });
+        $operation->refresh();
 
-        $this->worlds->chatsCount($chat->world_id, 1);
-
-        return response()->json(['data' => $this->presenter->present($chat), 'meta' => ['forked_from_message' => $message->id]], 201);
+        return response()->json(['data' => [
+            'operation_id' => $operation->operation_id,
+            'status' => $operation->status,
+        ], 'meta' => ['forked_from_message' => $message->id]], 202);
     }
 
     private function authorizeChat(Request $request, Chat $chat): void

@@ -20,6 +20,14 @@
 
 TTS/голос и звонки; генерация изображений в чате и обложек (кредиты); групповые чаты (`chat_participants`); RAG/векторная память (`memory_embeddings`); web search с цитированием; automations; SSO/OIDC + RBAC; Canvas/артефакты; маркетплейс миров и выплаты создателям; подписки/биллинг (честный block при overdraft); BYOK; мобильные приложения. Обоснование — `RESEARCH.md`.
 
+## Chat: асинхронные гарантированные операции (TICKET-028) — 2026-10-06
+
+- `message_operations`: идемпотентный operation_id, статусы queued/running/done/failed, result/error.
+- Regenerate/fork/delete → 202 + operation; fork/delete выполняются в очереди (tries 3, backoff), regenerate фиксирует статус.
+- `GET /chats/{chat}/operations[/{id}]` для polling; событие `message.operation.updated` (EVENTS v2, зеркало в realtime-service).
+- `superseded_by` заполняется при удалении сообщения.
+- Тесты: chat 88 passed (+5), обновлены старые ожидания fork/delete.
+
 ## AI: выбор провайдера + сброс на дефолт (TICKET-027) — 2026-10-06
 
 - `GET /api/v1/ai/providers` (gateway) — только включённые провайдеры для фронта, без секретов.

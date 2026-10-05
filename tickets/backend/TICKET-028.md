@@ -1,7 +1,7 @@
 # TICKET-028 — Асинхронные гарантированные операции сообщений (regenerate/fork/delete)
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, тесты: chat 88 passed, +5 новых)
 Sprint: 6
 Depends: —
 Skills: laravel-specialist, clean-code
@@ -46,3 +46,9 @@ Regenerate, fork и delete перестают быть «выстрелил и �
 
 ## Follow-ups
 - TICKET-029: UI операций.
+
+## Итог выполнения
+- Дата: 2026-10-06.
+- Что сделано: таблица `message_operations` (type/status/result/error/attempts, идемпотентный operation_id); модель+сервис (start идемпотентен, running/done/failed, broadcast); jobs `ForkMessageOperation` и `DeleteMessageOperation` (tries/backoff, failed()); regenerate через операцию (GenerateAiReply принимает operationId, partial/failed/done фиксируются); `superseded_by` заполняется при удалении; API 202 `{operation_id,status}` + `GET /chats/{chat}/operations[/{id}]`; событие `message.operation.updated` (EVENTS v2) + зеркало в realtime-service.
+- Проверки: chat-service 88 passed (367 assertions), pint ok; `migrate --force` на dev — DONE.
+- Follow-ups: TICKET-029 — UI операций (WS + ретраи).

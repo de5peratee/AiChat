@@ -123,7 +123,7 @@ final class MessageService
             Message::forChat($chat->id)
                 ->where('id', '>', $message->id)
                 ->where('status', '!=', 'superseded')
-                ->update(['status' => 'superseded']);
+                ->update(['status' => 'superseded', 'superseded_by' => $message->id]);
         }
         $message->delete();
     }

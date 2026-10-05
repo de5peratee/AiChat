@@ -8,6 +8,7 @@ use App\Jobs\GenerateAiReply;
 use App\Models\Chat;
 use App\Models\ChatMemoryPin;
 use App\Models\Message;
+use App\Models\MessageOperation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\Facades\Http;
@@ -169,10 +170,16 @@ final class ChatManageTest extends TestCase
 
         $response = $this->withHeaders(['X-User-Id' => '2'])->postJson("/api/v1/messages/{$firstReply->id}/fork");
 
-        $response->assertCreated()
-            ->assertJsonPath('data.title', 'Форк: Таверна у эльфа')
+        // Форк асинхронный (TICKET-028): sync-очередь в тестах доводит операцию до done
+        $response->assertStatus(202)
+            ->assertJsonPath('data.status', 'done')
             ->assertJsonPath('meta.forked_from_message', $firstReply->id);
-        $this->assertSame(2, Message::where('chat_id', $response->json('data.id'))->count());
+
+        $operation = MessageOperation::query()->where('operation_id', $response->json('data.operation_id'))->firstOrFail();
+        $forkId = (int) $operation->result['chat_id'];
+
+        $this->assertSame('Форк: Таверна у эльфа', Chat::findOrFail($forkId)->title);
+        $this->assertSame(2, Message::where('chat_id', $forkId)->count());
     }
 
     public function test_foreign_chat_manage_is_forbidden(): void
