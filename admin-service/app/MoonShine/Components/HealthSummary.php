@@ -26,9 +26,12 @@ final class HealthSummary extends MoonShineComponent
             ->values()
             ->all();
 
+        $all = $health->checks();
+
         return [
-            'checks' => $checks,
-            'overall' => $health->overall($health->checks()),
+            'problems' => collect($checks)->whereNotIn('status', [SystemHealth::OK])->values()->all(),
+            'summary' => $health->summary($all),
+            'overall' => $health->overall($all),
         ];
     }
 }

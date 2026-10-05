@@ -34,7 +34,7 @@ final class QuickActions extends MoonShineComponent
 
         if ($isSuper) {
             $groups[] = [
-                'label' => 'Создать',
+                'label' => 'Создать', 'icon' => 'plus-circle',
                 'items' => [
                     ['label' => 'Администратора', 'icon' => 'user-plus', 'url' => $resource('admins', 'form'), 'hint' => 'Новый доступ в панель'],
                 ],
@@ -42,7 +42,7 @@ final class QuickActions extends MoonShineComponent
         }
 
         $groups[] = [
-            'label' => 'Разделы',
+            'label' => 'Разделы', 'icon' => 'squares-2x2',
             'items' => [
                 ['label' => 'Пользователи', 'icon' => 'users', 'url' => $resource('users'), 'hint' => 'Тарифы, 18+, админы'],
                 ['label' => 'Жалобы', 'icon' => 'flag', 'url' => $resource('reports'), 'hint' => 'Модерация контента'],
@@ -52,7 +52,7 @@ final class QuickActions extends MoonShineComponent
         ];
 
         $groups[] = [
-            'label' => 'Мониторинг',
+            'label' => 'Мониторинг', 'icon' => 'signal',
             'items' => [
                 ['label' => 'Состояние системы', 'icon' => 'heart', 'url' => route('moonshine.page', ['pageUri' => 'health']), 'hint' => 'Сервисы, БД, очередь'],
                 ['label' => 'Журнал действий', 'icon' => 'clock', 'url' => $resource('activity'), 'hint' => 'Кто что менял'],
@@ -62,7 +62,7 @@ final class QuickActions extends MoonShineComponent
 
         if ($isSuper) {
             $groups[] = [
-                'label' => 'Обслуживание',
+                'label' => 'Обслуживание', 'icon' => 'wrench-screwdriver',
                 'items' => [
                     ['label' => 'Очистить кеш', 'icon' => 'arrow-path', 'url' => null, 'action' => route('admin.system.cache-clear'), 'hint' => 'Кеш приложения админки'],
                 ],

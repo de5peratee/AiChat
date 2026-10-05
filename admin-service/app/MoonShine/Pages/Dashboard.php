@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\MoonShine\Pages;
 
 use App\MoonShine\Components\HealthSummary;
+use App\MoonShine\Components\InfoList;
 use App\MoonShine\Components\RecentActivity;
 use App\MoonShine\Components\StatCard;
 use App\Services\DashboardStats;
@@ -19,12 +20,14 @@ use MoonShine\UI\Components\Layout\Box;
 use MoonShine\UI\Components\Layout\Flex;
 
 /**
- * Дашборд: обзор → активность → аналитика → состояние системы → последние действия.
- * Все данные реальные (DashboardStats/SystemHealth), тяжёлые агрегаты кешируются.
+ * Дашборд: обзор → активность (2×2) → аналитика → топ миров → здоровье → последние действия.
+ * Данные реальные (DashboardStats/SystemHealth), тяжёлые агрегаты кешируются.
  */
 #[SkipMenu]
 class Dashboard extends Page
 {
+    private const CHART_HEIGHT = 240;
+
     /**
      * @return array<string, string>
      */
@@ -47,6 +50,11 @@ class Dashboard extends Page
     {
         $stats = app(DashboardStats::class)->all();
 
+        $link = fn (string $uri): string => route('moonshine.resource.page', [
+            'resourceUri' => $uri,
+            'pageUri' => 'index',
+        ]);
+
         return [
             Box::make('Обзор', [
                 Flex::make([
@@ -57,18 +65,8 @@ class Dashboard extends Page
                         'новых сегодня: '.$stats['users_new_today'],
                         'users',
                         $stats['users_delta']['positive'] ?? true,
-                        route('moonshine.resource.page', ['resourceUri' => 'users', 'pageUri' => 'index']),
-                    )->columnSpan(3),
-
-                    StatCard::make(
-                        'Новые сегодня',
-                        (string) $stats['users_new_today'],
-                        null,
-                        'за 7 дней: '.$stats['users_new_7'],
-                        'user-plus',
-                        true,
-                        route('moonshine.resource.page', ['resourceUri' => 'users', 'pageUri' => 'index']),
-                    )->columnSpan(3),
+                        $link('users'),
+                    )->columnSpan(4),
 
                     StatCard::make(
                         'AI-запросы сегодня',
@@ -77,8 +75,8 @@ class Dashboard extends Page
                         'всего: '.$stats['ai_total'],
                         'cpu-chip',
                         $stats['ai_delta']['positive'] ?? true,
-                        route('moonshine.resource.page', ['resourceUri' => 'ai-requests', 'pageUri' => 'index']),
-                    )->columnSpan(3),
+                        $link('ai-requests'),
+                    )->columnSpan(4),
 
                     StatCard::make(
                         'Открытые жалобы',
@@ -87,28 +85,22 @@ class Dashboard extends Page
                         'требуют решения',
                         'flag',
                         ! ($stats['reports_open'] > 0),
-                        route('moonshine.resource.page', ['resourceUri' => 'reports', 'pageUri' => 'index']),
-                    )->columnSpan(3),
+                        $link('reports'),
+                    )->columnSpan(4),
+
+                    StatCard::make('Чаты', (string) $stats['chats_total'], null, 'всего диалогов', 'chat-bubble-left-right', true, $link('chats'))->columnSpan(4),
+
+                    StatCard::make('Миры', (string) $stats['worlds_total'], null, 'всего вселенных', 'globe-alt', true, $link('worlds'))->columnSpan(4),
 
                     StatCard::make(
-                        'Чаты',
-                        (string) $stats['chats_total'],
+                        'Новые сегодня',
+                        (string) $stats['users_new_today'],
                         null,
-                        'всего диалогов',
-                        'chat-bubble-left-right',
+                        'за 7 дней: '.$stats['users_new_7'],
+                        'user-plus',
                         true,
-                        route('moonshine.resource.page', ['resourceUri' => 'chats', 'pageUri' => 'index']),
-                    )->columnSpan(3),
-
-                    StatCard::make(
-                        'Миры',
-                        (string) $stats['worlds_total'],
-                        null,
-                        'всего вселенных',
-                        'globe-alt',
-                        true,
-                        route('moonshine.resource.page', ['resourceUri' => 'worlds', 'pageUri' => 'index']),
-                    )->columnSpan(3),
+                        $link('users'),
+                    )->columnSpan(4),
                 ]),
             ]),
 
@@ -119,18 +111,21 @@ class Dashboard extends Page
                             SeriesItem::make('Успешные', $stats['chart_ai_ok'])->color('#1e96fc')->area(),
                             SeriesItem::make('С ошибкой', $stats['chart_ai_error'])->color('#ef4444'),
                         ])
+                        ->height(self::CHART_HEIGHT)
                         ->columnSpan(6),
 
                     LineChartMetric::make('Сообщения в чатах')
                         ->series([
                             SeriesItem::make('Сообщения', $stats['chart_messages'])->color('#0ea5e9')->area(),
                         ])
+                        ->height(self::CHART_HEIGHT)
                         ->columnSpan(6),
 
                     LineChartMetric::make('Регистрации')
                         ->series([
                             SeriesItem::make('Новые пользователи', $stats['chart_registrations'])->color('#16a34a')->column(),
                         ])
+                        ->height(self::CHART_HEIGHT)
                         ->columnSpan(6),
 
                     LineChartMetric::make('Токены (вход/выход)')
@@ -138,6 +133,7 @@ class Dashboard extends Page
                             SeriesItem::make('Вход', $stats['chart_tokens_in'])->color('#22c55e')->area(),
                             SeriesItem::make('Выход', $stats['chart_tokens_out'])->color('#f59e0b'),
                         ])
+                        ->height(self::CHART_HEIGHT)
                         ->columnSpan(6),
                 ]),
             ]),
@@ -146,19 +142,24 @@ class Dashboard extends Page
                 Flex::make([
                     DonutChartMetric::make('Жалобы по статусам')
                         ->values($stats['reports_by_status'])
-                        ->columnSpan(4),
+                        ->height(self::CHART_HEIGHT)
+                        ->columnSpan(6),
 
                     DonutChartMetric::make('Тарифы пользователей')
                         ->values($stats['plans'])
-                        ->columnSpan(4),
-
-                    LineChartMetric::make('Топ-5 миров по чатам')
-                        ->series([
-                            SeriesItem::make('Чатов', $stats['top_worlds'])->color('#2563eb')->column(),
-                        ])
-                        ->withoutSortKeys()
-                        ->columnSpan(4),
+                        ->height(self::CHART_HEIGHT)
+                        ->columnSpan(6),
                 ]),
+            ]),
+
+            Box::make('Топ миров по чатам', [
+                InfoList::make('Топ миров по чатам', collect($stats['top_worlds'])
+                    ->map(fn (int $count, string $title): array => [
+                        'label' => $title,
+                        'value' => $count.' '.($count === 1 ? 'чат' : 'чатов'),
+                    ])
+                    ->values()
+                    ->all() ?: [['label' => 'Пока нет миров', 'value' => '—']]),
             ]),
 
             Box::make('Состояние системы', [
@@ -168,7 +169,7 @@ class Dashboard extends Page
             Box::make('Последние действия', [
                 RecentActivity::make(8),
                 Flex::make([
-                    ActionButton::make('Весь журнал', route('moonshine.resource.page', ['resourceUri' => 'activity', 'pageUri' => 'index']))
+                    ActionButton::make('Весь журнал', $link('activity'))
                         ->secondary()
                         ->icon('clock'),
                 ], justifyAlign: 'start'),

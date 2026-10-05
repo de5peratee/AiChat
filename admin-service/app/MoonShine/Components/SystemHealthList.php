@@ -22,8 +22,14 @@ final class SystemHealthList extends MoonShineComponent
         $health = app(SystemHealth::class);
         $checks = $health->checks((bool) request()->boolean('fresh'));
 
+        $groups = [];
+        foreach ($checks as $check) {
+            $groups[$check['group']][] = $check;
+        }
+
         return [
-            'checks' => $checks,
+            'groups' => $groups,
+            'summary' => $health->summary($checks),
             'overall' => $health->overall($checks),
             'checkedAt' => now()->format('d.m.Y H:i:s'),
         ];

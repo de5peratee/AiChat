@@ -19,6 +19,7 @@ use App\Models\WorldLoreRecord;
 use App\Models\WorldPersonaRecord;
 use App\Models\WorldRecord;
 use App\Services\ReportModerator;
+use App\Services\SystemHealth;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
@@ -365,7 +366,7 @@ final class AdminPanelTest extends TestCase
             ->assertSee('Регистрации')
             ->assertSee('Жалобы по статусам')
             ->assertSee('Тарифы пользователей')
-            ->assertSee('Топ-5 миров по чатам')
+            ->assertSee('Топ миров по чатам')
             ->assertSee('moonshine-apexcharts');
     }
 
@@ -519,6 +520,27 @@ final class AdminPanelTest extends TestCase
         }
     }
 
+    public function test_user_update_purges_chat_service_cache(): void
+    {
+        $this->seed();
+        $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
+        Http::fake(['http://chat-service:8000/*' => Http::response(['data' => ['forgotten' => true]], 200)]);
+
+        $user = PlatformUser::query()->forceCreate([
+            'name' => 'Кэш Юзер', 'email' => 'cache+'.uniqid().'@demo.local', 'password' => 'x',
+            'plan' => 'free', 'age_confirmed' => false, 'is_admin' => false,
+        ]);
+
+        try {
+            $this->actingAs($admin, 'moonshine')->post("/admin-manage/users/{$user->getKey()}/plan")->assertRedirect();
+
+            Http::assertSent(fn ($request): bool => $request->method() === 'DELETE'
+                && str_ends_with($request->url(), "/api/v1/internal/users/{$user->getKey()}/cache"));
+        } finally {
+            $user->delete();
+        }
+    }
+
     public function test_activity_log_records_admin_actions(): void
     {
         $this->seed();
@@ -558,9 +580,13 @@ final class AdminPanelTest extends TestCase
         $this->actingAs($admin, 'moonshine')
             ->get('/admin/page/health')
             ->assertOk()
-            ->assertSee('Общий статус')
+            ->assertSee('Здоровы:')
             ->assertSee('БД админки')
+            ->assertSee('Базы данных')
             ->assertSee('Очередь и воркеры');
+
+        $adminDb = app(SystemHealth::class)->checkByKey('db_admin');
+        $this->assertSame(SystemHealth::OK, $adminDb['status'], 'Подключение админ-БД должно быть здоровым');
 
         $this->actingAs($admin, 'moonshine')
             ->get('/admin/page/system-info')

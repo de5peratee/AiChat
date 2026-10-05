@@ -9,6 +9,7 @@ use App\Models\ChatShare;
 use App\Models\Message;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory as HttpFactory;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -275,6 +276,20 @@ final class ChatTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.members.0', 2)
             ->assertJsonPath('data.world_owner_id', 2);
+    }
+
+    public function test_internal_user_cache_forget_clears_auth_client_cache(): void
+    {
+        Cache::put('auth:user:7', ['id' => 7, 'name' => 'Старое'], 60);
+
+        $this->deleteJson('/api/v1/internal/users/7/cache')->assertForbidden();
+
+        $this->withHeaders(['X-Internal-Token' => 'test-internal-secret'])
+            ->deleteJson('/api/v1/internal/users/7/cache')
+            ->assertOk()
+            ->assertJsonPath('data.forgotten', true);
+
+        $this->assertNull(Cache::get('auth:user:7'));
     }
 
     public function test_chat_share_flow(): void

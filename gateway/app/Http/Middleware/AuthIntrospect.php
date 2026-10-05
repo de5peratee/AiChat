@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Проверка Bearer через auth-service GET /internal/me, результат — в кэше 60с.
+ * Проверка Bearer через auth-service GET /internal/me, результат — в кэше 30с
  * Успех: в атрибуты запроса кладётся gateway_user {id, is_admin}, контроллер
  * пробрасывает их downstream как X-User-Id / X-User-Is-Admin.
  */
@@ -41,7 +41,7 @@ final class AuthIntrospect
         $cacheKey = 'auth:token:'.hash('sha256', $token);
 
         try {
-            return Cache::remember($cacheKey, 60, function () use ($token): ?array {
+            return Cache::remember($cacheKey, 30, function () use ($token): ?array {
                 $response = Http::withHeaders([
                     'Authorization' => 'Bearer '.$token,
                     'X-Internal-Token' => (string) config('services.internal_secret'),

@@ -16,6 +16,12 @@ const ui = useUiStore(pinia);
 ui.applyTheme();
 ui.applyPalette();
 
+// Актуальный профиль при загрузке: правки из админки подхватываются после обновления страницы
+const auth = useAuthStore(pinia);
+if (auth.isAuthed) {
+  void auth.fetchMe().catch(() => undefined);
+}
+
 onUnauthorized(() => {
   const auth = useAuthStore(pinia);
   auth.clear();

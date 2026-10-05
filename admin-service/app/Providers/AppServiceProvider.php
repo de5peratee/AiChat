@@ -14,6 +14,7 @@ use App\Models\PlatformUser;
 use App\Models\ReportRecord;
 use App\Models\WorldRecord;
 use App\Observers\AdminActivityObserver;
+use App\Observers\PlatformUserCacheObserver;
 use App\Policies\AdminPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\JsonResponse;
@@ -61,6 +62,9 @@ final class AppServiceProvider extends ServiceProvider
         foreach (self::AUDITED as $model) {
             $model::observe(AdminActivityObserver::class);
         }
+
+        // Сброс кэша имени/плана/18+ в chat-service после правок пользователя
+        PlatformUser::observe(PlatformUserCacheObserver::class);
 
         // TICKET-002: общий API-лимит 60/мин (ключ — юзер, иначе IP), честный 429 с Retry-After.
         RateLimiter::for('api', function (Request $request): Limit {

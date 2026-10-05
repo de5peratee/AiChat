@@ -77,17 +77,15 @@ function planLabel(): string {
   >
     <!-- Бренд + сворачивание -->
     <div class="flex items-center gap-2 px-3 py-3" :class="collapsed ? 'flex-col' : ''">
-      <RouterLink to="/worlds" class="shrink-0" aria-label="Sopire">
-        <img src="/img/icon-light.svg" alt="Sopire" class="h-9 w-9 dark:hidden" />
-        <img src="/img/icon-dark.svg" alt="" class="hidden h-9 w-9 dark:block" />
+      <RouterLink v-if="!collapsed" to="/worlds" class="min-w-0 flex-1" aria-label="Sopire">
+        <img src="/img/logo-light.svg" alt="Sopire" class="h-7 w-auto dark:hidden" />
+        <img src="/img/logo-dark.svg" alt="Sopire" class="hidden h-7 w-auto dark:block" />
       </RouterLink>
-      <template v-if="!collapsed">
-        <RouterLink to="/worlds" class="min-w-0 flex-1">
-          <img src="/img/logo-light.svg" alt="Sopire" class="h-6 w-auto dark:hidden" />
-          <img src="/img/logo-dark.svg" alt="" class="hidden h-6 w-auto dark:block" />
-        </RouterLink>
-        <button class="ml-auto text-muted transition hover:text-ink" aria-label="Свернуть сайдбар" @click="ui.toggleSidebar()"><PanelLeftClose class="h-4 w-4" /></button>
-      </template>
+      <RouterLink v-else to="/worlds" class="shrink-0" aria-label="Sopire">
+        <img src="/img/icon-light.svg" alt="Sopire" class="h-9 w-9 dark:hidden" />
+        <img src="/img/icon-dark.svg" alt="Sopire" class="hidden h-9 w-9 dark:block" />
+      </RouterLink>
+      <button v-if="!collapsed" class="ml-auto text-muted transition hover:text-ink" aria-label="Свернуть сайдбар" @click="ui.toggleSidebar()"><PanelLeftClose class="h-4 w-4" /></button>
       <button v-else class="text-muted transition hover:text-ink" aria-label="Развернуть сайдбар" @click="ui.toggleSidebar()"><PanelLeftOpen class="h-4 w-4" /></button>
     </div>
 

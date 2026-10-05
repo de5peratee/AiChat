@@ -71,7 +71,7 @@ final class SystemHealth
      */
     private function run(): array
     {
-        return [
+        $checks = [
             ...$this->services(),
             ...$this->databases(),
             $this->redis(),
@@ -80,6 +80,53 @@ final class SystemHealth
             $this->storage(),
             $this->cache(),
         ];
+
+        $checks = array_map(function (array $check): array {
+            $check['group'] = $this->groupFor($check['key']);
+
+            return $check;
+        }, $checks);
+
+        // Проблемы — наверх: админ должен видеть их сразу
+        usort($checks, fn (array $a, array $b): int => $this->rank($a['status']) <=> $this->rank($b['status']));
+
+        return $checks;
+    }
+
+    /**
+     * @param  list<array{status:string}>  $checks
+     * @return array{healthy:int,warning:int,critical:int,total:int,problems:int}
+     */
+    public function summary(array $checks): array
+    {
+        $statuses = array_column($checks, 'status');
+
+        return [
+            'healthy' => count(array_filter($statuses, fn (string $s): bool => $s === self::OK)),
+            'warning' => count(array_filter($statuses, fn (string $s): bool => $s === self::WARNING)),
+            'critical' => count(array_filter($statuses, fn (string $s): bool => $s === self::CRITICAL)),
+            'total' => count($statuses),
+            'problems' => count(array_filter($statuses, fn (string $s): bool => $s !== self::OK)),
+        ];
+    }
+
+    private function rank(string $status): int
+    {
+        return match ($status) {
+            self::CRITICAL => 0,
+            self::WARNING => 1,
+            default => 2,
+        };
+    }
+
+    private function groupFor(string $key): string
+    {
+        return match (true) {
+            str_starts_with($key, 'service_') => 'Внешние сервисы',
+            str_starts_with($key, 'db_') => 'Базы данных',
+            in_array($key, ['redis', 'queue', 'failed_jobs'], true) => 'Очередь и инфраструктура',
+            default => 'Хранилище и кеш',
+        };
     }
 
     /**
@@ -140,30 +187,30 @@ final class SystemHealth
      */
     private function databases(): array
     {
-        $labels = [
-            'admin_db' => 'БД админки',
-            'chat_db' => 'БД чатов',
-            'ai_db' => 'БД AI/кредитов',
-            'auth_db' => 'БД пользователей',
-            'world_db' => 'БД миров',
+        $targets = [
+            'db_admin' => [config('database.default'), 'БД админки'],
+            'db_chat' => ['chat_db', 'БД чатов'],
+            'db_ai' => ['ai_db', 'БД AI/кредитов'],
+            'db_auth' => ['auth_db', 'БД пользователей'],
+            'db_world' => ['world_db', 'БД миров'],
         ];
 
         $checks = [];
-        foreach ($labels as $connection => $label) {
+        foreach ($targets as $key => [$connection, $label]) {
             $started = microtime(true);
             try {
                 DB::connection($connection)->select('SELECT 1');
                 $checks[] = [
-                    'key' => 'db_'.$connection,
+                    'key' => $key,
                     'label' => $label,
                     'status' => self::OK,
                     'value' => 'Доступна',
-                    'detail' => $connection,
+                    'detail' => (string) $connection,
                     'ms' => (int) round((microtime(true) - $started) * 1000),
                 ];
             } catch (Throwable $e) {
                 $checks[] = [
-                    'key' => 'db_'.$connection,
+                    'key' => $key,
                     'label' => $label,
                     'status' => self::CRITICAL,
                     'value' => 'Ошибка',
@@ -211,20 +258,23 @@ final class SystemHealth
     private function queue(): array
     {
         try {
-            $pending = (int) Redis::connection()->llen('queues:default');
-            $delayed = (int) Redis::connection()->zcard('queues:default:delayed');
-            $reserved = (int) Redis::connection()->zcard('queues:default:reserved');
-            $horizonKeys = count((array) Redis::connection()->keys('horizon:supervisor*'));
+            $connection = Redis::connection();
+            $pending = (int) $connection->llen('queues:default');
+            $delayed = (int) $connection->zcard('queues:default:delayed');
+            $reserved = (int) $connection->zcard('queues:default:reserved');
 
-            $status = $horizonKeys > 0 ? self::OK : self::WARNING;
+            // У каждого сервиса свой префикс Redis, поэтому ищем ключи Horizon без префикса
+            $horizonKeys = $this->keysWithoutPrefix($connection, '*horizon:*');
+
+            $status = $horizonKeys !== [] ? self::OK : self::WARNING;
 
             return [
                 'key' => 'queue',
                 'label' => 'Очередь и воркеры',
                 'status' => $status,
                 'value' => "в очереди: {$pending}, отложено: {$delayed}, в работе: {$reserved}",
-                'detail' => $horizonKeys > 0
-                    ? "Horizon: супервизоров {$horizonKeys}"
+                'detail' => $horizonKeys !== []
+                    ? 'Horizon: ключей '.count($horizonKeys)
                     : 'Horizon не обнаружен (профиль sprint2 не запущен?)',
                 'ms' => null,
             ];
@@ -237,6 +287,37 @@ final class SystemHealth
                 'detail' => $e->getMessage(),
                 'ms' => null,
             ];
+        }
+    }
+
+    /**
+     * KEYS с временным снятием префикса соединения — видим ключи всех сервисов.
+     *
+     * @return list<string>
+     */
+    private function keysWithoutPrefix(mixed $connection, string $pattern): array
+    {
+        if (! class_exists(\Redis::class)) {
+            return [];
+        }
+
+        try {
+            $client = $connection->client();
+            if (! method_exists($client, 'getOption') || ! method_exists($client, 'setOption')) {
+                return [];
+            }
+
+            $prefix = $client->getOption(\Redis::OPT_PREFIX);
+            $client->setOption(\Redis::OPT_PREFIX, '');
+            try {
+                $keys = $client->keys($pattern);
+            } finally {
+                $client->setOption(\Redis::OPT_PREFIX, $prefix);
+            }
+
+            return is_array($keys) ? $keys : [];
+        } catch (Throwable) {
+            return [];
         }
     }
 
