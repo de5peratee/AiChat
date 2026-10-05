@@ -8,6 +8,7 @@ use App\Models\AdminUser;
 use App\MoonShine\Pages\HealthPage;
 use App\MoonShine\Pages\SystemInfoPage;
 use App\MoonShine\Resources\Activity\ActivityResource;
+use App\MoonShine\Resources\AiProvider\AiProviderResource;
 use App\MoonShine\Resources\AiRequest\AiRequestResource;
 use App\MoonShine\Resources\Chat\ChatResource;
 use App\MoonShine\Resources\CreditsLedger\CreditsLedgerResource;
@@ -58,6 +59,7 @@ final class MoonShineLayout extends AppLayout
         if ($isSuper) {
             $system[] = MenuItem::make(MoonShineUserResource::class, 'Администраторы', 'user-circle');
             $system[] = MenuItem::make(MoonShineUserRoleResource::class, 'Роли', 'key');
+            $system[] = MenuItem::make(AiProviderResource::class, 'AI-провайдеры', 'cpu-chip');
         }
 
         $system[] = MenuItem::make(ActivityResource::class, 'Журнал действий', 'clock');

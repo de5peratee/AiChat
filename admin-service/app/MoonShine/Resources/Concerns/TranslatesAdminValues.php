@@ -151,6 +151,13 @@ trait TranslatesAdminValues
             'credits_topup' => 'Начисление кредитов',
             'password_reset' => 'Сброс пароля',
             'cache_cleared' => 'Очистка кеша',
+            'ai_provider_created' => 'Провайдер добавлен',
+            'ai_provider_updated' => 'Провайдер изменён',
+            'ai_provider_toggled' => 'Провайдер вкл/выкл',
+            'ai_provider_default' => 'Провайдер сделан дефолтным',
+            'ai_provider_pinged' => 'Пинг провайдера',
+            'ai_provider_deleted' => 'Провайдер удалён',
+            'ai_providers_cache_cleared' => 'Кеш реестра очищен',
             default => $value,
         };
     }
@@ -167,6 +174,35 @@ trait TranslatesAdminValues
             'credits_topup' => Color::SUCCESS,
             'password_reset' => Color::WARNING,
             'cache_cleared' => Color::SECONDARY,
+            'ai_provider_created' => Color::SUCCESS,
+            'ai_provider_updated' => Color::PRIMARY,
+            'ai_provider_toggled' => Color::WARNING,
+            'ai_provider_default' => Color::INFO,
+            'ai_provider_pinged' => Color::SECONDARY,
+            'ai_provider_deleted' => Color::ERROR,
+            'ai_providers_cache_cleared' => Color::SECONDARY,
+            default => Color::GRAY,
+        };
+    }
+
+    protected function providerDriver(string $value): string
+    {
+        return match ($value) {
+            'openai' => 'OpenAI',
+            'openai_compatible' => 'OpenAI-совместимый',
+            'ollama' => 'Ollama',
+            'fake' => 'Fake (dev)',
+            default => $value,
+        };
+    }
+
+    protected function providerDriverColor(string $value): Color
+    {
+        return match ($value) {
+            'openai' => Color::SUCCESS,
+            'openai_compatible' => Color::INFO,
+            'ollama' => Color::SECONDARY,
+            'fake' => Color::GRAY,
             default => Color::GRAY,
         };
     }

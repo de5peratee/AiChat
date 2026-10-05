@@ -9,6 +9,7 @@ use App\Models\AdminUser;
 use App\Models\AiRequestRecord;
 use App\Models\ChatRecord;
 use App\Models\CreditsLedgerRecord;
+use App\Models\LlmProviderRecord;
 use App\Models\ModerationRecord;
 use App\Models\PlatformUser;
 use App\Models\ReportRecord;
@@ -17,6 +18,7 @@ use App\Observers\AdminActivityObserver;
 use App\Observers\PlatformUserCacheObserver;
 use App\Observers\WorldCacheObserver;
 use App\Policies\AdminPolicy;
+use App\Policies\AiProviderPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -60,6 +62,9 @@ final class AppServiceProvider extends ServiceProvider
         foreach (self::POLICY_MODELS as $model) {
             Gate::policy($model, AdminPolicy::class);
         }
+
+        // Управление AI-провайдерами — только супер-админ
+        Gate::policy(LlmProviderRecord::class, AiProviderPolicy::class);
 
         // Аудит изменений управляемых сущностей (см. ADMIN.md §Activity).
         foreach (self::AUDITED as $model) {

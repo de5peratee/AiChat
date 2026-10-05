@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\ChatAdminController;
 use App\Http\Controllers\CreditsAdminController;
 use App\Http\Controllers\PlatformUserAdminController;
+use App\Http\Controllers\ProviderAdminController;
 use App\Http\Controllers\ReportAdminController;
 use App\Http\Controllers\SystemAdminController;
 use App\Http\Controllers\WorldAdminController;
@@ -53,6 +54,17 @@ Route::middleware(['web', Authenticate::class])->group(function (): void {
 
     // Кредиты
     Route::post('admin-manage/credits/topup', [CreditsAdminController::class, 'topUp'])->name('admin.credits.topup');
+
+    // AI-провайдеры (реестр в ai-orchestrator, TICKET-026)
+    Route::prefix('admin-manage/ai-providers')->group(function (): void {
+        Route::post('/', [ProviderAdminController::class, 'store'])->name('admin.ai-providers.store');
+        Route::post('/cache/clear', [ProviderAdminController::class, 'clearCache'])->name('admin.ai-providers.clear-cache');
+        Route::post('/{provider}', [ProviderAdminController::class, 'update'])->name('admin.ai-providers.update');
+        Route::delete('/{provider}', [ProviderAdminController::class, 'destroy'])->name('admin.ai-providers.destroy');
+        Route::post('/{provider}/toggle', [ProviderAdminController::class, 'toggle'])->name('admin.ai-providers.toggle');
+        Route::post('/{provider}/default', [ProviderAdminController::class, 'setDefault'])->name('admin.ai-providers.default');
+        Route::post('/{provider}/ping', [ProviderAdminController::class, 'ping'])->name('admin.ai-providers.ping');
+    });
 
     // Система
     Route::post('admin-manage/system/cache', [SystemAdminController::class, 'clearCache'])->name('admin.system.cache-clear');

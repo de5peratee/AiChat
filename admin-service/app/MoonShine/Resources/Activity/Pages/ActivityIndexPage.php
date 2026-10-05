@@ -57,6 +57,13 @@ final class ActivityIndexPage extends IndexPage
                     'credits_topup' => 'Начисление кредитов',
                     'password_reset' => 'Сброс пароля',
                     'cache_cleared' => 'Очистка кеша',
+                    'ai_provider_created' => 'Провайдер добавлен',
+                    'ai_provider_updated' => 'Провайдер изменён',
+                    'ai_provider_toggled' => 'Провайдер вкл/выкл',
+                    'ai_provider_default' => 'Провайдер сделан дефолтным',
+                    'ai_provider_pinged' => 'Пинг провайдера',
+                    'ai_provider_deleted' => 'Провайдер удалён',
+                    'ai_providers_cache_cleared' => 'Кеш реестра очищен',
                 ])
                 ->nullable(),
         ];

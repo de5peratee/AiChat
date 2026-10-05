@@ -1,7 +1,7 @@
 # TICKET-026 — Backoffice: раздел «AI-провайдеры» (MoonShine)
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, тесты: admin 40 passed, +7 новых)
 Sprint: 5
 Depends: TICKET-025
 Skills: laravel-specialist, clean-code
@@ -48,3 +48,9 @@ Estimate: L
 
 ## Follow-ups
 - TICKET-027: консьюмер — выбор провайдера пользователем и сброс на дефолт.
+
+## Итог выполнения
+- Дата: 2026-10-06.
+- Что сделано: модель-проекция `LlmProviderRecord` (ai_db, без расшифровки секретов); `ProviderAdminClient` (internal API ai-orchestrator, ошибки — человекочитаемые); контроллер действий (store/update/toggle/default/ping/destroy/cache-clear) с аудитом `ai_provider_*`; ресурс `AiProviderResource` (Index+Detail) — действия только в карточке, создание/обслуживание — глобальными кнопками; модалки редактирования с предзаполнением; политика `AiProviderPolicy` (только супер-админ, модератору 403); пункт меню в «Системе»; русские подписи драйверов и действий.
+- Проверки: `php artisan test` (40 passed, 212 assertions), `pint --test` ok; живой прогон: index/detail 200, ping fake через UI → аудит «Пинг AI-провайдера #1: ok».
+- Follow-ups: TICKET-027 — выбор провайдера пользователем и сброс на дефолт при выключении.
