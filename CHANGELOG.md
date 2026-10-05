@@ -20,6 +20,13 @@
 
 TTS/голос и звонки; генерация изображений в чате и обложек (кредиты); групповые чаты (`chat_participants`); RAG/векторная память (`memory_embeddings`); web search с цитированием; automations; SSO/OIDC + RBAC; Canvas/артефакты; маркетплейс миров и выплаты создателям; подписки/биллинг (честный block при overdraft); BYOK; мобильные приложения. Обоснование — `RESEARCH.md`.
 
+## Frontend: правка чата/мира из сайдбара + модалка удаления (TICKET-035) — 2026-10-06
+
+- DrawerPanel; ChatSettingsDrawer (название, провайдер с Pro-гейтом, окно контекста, слои) из иконки в сайдбаре.
+- WorldEditDrawer (все поля мира) из иконки у миров; chat-store updateChatSettings/loadProviders.
+- Удаление мира — модалка с числом чатов, force-сценарий и обработка 409; убран window.confirm.
+- Vitest 28 passed (+3), typecheck/lint зелёные.
+
 ## World: guard удаления по чатам + force-очистка (TICKET-034) — 2026-10-06
 
 - `DELETE /worlds/{id}`: без чатов — удаление; с чатами — 409 `WORLD_HAS_CHATS` (+число); `?force=1` — вместе с чатами.

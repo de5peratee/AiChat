@@ -152,6 +152,14 @@ export interface ChatMessage {
   created_at: string;
 }
 
+export interface AiProvider {
+  slug: string;
+  name: string;
+  models: string[];
+  default_model: string | null;
+  is_default: boolean;
+}
+
 export type MessageOperationType = 'regenerate' | 'fork' | 'delete';
 
 export type MessageOperationStatus = 'queued' | 'running' | 'done' | 'failed';

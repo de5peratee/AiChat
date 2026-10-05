@@ -1,7 +1,7 @@
 # TICKET-035 — Редактирование чата/мира из сайдбара + модалка удаления мира
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, vitest 28 passed, +3)
 Sprint: 8
 Depends: TICKET-034
 Skills: —
@@ -38,3 +38,9 @@ Estimate: M
 
 ## Follow-ups
 - TICKET-037: конструктор промптов из того же drawer.
+
+## Итог выполнения
+- Дата: 2026-10-06.
+- Что сделано: `DrawerPanel` (правый drawer); `ChatSettingsDrawer` (название, провайдер с Pro-гейтом, окно контекста, тумблеры слоёв) и иконка настроек в строках сайдбара; `WorldEditDrawer` (полный набор полей мира) и иконка редактирования у миров в сайдбаре; chat-store `providers`/`loadProviders`/`updateChatSettings`; worlds-store `remove(id, force)`; WorldDetailView — модалка удаления с числом чатов и force-сценарием, обработка 409 (актуальное число).
+- Проверки: typecheck/lint/`vitest` 28 passed (+3).
+- Follow-ups: TICKET-037 — конструктор промптов из того же drawer.

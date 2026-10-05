@@ -8,6 +8,7 @@ import type {
   ChatMessage,
   LocationEvent,
   MemoryPin,
+  AiProvider,
   MessageOperation,
   MessageOperationStatus,
   MessageVariant,
@@ -44,6 +45,7 @@ export const useChatStore = defineStore('chat', () => {
   const variants = reactive<Record<number, MessageVariant[]>>({});
   const selectedVariant = reactive<Record<number, number>>({});
   const usage = ref<{ used: number; limit: number | null; plan: string } | null>(null);
+  const providers = ref<AiProvider[]>([]);
 
   let streamHandle: StreamHandle | null = null;
 
@@ -72,6 +74,35 @@ export const useChatStore = defineStore('chat', () => {
   async function loadMoreChats(): Promise<void> {
     if (chatsMeta.current_page < chatsMeta.last_page) {
       await loadChats(false, undefined, chatsMeta.current_page + 1);
+    }
+  }
+
+  /** Каталог включённых провайдеров для селектора (TICKET-027/035). */
+  async function loadProviders(): Promise<void> {
+    try {
+      const { data } = await api.get<{ data: AiProvider[] }>('/ai/providers');
+      providers.value = data.data;
+    } catch {
+      providers.value = [];
+    }
+  }
+
+  /** Настройки чата: название, провайдер, стратегия контекста (TICKET-035). */
+  async function updateChatSettings(payload: {
+    title?: string;
+    provider?: string | null;
+    context?: Record<string, unknown>;
+  }): Promise<void> {
+    if (!current.value) return;
+    try {
+      const { data } = await api.patch<{ data: Chat }>(`/chats/${current.value.id}`, payload);
+      current.value = data.data;
+      const index = chats.value.findIndex((item) => item.id === data.data.id);
+      if (index >= 0) chats.value[index] = data.data;
+      ui.toast('Чат обновлён', 'success');
+    } catch (error) {
+      ui.toast(apiErrorMessage(error), 'error');
+      throw error;
     }
   }
 
@@ -510,7 +541,7 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   return {
-    chats, chatsLoading, chatsError, chatsMeta, current, messages, messagesLoading, messagesError, streaming, queue, isStreaming,
+    chats, chatsLoading, chatsError, chatsMeta, current, messages, messagesLoading, messagesError, streaming, queue, isStreaming, providers,
     locationEvents, pins, summary, variants, selectedVariant, usage,
     loadChats, searchChats, openChat, loadMessages, sendMessage, stopGeneration,
     regenerate, editMessage, rateMessage, unrateMessage, deleteMessage, forkMessage,
@@ -518,6 +549,6 @@ export const useChatStore = defineStore('chat', () => {
     moveToLocation, loadLocationHistory, loadPins, addPin, deletePin, loadSummary, updateSummary,
     applyRealtimeCompletion, applyLocationChange, stopStream, finishStream, togglePin, deleteChat,
     operations, activeOperations, failedOperations, applyOperationUpdate, retryOperation, clearOperationTimers,
-    retryChats, loadMoreChats, retryMessages,
+    retryChats, loadMoreChats, retryMessages, loadProviders, updateChatSettings,
   };
 });

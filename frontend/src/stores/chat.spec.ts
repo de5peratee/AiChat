@@ -200,3 +200,36 @@ describe('chat store: надёжность списка (TICKET-033)', () => {
     expect(store.chats.map((chat) => chat.id)).toEqual([1, 2]);
   });
 });
+
+describe('chat store: настройки чата и провайдеры (TICKET-035)', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    vi.clearAllMocks();
+  });
+
+  it('updateChatSettings патчит чат и обновляет список', async () => {
+    mocks.patch.mockResolvedValue({ data: { data: { id: 1, title: 'Новое', provider: 'openrouter' } } });
+    const store = useChatStore();
+    store.current = { id: 1, title: 'Старое' } as never;
+    store.chats = [{ id: 1, title: 'Старое' }] as never;
+
+    await store.updateChatSettings({ title: 'Новое', provider: 'openrouter' });
+
+    expect(mocks.patch).toHaveBeenCalledWith('/chats/1', { title: 'Новое', provider: 'openrouter' });
+    expect(store.current?.title).toBe('Новое');
+    expect(store.chats[0].title).toBe('Новое');
+  });
+
+  it('loadProviders заполняет каталог и переживает ошибку', async () => {
+    mocks.get.mockResolvedValueOnce({
+      data: { data: [{ slug: 'fake', name: 'Fake', models: ['fake-model'], default_model: 'fake-model', is_default: true }] },
+    });
+    const store = useChatStore();
+    await store.loadProviders();
+    expect(store.providers[0].slug).toBe('fake');
+
+    mocks.get.mockRejectedValueOnce(new Error('down'));
+    await store.loadProviders();
+    expect(store.providers).toEqual([]);
+  });
+});

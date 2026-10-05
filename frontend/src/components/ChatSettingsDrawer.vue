@@ -1,0 +1,100 @@
+<script setup lang="ts">
+import { ref, watch } from 'vue';
+import DrawerPanel from '@/components/DrawerPanel.vue';
+import { useAuthStore } from '@/stores/auth';
+import { useChatStore } from '@/stores/chat';
+import type { Chat } from '@/api/types';
+
+const props = defineProps<{
+  open: boolean;
+  chat: Chat | null;
+}>();
+
+const emit = defineEmits<{
+  close: [];
+}>();
+
+const auth = useAuthStore();
+const store = useChatStore();
+
+const title = ref('');
+const provider = ref<string>('');
+const recentLimit = ref(15);
+const summaryEnabled = ref(true);
+const loreEnabled = ref(true);
+const pinsEnabled = ref(true);
+const saving = ref(false);
+
+watch(
+  () => [props.open, props.chat?.id],
+  () => {
+    if (!props.open || !props.chat) return;
+    title.value = props.chat.title;
+    provider.value = props.chat.provider ?? '';
+    const context = (props.chat as Chat & { settings?: { context?: Record<string, unknown> } }).settings?.context ?? {};
+    recentLimit.value = Number(context.recent_limit ?? store.current?.context_estimate ? recentLimit.value : recentLimit.value);
+    summaryEnabled.value = context.summary_enabled !== false;
+    loreEnabled.value = context.lore_enabled !== false;
+    pinsEnabled.value = context.pins_enabled !== false;
+    void store.loadProviders();
+  },
+  { immediate: true },
+);
+
+async function save(): Promise<void> {
+  if (!props.chat) return;
+  saving.value = true;
+  try {
+    await store.updateChatSettings({
+      title: title.value.trim(),
+      provider: provider.value === '' ? null : provider.value,
+      context: {
+        recent_limit: recentLimit.value,
+        summary_enabled: summaryEnabled.value,
+        lore_enabled: loreEnabled.value,
+        pins_enabled: pinsEnabled.value,
+      },
+    });
+    emit('close');
+  } finally {
+    saving.value = false;
+  }
+}
+</script>
+
+<template>
+  <DrawerPanel :open="open" title="Настройки чата" @close="emit('close')">
+    <div v-if="chat" class="space-y-4">
+      <label class="block text-sm">Название
+        <input v-model="title" class="input mt-1" maxlength="150" />
+      </label>
+
+      <label class="block text-sm">Провайдер
+        <select v-model="provider" class="input mt-1" :disabled="!auth.isPro">
+          <option value="">По умолчанию</option>
+          <option v-for="item in store.providers" :key="item.slug" :value="item.slug">
+            {{ item.name }}{{ item.is_default ? ' (базовый)' : '' }}
+          </option>
+        </select>
+        <span v-if="!auth.isPro" class="mt-1 block text-xs text-muted">
+          Смена провайдера доступна на Pro — на Free используется базовый.
+        </span>
+      </label>
+
+      <label class="block text-sm">Окно контекста: {{ recentLimit }} сообщений
+        <input v-model.number="recentLimit" type="range" min="4" max="40" step="1" class="mt-1 w-full" />
+        <span class="mt-1 block text-xs text-muted">Сколько последних сообщений уходит в промпт (не весь диалог).</span>
+      </label>
+
+      <div class="space-y-2 text-sm">
+        <label class="flex items-center gap-2"><input v-model="summaryEnabled" type="checkbox" /> Хроника (саммари)</label>
+        <label class="flex items-center gap-2"><input v-model="loreEnabled" type="checkbox" /> Факты мира (лор)</label>
+        <label class="flex items-center gap-2"><input v-model="pinsEnabled" type="checkbox" /> Пины-факты</label>
+      </div>
+
+      <button class="btn-primary w-full" :disabled="saving" @click="save">
+        {{ saving ? 'Сохраняем…' : 'Сохранить' }}
+      </button>
+    </div>
+  </DrawerPanel>
+</template>

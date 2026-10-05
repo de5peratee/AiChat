@@ -86,8 +86,8 @@ export const useWorldsStore = defineStore('worlds', () => {
     return data.data;
   }
 
-  async function remove(id: number): Promise<void> {
-    await api.delete(`/worlds/${id}`);
+  async function remove(id: number, force = false): Promise<void> {
+    await api.delete(`/worlds/${id}`, { params: force ? { force: 1 } : {} });
     items.value = items.value.filter((w) => w.id !== id);
   }
 

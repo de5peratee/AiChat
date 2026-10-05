@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronRight, Globe2, PanelLeftClose, PanelLeftOpen, Pin, Plus, Settings, Trash2, UserRound } from 'lucide-vue-next';
+import { ChevronRight, Globe2, PanelLeftClose, PanelLeftOpen, Pencil, Pin, Plus, Settings, Settings2, Trash2, UserRound } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useUiStore } from '@/stores/ui';
@@ -7,7 +7,9 @@ import { useChatStore } from '@/stores/chat';
 import { useWorldsStore } from '@/stores/worlds';
 import { useAuthStore } from '@/stores/auth';
 import { errorCode } from '@/api/client';
+import ChatSettingsDrawer from '@/components/ChatSettingsDrawer.vue';
 import ErrorState from '@/components/ErrorState.vue';
+import WorldEditDrawer from '@/components/WorldEditDrawer.vue';
 import LoadingSkeleton from '@/components/LoadingSkeleton.vue';
 import ModalDialog from '@/components/ModalDialog.vue';
 import type { Chat } from '@/api/types';
@@ -25,6 +27,8 @@ const newChatOpen = ref(false);
 const creating = ref(false);
 const deleteTarget = ref<Chat | null>(null);
 const deleting = ref(false);
+const settingsChat = ref<Chat | null>(null);
+const editWorld = ref<import('@/api/types').World | null>(null);
 
 /** В мобильном drawer сайдбар всегда развёрнут (сворачивание — только desktop) */
 const collapsed = computed(() => !props.forceExpanded && ui.sidebarCollapsed);
@@ -37,7 +41,7 @@ function isActiveChat(item: Chat): boolean {
 }
 
 onMounted(async () => {
-  await Promise.all([chat.loadChats(), worlds.load()]);
+  await Promise.all([chat.loadChats(), worlds.load(), chat.loadProviders()]);
 });
 
 async function createChatIn(worldId: number): Promise<void> {
@@ -146,6 +150,13 @@ function planLabel(): string {
                   <Pin class="h-3.5 w-3.5 shrink-0 fill-current text-accent" />
                   <span class="min-w-0 flex-1 truncate">{{ item.title }}</span>
                   <button
+                    class="shrink-0 text-muted opacity-0 transition group-hover:opacity-100 hover:text-accent"
+                    :aria-label="`Настройки чата ${item.title}`"
+                    @click.prevent.stop="settingsChat = item"
+                  >
+                    <Settings2 class="h-3.5 w-3.5" />
+                  </button>
+                  <button
                     class="shrink-0 text-muted opacity-0 transition group-hover:opacity-100 hover:text-ink"
                     :aria-label="`Открепить чат ${item.title}`"
                     @click.prevent.stop="togglePin(item)"
@@ -170,6 +181,13 @@ function planLabel(): string {
                 :class="isActiveChat(item) ? 'bg-accent/15 font-medium text-ink' : 'text-muted hover:bg-edge/40 hover:text-ink'"
               >
                 <span class="min-w-0 flex-1 truncate">{{ item.title }}</span>
+                <button
+                  class="shrink-0 text-muted opacity-0 transition group-hover:opacity-100 hover:text-accent"
+                  :aria-label="`Настройки чата ${item.title}`"
+                  @click.prevent.stop="settingsChat = item"
+                >
+                  <Settings2 class="h-3.5 w-3.5" />
+                </button>
                 <button
                   class="shrink-0 text-muted opacity-0 transition group-hover:opacity-100 hover:text-accent"
                   :aria-label="`Закрепить чат ${item.title}`"
@@ -203,6 +221,13 @@ function planLabel(): string {
                 {{ world.title.charAt(0) }}
               </span>
               <span class="min-w-0 flex-1 truncate">{{ world.title }}</span>
+              <button
+                class="shrink-0 text-muted opacity-0 transition group-hover:opacity-100 hover:text-accent"
+                :aria-label="`Редактировать мир ${world.title}`"
+                @click.prevent.stop="editWorld = world"
+              >
+                <Pencil class="h-3.5 w-3.5" />
+              </button>
             </RouterLink>
             <RouterLink to="/worlds" class="flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm text-accent transition hover:bg-edge/40">
               Все миры <ChevronRight class="h-3.5 w-3.5" />
@@ -289,5 +314,8 @@ function planLabel(): string {
         </button>
       </div>
     </ModalDialog>
+
+    <ChatSettingsDrawer :open="settingsChat !== null" :chat="settingsChat" @close="settingsChat = null" />
+    <WorldEditDrawer :open="editWorld !== null" :world="editWorld" @close="editWorld = null" />
   </aside>
 </template>

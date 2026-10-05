@@ -99,10 +99,29 @@ async function startChat(): Promise<void> {
   }
 }
 
-async function remove(): Promise<void> {
-  if (!window.confirm('Удалить мир? Чаты этого мира также будут удалены.')) return;
-  await worlds.remove(worldId.value);
-  await router.push('/worlds');
+const deleteOpen = ref(false);
+const deleting = ref(false);
+const deleteChatsCount = ref(0);
+
+function remove(): void {
+  deleteChatsCount.value = worldChats.value.length || (worlds.current?.chats_count ?? 0);
+  deleteOpen.value = true;
+}
+
+async function confirmRemove(): Promise<void> {
+  deleting.value = true;
+  try {
+    await worlds.remove(worldId.value, true);
+    ui.toast('Мир удалён', 'success');
+    deleteOpen.value = false;
+    await router.push('/worlds');
+  } catch (error) {
+    const payload = (error as { response?: { data?: { chats_count?: number } } }).response?.data;
+    if (payload?.chats_count) deleteChatsCount.value = payload.chats_count;
+    ui.toast(apiErrorMessage(error), 'error');
+  } finally {
+    deleting.value = false;
+  }
 }
 </script>
 
@@ -231,6 +250,21 @@ async function remove(): Promise<void> {
         </template>
       </div>
     </div>
+
+    <ModalDialog :open="deleteOpen" title="Удалить мир?" @close="deleteOpen = false">
+      <p v-if="deleteChatsCount > 0" class="text-sm text-rose-400">
+        В мире {{ deleteChatsCount }} чатов — они будут удалены вместе с миром (soft delete).
+      </p>
+      <p v-else class="text-sm text-muted">
+        Мир будет удалён вместе с персонажами, локациями и лором.
+      </p>
+      <div class="mt-4 flex justify-end gap-2">
+        <button class="btn-ghost" :disabled="deleting" @click="deleteOpen = false">Отмена</button>
+        <button class="btn-primary bg-rose-600 text-white hover:bg-rose-500" :disabled="deleting" @click="confirmRemove">
+          {{ deleting ? 'Удаляем…' : (deleteChatsCount > 0 ? 'Удалить вместе с чатами' : 'Удалить') }}
+        </button>
+      </div>
+    </ModalDialog>
 
     <ModalDialog :open="editOpen" title="Редактировать мир" @close="editOpen = false">
       <div class="space-y-3">
