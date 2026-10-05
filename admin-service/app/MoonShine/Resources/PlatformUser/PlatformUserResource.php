@@ -8,6 +8,8 @@ use App\Models\PlatformUser;
 use App\MoonShine\Resources\PlatformUser\Pages\PlatformUserDetailPage;
 use App\MoonShine\Resources\PlatformUser\Pages\PlatformUserIndexPage;
 use MoonShine\Laravel\Resources\ModelResource;
+use MoonShine\MenuManager\Attributes\Group;
+use MoonShine\MenuManager\Attributes\Order;
 use MoonShine\Support\Attributes\Icon;
 use MoonShine\Support\Enums\Action;
 use MoonShine\Support\ListOf;
@@ -18,6 +20,8 @@ use MoonShine\Support\ListOf;
  * @extends ModelResource<PlatformUser, PlatformUserIndexPage, null, PlatformUserDetailPage>
  */
 #[Icon('users')]
+#[Group('Платформа', 'server-stack')]
+#[Order(1)]
 final class PlatformUserResource extends ModelResource
 {
     protected string $model = PlatformUser::class;

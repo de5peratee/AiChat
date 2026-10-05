@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\MoonShine\Pages;
 
+use MoonShine\Laravel\MoonShineAuth;
 use MoonShine\Laravel\Pages\ProfilePage;
 use MoonShine\UI\Components\Heading;
 use MoonShine\UI\Components\Layout\Box;
@@ -17,12 +18,28 @@ use MoonShine\UI\Fields\Text;
 use MoonShine\UI\Fields\Url;
 
 /**
- * Кастомный профиль админа: имя, e-mail, аватар-ссылка и смена пароля.
- * Наследует ProfilePage — MoonShine ProfileController сам применит эти поля
- * (POST /admin/profile), пароль хэшируется cast'ом AdminUser.
+ * Кастомный профиль админа: служебная информация (роль, даты) + форма
+ * (имя, e-mail, аватар-ссылка, смена пароля). Наследует ProfilePage —
+ * MoonShine ProfileController сам применит эти поля (POST /admin/profile).
  */
 final class AdminProfilePage extends ProfilePage
 {
+    protected function components(): iterable
+    {
+        $user = MoonShineAuth::getGuard()->user() ?? MoonShineAuth::getModel();
+
+        return [
+            Box::make('Служебная информация', [
+                Heading::make('Роль: '.($user->moonshineUserRole?->name ?? 'Администратор')),
+                Heading::make('Доступ: полный'),
+                Heading::make('Создан: '.($user->created_at?->format('d.m.Y H:i') ?? '—')),
+                Heading::make('Изменён: '.($user->updated_at?->format('d.m.Y H:i') ?? '—')),
+            ]),
+            $this->getForm(),
+            ...$this->getPushedComponents(),
+        ];
+    }
+
     protected function fields(): iterable
     {
         return [

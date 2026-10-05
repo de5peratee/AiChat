@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\MoonShine\Resources\Report\Pages;
 
 use App\Models\ReportRecord;
+use App\MoonShine\Resources\PlatformUser\PlatformUserResource;
 use App\MoonShine\Resources\Report\ReportResource;
+use MoonShine\Laravel\Fields\Relationships\BelongsTo;
 use MoonShine\Laravel\Pages\Crud\IndexPage;
 use MoonShine\Support\Enums\Color;
 use MoonShine\Support\Enums\HttpMethod;
@@ -13,7 +15,6 @@ use MoonShine\Support\ListOf;
 use MoonShine\UI\Components\ActionButton;
 use MoonShine\UI\Fields\Date;
 use MoonShine\UI\Fields\ID;
-use MoonShine\UI\Fields\Number;
 use MoonShine\UI\Fields\Select;
 use MoonShine\UI\Fields\Text;
 
@@ -32,15 +33,14 @@ final class ReportIndexPage extends IndexPage
         return [
             ID::make()->sortable(),
 
-            Text::make('Объект', 'subject_type')
-                ->badge(fn (string $value): Color => match ($value) {
-                    'world' => Color::INFO,
-                    'chat' => Color::PRIMARY,
-                    'message' => Color::SECONDARY,
-                    default => Color::GRAY,
-                }),
+            Text::make('Объект', 'subject_label')->badge(Color::INFO),
 
-            Number::make('ID объекта', 'subject_id'),
+            BelongsTo::make(
+                'Автор жалобы',
+                'reporter',
+                formatted: static fn ($model): string => $model?->name ?? '—',
+                resource: PlatformUserResource::class,
+            ),
 
             Text::make('Причина', 'reason'),
 
@@ -71,6 +71,12 @@ final class ReportIndexPage extends IndexPage
     protected function buttons(): ListOf
     {
         return parent::buttons()->add(
+            ActionButton::make('Объект')
+                ->setUrl(fn (ReportRecord $item): string => $item->subject_url ?? '#')
+                ->canSee(fn (ReportRecord $item): bool => $item->subject_url !== null)
+                ->secondary()
+                ->icon('arrow-top-right-on-square'),
+
             ActionButton::make('Принять')
                 ->setUrl(fn (ReportRecord $item): string => route('admin.reports.approve', $item->getKey()))
                 ->withConfirm('Принять жалобу?', 'Контент будет скрыт, статус — «принята».', 'Принять', method: HttpMethod::POST)

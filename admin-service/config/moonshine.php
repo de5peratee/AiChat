@@ -25,20 +25,20 @@ use MoonShine\Laravel\Pages\LoginPage;
 
 return [
     'title' => env('MOONSHINE_TITLE', 'AI-Chat Admin'),
-    'logo' => '/vendor/moonshine/logo-small.svg',
-    'logo_small' => '/vendor/moonshine/logo-small.svg',
+    'logo' => '/img/logo.svg',
+    'logo_small' => '/img/logo-small.svg',
 
     'favicons' => [
-        'apple-touch' => '/vendor/moonshine/apple-touch-icon.png',
-        '32' => '/vendor/moonshine/favicon-32x32.png',
-        '16' => '/vendor/moonshine/favicon-16x16.png',
-        'safari-pinned-tab' => '/vendor/moonshine/safari-pinned-tab.svg',
+        'apple-touch' => '/img/favicon.svg',
+        '32' => '/img/favicon.svg',
+        '16' => '/img/favicon.svg',
+        'safari-pinned-tab' => '/img/favicon.svg',
     ],
 
     // Default flags
     'use_migrations' => true,
-    'use_notifications' => true,
-    'use_database_notifications' => true,
+    'use_notifications' => false,
+    'use_database_notifications' => false,
     'use_routes' => true,
     'use_profile' => true,
 

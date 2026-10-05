@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 final class CreditsLedgerRecord extends Model
 {
@@ -17,5 +18,11 @@ final class CreditsLedgerRecord extends Model
     protected function casts(): array
     {
         return ['created_at' => 'immutable_datetime'];
+    }
+
+    /** @return BelongsTo<PlatformUser, $this> */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(PlatformUser::class, 'user_id');
     }
 }

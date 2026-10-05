@@ -12,7 +12,7 @@ export interface Toast {
 
 export type ThemeMode = 'dark' | 'light';
 
-export type PaletteName = 'sky' | 'emerald' | 'amber' | 'rose' | 'cocoa' | 'sunny';
+export type PaletteName = 'sky' | 'emerald' | 'amber' | 'rose' | 'cocoa' | 'sunny' | 'mono';
 
 export interface PaletteOption {
   id: PaletteName;
@@ -29,6 +29,7 @@ export const PALETTES: PaletteOption[] = [
   { id: 'rose', label: 'Розовая', accent: '#e11d48', accent2: '#f43f5e' },
   { id: 'cocoa', label: 'Кофейная', accent: '#92400e', accent2: '#b45309' },
   { id: 'sunny', label: 'Солнечная', accent: '#ca8a04', accent2: '#facc15' },
+  { id: 'mono', label: 'Чёрно-белая', accent: '#171717', accent2: '#737373' },
 ];
 
 const THEME_KEY = 'aichat.theme';
@@ -52,6 +53,7 @@ export const useUiStore = defineStore('ui', () => {
   const sidebarCollapsed = ref(localStorage.getItem(SIDEBAR_KEY) === 'collapsed');
   const mobileSidebarOpen = ref(false);
   const commandPaletteOpen = ref(false);
+  const tourOpen = ref(false);
   const toasts = ref<Toast[]>([]);
   const ageGateOpen = ref(false);
   let ageGateRetry: (() => Promise<void>) | null = null;
@@ -86,6 +88,18 @@ export const useUiStore = defineStore('ui', () => {
     localStorage.setItem(SIDEBAR_KEY, sidebarCollapsed.value ? 'collapsed' : 'expanded');
   }
 
+  /** Обучающий тур по интерфейсу (кнопка в настройках, подсветка элементов). */
+  function startTour(): void {
+    mobileSidebarOpen.value = false;
+    commandPaletteOpen.value = false;
+    tourOpen.value = true;
+  }
+
+  function closeTour(): void {
+    tourOpen.value = false;
+    localStorage.setItem('aichat.tour.seen', '1');
+  }
+
   function toast(message: string, kind: ToastKind = 'info'): void {
     const id = ++toastSeq;
     toasts.value.push({ id, kind, message });
@@ -116,8 +130,8 @@ export const useUiStore = defineStore('ui', () => {
   }
 
   return {
-    theme, palette, sidebarCollapsed, mobileSidebarOpen, commandPaletteOpen, toasts, ageGateOpen,
-    applyTheme, setTheme, toggleTheme, applyPalette, setPalette, toggleSidebar, toast, dismissToast,
-    openAgeGate, acceptAgeGate, declineAgeGate,
+    theme, palette, sidebarCollapsed, mobileSidebarOpen, commandPaletteOpen, tourOpen, toasts, ageGateOpen,
+    applyTheme, setTheme, toggleTheme, applyPalette, setPalette, toggleSidebar, startTour, closeTour,
+    toast, dismissToast, openAgeGate, acceptAgeGate, declineAgeGate,
   };
 });

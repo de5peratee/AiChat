@@ -13,8 +13,8 @@ const chat = useChatStore();
 
 const isDesktop = useMediaQuery('(min-width: 1024px)');
 
-/** Тонкая полоса загрузки — общий индикатор подгрузки данных (см. DESIGN.md) */
-const loading = computed(() => worlds.loading || chat.chatsLoading || chat.messagesLoading);
+/** Тонкая полоса загрузки — общий индикатор подгрузки и генерации (см. DESIGN.md) */
+const loading = computed(() => worlds.loading || chat.chatsLoading || chat.messagesLoading || chat.isStreaming);
 
 // На десктопе мобильный drawer не нужен — закрываем, чтобы не оставался висеть
 watch(isDesktop, (desktop) => {

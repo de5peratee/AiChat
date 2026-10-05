@@ -50,6 +50,12 @@ return [
             'username' => env('DB_USERNAME', 'postgres'), 'password' => env('DB_PASSWORD', 'postgres'),
             'charset' => 'utf8', 'prefix' => '', 'search_path' => 'public', 'sslmode' => 'prefer',
         ],
+        'world_db' => [
+            'driver' => 'pgsql', 'host' => env('DB_HOST', 'postgres'), 'port' => env('DB_PORT', '5432'),
+            'database' => env('WORLD_DB_DATABASE', 'world_db'),
+            'username' => env('DB_USERNAME', 'postgres'), 'password' => env('DB_PASSWORD', 'postgres'),
+            'charset' => 'utf8', 'prefix' => '', 'search_path' => 'public', 'sslmode' => 'prefer',
+        ],
 
         'sqlite' => [
             'driver' => 'sqlite',

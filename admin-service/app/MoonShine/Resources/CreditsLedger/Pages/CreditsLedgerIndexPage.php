@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\MoonShine\Resources\CreditsLedger\Pages;
 
+use App\Models\PlatformUser;
 use App\MoonShine\Resources\CreditsLedger\CreditsLedgerResource;
+use App\MoonShine\Resources\PlatformUser\PlatformUserResource;
+use MoonShine\Laravel\Fields\Relationships\BelongsTo;
 use MoonShine\Laravel\Pages\Crud\IndexPage;
 use MoonShine\Support\Enums\Color;
 use MoonShine\UI\Fields\Date;
@@ -26,7 +29,13 @@ final class CreditsLedgerIndexPage extends IndexPage
     {
         return [
             ID::make()->sortable(),
-            Number::make('Пользователь', 'user_id'),
+
+            BelongsTo::make(
+                'Пользователь',
+                'user',
+                formatted: static fn (?PlatformUser $model): string => $model?->name ?? '—',
+                resource: PlatformUserResource::class,
+            ),
             Number::make('Δ', 'delta')->sortable(),
             Text::make('Причина', 'reason'),
             Text::make('Тип ссылки', 'ref_type'),

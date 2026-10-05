@@ -55,7 +55,7 @@ async function saveProfile(): Promise<void> {
       <h1 class="truncate text-sm font-semibold">Профиль</h1>
     </template>
 
-    <div class="mx-auto max-w-2xl space-y-5 overflow-y-auto p-4">
+    <div class="mx-auto h-full max-w-2xl space-y-5 overflow-y-auto p-4">
       <section class="card p-4">
         <div class="flex items-center gap-4">
           <div class="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-accent to-accent-2 text-xl font-semibold text-accent-ink">

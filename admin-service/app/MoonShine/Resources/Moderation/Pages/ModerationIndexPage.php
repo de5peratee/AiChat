@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\MoonShine\Resources\Moderation\Pages;
 
+use App\Models\ChatRecord;
+use App\MoonShine\Resources\Chat\ChatResource;
 use App\MoonShine\Resources\Moderation\ModerationResource;
+use MoonShine\Laravel\Fields\Relationships\BelongsTo;
 use MoonShine\Laravel\Pages\Crud\IndexPage;
 use MoonShine\Support\Enums\Color;
 use MoonShine\UI\Fields\Date;
@@ -27,8 +30,15 @@ final class ModerationIndexPage extends IndexPage
     {
         return [
             ID::make()->sortable(),
-            Number::make('Чат', 'chat_id'),
-            Number::make('Сообщение', 'message_id'),
+
+            BelongsTo::make(
+                'Чат',
+                'chat',
+                formatted: static fn (?ChatRecord $model): string => $model?->title ?? '—',
+                resource: ChatResource::class,
+            ),
+
+            Text::make('Сообщение', 'message_label'),
             Text::make('Флаг', 'flag')
                 ->badge(fn (string $value): Color => match ($value) {
                     'nsfw' => Color::ERROR,

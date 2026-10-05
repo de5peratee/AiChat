@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ChevronRight, Globe2, Moon, PanelLeftClose, PanelLeftOpen, Pin, Plus, Settings, Sparkles, Sun, UserRound } from 'lucide-vue-next';
+import { ChevronRight, Globe2, PanelLeftClose, PanelLeftOpen, Pin, Plus, Settings, Sparkles, UserRound } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useUiStore } from '@/stores/ui';
 import { useChatStore } from '@/stores/chat';
 import { useWorldsStore } from '@/stores/worlds';
@@ -9,6 +9,7 @@ import { useAuthStore } from '@/stores/auth';
 import { errorCode } from '@/api/client';
 import LoadingSkeleton from '@/components/LoadingSkeleton.vue';
 import ModalDialog from '@/components/ModalDialog.vue';
+import type { Chat } from '@/api/types';
 
 const props = withDefaults(defineProps<{ forceExpanded?: boolean }>(), { forceExpanded: false });
 
@@ -17,6 +18,7 @@ const chat = useChatStore();
 const worlds = useWorldsStore();
 const auth = useAuthStore();
 const router = useRouter();
+const route = useRoute();
 
 const newChatOpen = ref(false);
 const creating = ref(false);
@@ -26,6 +28,10 @@ const collapsed = computed(() => !props.forceExpanded && ui.sidebarCollapsed);
 
 const pinnedChats = computed(() => chat.chats.filter((c) => c.is_pinned));
 const recentChats = computed(() => chat.chats.filter((c) => !c.is_pinned));
+
+function isActiveChat(item: Chat): boolean {
+  return route.name === 'chat' && Number(route.params.id) === item.id;
+}
 
 onMounted(async () => {
   await Promise.all([chat.loadChats(), worlds.load()]);
@@ -50,6 +56,14 @@ async function createChatIn(worldId: number): Promise<void> {
   }
 }
 
+async function togglePin(item: Chat): Promise<void> {
+  try {
+    await chat.togglePin(item.id);
+  } catch {
+    ui.toast('Не удалось изменить закрепление.', 'error');
+  }
+}
+
 function planLabel(): string {
   return auth.user?.plan === 'pro' ? 'Pro' : 'Free';
 }
@@ -61,8 +75,9 @@ function planLabel(): string {
     :class="collapsed ? 'w-[72px]' : 'w-[280px]'"
     aria-label="Навигация"
   >
+    <!-- Бренд + сворачивание -->
     <div class="flex items-center gap-2 px-3 py-3" :class="collapsed ? 'flex-col' : ''">
-      <RouterLink to="/worlds" class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-accent to-accent-2 text-accent-ink shadow-glass" aria-label="AI-Chat RPG">
+      <RouterLink to="/worlds" class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-accent to-accent-2 text-accent-ink" aria-label="AI-Chat RPG">
         <Sparkles class="h-5 w-5" />
       </RouterLink>
       <template v-if="!collapsed">
@@ -72,7 +87,7 @@ function planLabel(): string {
       <button v-else class="text-muted transition hover:text-ink" aria-label="Развернуть сайдбар" @click="ui.toggleSidebar()"><PanelLeftOpen class="h-4 w-4" /></button>
     </div>
 
-    <div class="px-3">
+    <div class="px-3" data-tour="new-chat">
       <button class="btn-primary w-full" @click="newChatOpen = true">
         <Plus class="h-4 w-4" /><span v-if="!collapsed">Новый чат</span>
       </button>
@@ -80,46 +95,76 @@ function planLabel(): string {
 
     <nav class="mt-3 flex-1 space-y-4 overflow-y-auto px-3 pb-3">
       <template v-if="!collapsed">
-        <section v-if="pinnedChats.length">
-          <h3 class="px-1 pb-1 text-xs uppercase tracking-wide text-muted">Закреплённые</h3>
-          <RouterLink
-            v-for="item in pinnedChats"
-            :key="item.id"
-            :to="{ name: 'chat', params: { id: item.id } }"
-            class="block truncate rounded-lg px-2 py-1.5 text-sm hover:bg-edge/40"
-          >
-            <Pin class="mr-1 inline h-3.5 w-3.5 text-accent" />{{ item.title }}
-          </RouterLink>
-        </section>
+        <!-- Чаты -->
+        <section data-tour="chats" class="space-y-0.5">
+          <h3 class="flex items-center gap-1.5 px-1 pb-1 text-xs uppercase tracking-wide text-muted">
+            <Pin class="h-3 w-3" /> Чаты
+          </h3>
 
-        <section>
-          <h3 class="px-1 pb-1 text-xs uppercase tracking-wide text-muted">Последние чаты</h3>
           <LoadingSkeleton v-if="chat.chatsLoading && !chat.chats.length" :rows="4" variant="line" />
-          <p v-else-if="!recentChats.length" class="px-1 text-xs text-muted">Начните первый диалог — он появится здесь.</p>
-          <RouterLink
-            v-for="item in recentChats"
-            v-show="!chat.chatsLoading"
-            :key="item.id"
-            :to="{ name: 'chat', params: { id: item.id } }"
-            class="block truncate rounded-lg px-2 py-1.5 text-sm text-muted hover:bg-edge/40 hover:text-ink"
-          >
-            {{ item.title }}
-          </RouterLink>
+
+          <template v-else-if="!chat.chats.length">
+            <p class="px-1 text-xs text-muted">Начните первый диалог — он появится здесь.</p>
+          </template>
+
+          <template v-else>
+            <div v-if="pinnedChats.length" class="mb-1 space-y-0.5 rounded-xl bg-accent/5 p-1">
+              <RouterLink
+                v-for="item in pinnedChats"
+                :key="`pin-${item.id}`"
+                :to="{ name: 'chat', params: { id: item.id } }"
+                class="group flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition"
+                :class="isActiveChat(item) ? 'bg-accent/15 font-medium text-ink' : 'hover:bg-edge/40'"
+              >
+                <Pin class="h-3.5 w-3.5 shrink-0 fill-current text-accent" />
+                <span class="min-w-0 flex-1 truncate">{{ item.title }}</span>
+                <button
+                  class="shrink-0 text-muted opacity-0 transition group-hover:opacity-100 hover:text-ink"
+                  :aria-label="`Открепить чат ${item.title}`"
+                  @click.prevent.stop="togglePin(item)"
+                >
+                  <Pin class="h-3.5 w-3.5" />
+                </button>
+              </RouterLink>
+            </div>
+
+            <RouterLink
+              v-for="item in recentChats"
+              :key="item.id"
+              :to="{ name: 'chat', params: { id: item.id } }"
+              class="group flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition"
+              :class="isActiveChat(item) ? 'bg-accent/15 font-medium text-ink' : 'text-muted hover:bg-edge/40 hover:text-ink'"
+            >
+              <span class="min-w-0 flex-1 truncate">{{ item.title }}</span>
+              <button
+                class="shrink-0 text-muted opacity-0 transition group-hover:opacity-100 hover:text-accent"
+                :aria-label="`Закрепить чат ${item.title}`"
+                @click.prevent.stop="togglePin(item)"
+              >
+                <Pin class="h-3.5 w-3.5" />
+              </button>
+            </RouterLink>
+          </template>
         </section>
 
-        <section>
-          <h3 class="px-1 pb-1 text-xs uppercase tracking-wide text-muted">Мои миры</h3>
+        <!-- Миры -->
+        <section data-tour="worlds" class="space-y-0.5">
+          <h3 class="flex items-center gap-1.5 px-1 pb-1 text-xs uppercase tracking-wide text-muted">
+            <Globe2 class="h-3 w-3" /> Мои миры
+          </h3>
           <RouterLink
             v-for="world in worlds.items.slice(0, 6)"
             :key="world.id"
             :to="{ name: 'world-detail', params: { id: world.id } }"
-            class="block truncate rounded-lg px-2 py-1.5 text-sm text-muted hover:bg-edge/40 hover:text-ink"
+            class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-muted transition hover:bg-edge/40 hover:text-ink"
           >
-            <Globe2 class="mr-1 inline h-3.5 w-3.5 text-muted" />{{ world.title }}
+            <span class="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-gradient-to-br from-accent/20 to-accent-2/20 text-[10px] font-semibold uppercase text-accent">
+              {{ world.title.charAt(0) }}
+            </span>
+            <span class="min-w-0 flex-1 truncate">{{ world.title }}</span>
           </RouterLink>
-          <RouterLink to="/worlds" class="flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm text-accent transition hover:bg-edge/40">Все миры <ChevronRight class="h-3.5 w-3.5" /></RouterLink>
-          <RouterLink to="/profile" class="flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm text-muted transition hover:bg-edge/40 hover:text-ink">
-            <UserRound class="h-3.5 w-3.5" /> Профиль
+          <RouterLink to="/worlds" class="flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm text-accent transition hover:bg-edge/40">
+            Все миры <ChevronRight class="h-3.5 w-3.5" />
           </RouterLink>
         </section>
       </template>
@@ -131,28 +176,30 @@ function planLabel(): string {
       </template>
     </nav>
 
+    <!-- Профиль + настройки (тема переключается в топбаре) -->
     <div class="border-t border-edge p-3">
-      <div class="flex items-center gap-2" :class="collapsed ? 'flex-col' : ''">
+      <div v-if="!collapsed" class="flex items-center gap-2">
         <RouterLink
           to="/profile"
-          class="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-accent to-accent-2 text-xs text-accent-ink"
-          aria-label="Профиль"
+          data-tour="profile"
+          class="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-1 py-1 transition hover:bg-edge/40"
         >
-          <img v-if="auth.user?.avatar_url" :src="auth.user.avatar_url" alt="" class="h-full w-full object-cover" />
-          <template v-else>{{ auth.user?.name?.[0]?.toUpperCase() ?? '?' }}</template>
+          <span class="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-accent to-accent-2 text-xs font-semibold text-accent-ink">
+            <img v-if="auth.user?.avatar_url" :src="auth.user.avatar_url" alt="" class="h-full w-full object-cover" />
+            <template v-else>{{ auth.user?.name?.[0]?.toUpperCase() ?? '?' }}</template>
+          </span>
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-sm">{{ auth.user?.name }}</span>
+            <span class="block text-xs text-muted">{{ planLabel() }}</span>
+          </span>
         </RouterLink>
-        <template v-if="!collapsed">
-          <RouterLink to="/profile" class="min-w-0 flex-1 rounded-lg px-1 py-0.5 transition hover:bg-edge/40">
-            <p class="truncate text-sm">{{ auth.user?.name }}</p>
-            <p class="text-xs text-muted">{{ planLabel() }}</p>
-          </RouterLink>
-          <RouterLink to="/settings" class="text-muted transition hover:text-ink" aria-label="Настройки"><Settings class="h-4 w-4" /></RouterLink>
-          <button class="text-muted transition hover:text-ink" :aria-label="ui.theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'" @click="ui.toggleTheme()">
-            <Sun v-if="ui.theme === 'dark'" class="h-4 w-4" />
-            <Moon v-else class="h-4 w-4" />
-          </button>
-        </template>
+        <RouterLink to="/settings" data-tour="settings" class="text-muted transition hover:text-ink" aria-label="Настройки"><Settings class="h-4 w-4" /></RouterLink>
       </div>
+
+      <RouterLink v-else to="/profile" class="mx-auto grid h-8 w-8 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-accent to-accent-2 text-xs font-semibold text-accent-ink" aria-label="Профиль">
+        <img v-if="auth.user?.avatar_url" :src="auth.user.avatar_url" alt="" class="h-full w-full object-cover" />
+        <template v-else>{{ auth.user?.name?.[0]?.toUpperCase() ?? '?' }}</template>
+      </RouterLink>
     </div>
 
     <ModalDialog :open="newChatOpen" title="В каком мире начать?" @close="newChatOpen = false">

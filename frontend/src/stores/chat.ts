@@ -159,13 +159,22 @@ export const useChatStore = defineStore('chat', () => {
     });
   }
 
+  async function togglePin(id: number): Promise<void> {
+    const { data } = await api.post<{ data: { is_pinned: boolean } }>(`/chats/${id}/pin`);
+    const pinned = data.data.is_pinned;
+    const index = chats.value.findIndex((c) => c.id === id);
+    if (index !== -1) chats.value[index] = { ...chats.value[index], is_pinned: pinned };
+    if (current.value?.id === id) current.value = { ...current.value, is_pinned: pinned };
+    ui.toast(pinned ? 'Чат закреплён' : 'Чат откреплён', 'success');
+  }
+
   async function finishStream(clientMessageId: string): Promise<void> {
     if (streaming.value?.clientMessageId !== clientMessageId) return;
     streamHandle?.close();
     streamHandle = null;
     streaming.value = null;
     if (current.value) await loadMessages(current.value.id);
-    await loadUsage();
+    await Promise.all([loadUsage(), loadChats()]);
     await flushQueue();
   }
 
@@ -305,6 +314,7 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   function applyRealtimeCompletion(message: ChatMessage): void {
+    void loadChats();
     if (!current.value || message.chat_id !== current.value.id) return;
     if (streaming.value) return; // SSE уже рисует — не дублируем
     void loadMessages(current.value.id);
@@ -329,6 +339,6 @@ export const useChatStore = defineStore('chat', () => {
     regenerate, editMessage, rateMessage, unrateMessage, deleteMessage, forkMessage,
     loadVariants, selectVariant, displayedVariant, exportChat, importChat, shareChat,
     moveToLocation, loadLocationHistory, loadPins, addPin, deletePin, loadSummary, updateSummary,
-    applyRealtimeCompletion, applyLocationChange, stopStream, finishStream,
+    applyRealtimeCompletion, applyLocationChange, stopStream, finishStream, togglePin,
   };
 });

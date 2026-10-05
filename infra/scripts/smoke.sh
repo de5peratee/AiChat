@@ -27,6 +27,7 @@ CSRF=$(curl -s -c "$ADMIN_JAR" -m 10 "$ADMIN/admin/login" | grep -o 'name="_toke
 check "admin login" "302" "$(curl -s -b "$ADMIN_JAR" -c "$ADMIN_JAR" -o /dev/null -w '%{http_code}' -m 10 -X POST "$ADMIN/admin/authenticate" --data-urlencode "_token=$CSRF" --data-urlencode "username=admin@demo.local" --data-urlencode "password=password123")"
 check "admin dashboard" "200" "$(curl -s -b "$ADMIN_JAR" -o /dev/null -w '%{http_code}' -m 10 "$ADMIN/admin")"
 check "admin reports resource" "200" "$(curl -s -b "$ADMIN_JAR" -o /dev/null -w '%{http_code}' -m 10 "$ADMIN/admin/resource/reports/index")"
+check "admin chats resource" "200" "$(curl -s -b "$ADMIN_JAR" -o /dev/null -w '%{http_code}' -m 10 "$ADMIN/admin/resource/chats/index")"
 check "admin profile page" "200" "$(curl -s -b "$ADMIN_JAR" -o /dev/null -w '%{http_code}' -m 10 "$ADMIN/admin/page/admin-profile-page")"
 rm -f "$ADMIN_JAR"
 

@@ -7,6 +7,8 @@ namespace App\MoonShine\Resources\AiRequest;
 use App\Models\AiRequestRecord;
 use App\MoonShine\Resources\AiRequest\Pages\AiRequestIndexPage;
 use MoonShine\Laravel\Resources\ModelResource;
+use MoonShine\MenuManager\Attributes\Group;
+use MoonShine\MenuManager\Attributes\Order;
 use MoonShine\Support\Attributes\Icon;
 use MoonShine\Support\Enums\Action;
 use MoonShine\Support\ListOf;
@@ -17,6 +19,8 @@ use MoonShine\Support\ListOf;
  * @extends ModelResource<AiRequestRecord, AiRequestIndexPage, null, null>
  */
 #[Icon('cpu-chip')]
+#[Group('Платформа', 'server-stack')]
+#[Order(2)]
 final class AiRequestResource extends ModelResource
 {
     protected string $model = AiRequestRecord::class;

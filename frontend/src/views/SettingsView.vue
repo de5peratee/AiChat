@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, KeyRound, Moon, Palette, Sun } from 'lucide-vue-next';
+import { Check, Compass, KeyRound, Moon, Palette, Play, Sun } from 'lucide-vue-next';
 import { onMounted, ref } from 'vue';
 import AppShell from '@/components/AppShell.vue';
 import EmptyState from '@/components/EmptyState.vue';
@@ -56,7 +56,7 @@ async function addPersona(): Promise<void> {
       <h1 class="truncate text-sm font-semibold">Настройки</h1>
     </template>
 
-    <div class="mx-auto max-w-2xl space-y-5 overflow-y-auto p-4">
+    <div class="mx-auto h-full max-w-2xl space-y-5 overflow-y-auto p-4">
       <section class="card p-4">
         <h2 class="font-semibold">Профиль</h2>
         <label class="mt-3 block text-sm">Имя
@@ -133,6 +133,12 @@ async function addPersona(): Promise<void> {
           <textarea v-model="newPersonaDetails" class="input min-h-16" maxlength="2000" placeholder="Кто вы: характер, стиль, бэкстори" aria-label="Описание персоны" />
           <button class="btn-primary" @click="addPersona">Добавить персону</button>
         </div>
+      </section>
+
+      <section class="card p-4">
+        <h2 class="flex items-center gap-2 font-semibold"><Compass class="h-4 w-4 text-accent" /> Туториал</h2>
+        <p class="mt-1 text-sm text-muted">Короткая экскурсия с подсветкой: где чаты, миры, поиск, тема, профиль и настройки.</p>
+        <button class="btn-primary mt-3" @click="ui.startTour()"><Play class="h-4 w-4" /> Запустить туториал</button>
       </section>
 
       <section class="card p-4">

@@ -7,6 +7,8 @@ namespace App\MoonShine\Resources\CreditsLedger;
 use App\Models\CreditsLedgerRecord;
 use App\MoonShine\Resources\CreditsLedger\Pages\CreditsLedgerIndexPage;
 use MoonShine\Laravel\Resources\ModelResource;
+use MoonShine\MenuManager\Attributes\Group;
+use MoonShine\MenuManager\Attributes\Order;
 use MoonShine\Support\Attributes\Icon;
 use MoonShine\Support\Enums\Action;
 use MoonShine\Support\ListOf;
@@ -17,6 +19,8 @@ use MoonShine\Support\ListOf;
  * @extends ModelResource<CreditsLedgerRecord, CreditsLedgerIndexPage, null, null>
  */
 #[Icon('banknotes')]
+#[Group('Платформа', 'server-stack')]
+#[Order(3)]
 final class CreditsLedgerResource extends ModelResource
 {
     protected string $model = CreditsLedgerRecord::class;

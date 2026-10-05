@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDown, Brain, Download, Globe2, Link2, MapPin, Sparkles } from 'lucide-vue-next';
+import { ArrowDown, Brain, Download, Globe2, Link2, MapPin, Pin, Sparkles } from 'lucide-vue-next';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppShell from '@/components/AppShell.vue';
@@ -154,6 +154,15 @@ async function copyShare(): Promise<void> {
 async function send(content: string): Promise<void> {
   await chat.sendMessage(content);
 }
+
+async function togglePinChat(): Promise<void> {
+  if (!chat.current) return;
+  try {
+    await chat.togglePin(chat.current.id);
+  } catch {
+    ui.toast('Не удалось изменить закрепление.', 'error');
+  }
+}
 </script>
 
 <template>
@@ -181,6 +190,9 @@ async function send(content: string): Promise<void> {
             <span v-if="contextTokens / contextLimit > 0.8">скоро саммари</span>
           </div>
           <span v-if="chat.usage?.limit" class="chip hidden text-xs sm:inline-flex">{{ chat.usage.used }}/{{ chat.usage.limit }} сегодня</span>
+          <button class="btn-ghost px-2 py-1 text-xs" :aria-label="chat.current?.is_pinned ? 'Открепить чат' : 'Закрепить чат'" :title="chat.current?.is_pinned ? 'Открепить' : 'Закрепить'" @click="chat.current && togglePinChat()">
+            <Pin class="h-3.5 w-3.5" :class="chat.current?.is_pinned ? 'fill-current text-accent' : ''" />
+          </button>
           <button class="btn-ghost ml-auto px-2 py-1 text-xs" @click="openShare"><Link2 class="h-3.5 w-3.5" /> Share</button>
           <button class="btn-ghost px-2 py-1 text-xs" @click="chat.exportChat()"><Download class="h-3.5 w-3.5" /> Экспорт</button>
           <button class="btn-ghost px-2 py-1 text-xs" @click="memoryOpen = true"><Brain class="h-3.5 w-3.5" /> Память</button>
@@ -225,13 +237,18 @@ async function send(content: string): Promise<void> {
             />
           </template>
 
-          <article v-if="chat.streaming" class="flex flex-col items-start">
+          <article v-if="chat.streaming" class="flex flex-col items-start animate-fade-up">
             <div class="max-w-[75%] rounded-2xl border border-edge bg-surface px-4 py-3">
-              <div class="prose-chat">
+              <div v-if="!chat.streaming.text" class="typing-dots py-0.5" aria-label="ИИ печатает">
+                <span class="typing-dot" />
+                <span class="typing-dot" />
+                <span class="typing-dot" />
+              </div>
+              <div v-else class="prose-chat">
                 {{ chat.streaming.text }}<span class="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-accent align-middle" />
               </div>
             </div>
-            <p class="mt-1 text-xs text-muted">печатает…</p>
+            <p class="mt-1 text-xs text-muted">{{ chat.streaming.text ? 'печатает…' : 'ИИ думает над ответом…' }}</p>
           </article>
 
           <div v-if="quickReplies.length" class="flex flex-wrap gap-2 pt-2">
@@ -241,7 +258,7 @@ async function send(content: string): Promise<void> {
 
         <button
           v-if="showDownButton"
-          class="absolute bottom-28 left-1/2 -translate-x-1/2 rounded-full border border-edge bg-surface px-3 py-1 text-xs shadow-lg"
+          class="absolute bottom-28 left-1/2 -translate-x-1/2 rounded-full border border-edge bg-surface/95 px-3 py-1 text-xs"
           @click="scrollToBottom"
         >
           <ArrowDown class="mr-1 inline h-3.5 w-3.5" />вниз

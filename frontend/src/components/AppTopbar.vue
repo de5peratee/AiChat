@@ -16,10 +16,10 @@ const chat = useChatStore();
     <span v-if="chat.isStreaming" class="hidden items-center gap-1.5 text-xs text-accent sm:flex">
       <span class="h-2 w-2 animate-pulse rounded-full bg-accent" /> генерация…
     </span>
-    <button class="btn-ghost px-2 py-1 text-xs" @click="ui.commandPaletteOpen = true">
+    <button class="btn-ghost px-2 py-1 text-xs" data-tour="search" @click="ui.commandPaletteOpen = true">
       <Search class="h-3.5 w-3.5" /> Поиск <kbd class="ml-1 rounded border border-edge px-1">Ctrl K</kbd>
     </button>
-    <button class="btn-ghost px-2 py-1" :aria-label="ui.theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'" @click="ui.toggleTheme()">
+    <button class="btn-ghost px-2 py-1" data-tour="theme" :aria-label="ui.theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'" @click="ui.toggleTheme()">
       <Sun v-if="ui.theme === 'dark'" class="h-4 w-4" />
       <Moon v-else class="h-4 w-4" />
     </button>

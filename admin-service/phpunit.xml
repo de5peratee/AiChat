@@ -32,6 +32,7 @@
         <env name="CHAT_DB_DATABASE" value="chat_db_test"/>
         <env name="AI_DB_DATABASE" value="ai_db_test"/>
         <env name="AUTH_DB_DATABASE" value="auth_db_test"/>
+        <env name="WORLD_DB_DATABASE" value="world_db_test"/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

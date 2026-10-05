@@ -36,7 +36,9 @@
   | `rose` | Розовая | `#e11d48` → `#f43f5e` |
   | `cocoa` | Кофейная | `#92400e` → `#b45309` |
   | `sunny` | Солнечная | `#ca8a04` → `#facc15` |
+  | `mono` | Чёрно-белая | `#171717` → `#737373` |
 
+- Обучающий тур (`TourOverlay.vue`): пошаговая подсветка элементов с атрибутом `data-tour`, запуск из Настроек; тёмный оверлей + spotlight (`box-shadow`).
 - Реализация: `src/styles/main.css` (`:root` + `[data-palette='…']` + тёмные `.dark[data-palette='…']` переопределяют
   `--accent/--accent-2/--glow-*`), `src/stores/ui.ts` (`PALETTES`, `palette`, `setPalette`, `applyPalette`).
 - Правила: новая палитра обязана сохранять контраст ≥4.5:1 на `.btn-primary` (белый текст) и светлую/тёмную целостность;

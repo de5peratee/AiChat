@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 40" fill="none">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2563eb"/>
+      <stop offset="1" stop-color="#0ea5e9"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="4" width="32" height="32" rx="9" fill="url(#g)"/>
+  <path d="M18 11l1.9 5.4 5.4 1.9-5.4 1.9L18 25.6l-1.9-5.4-5.4-1.9 5.4-1.9L18 11z" fill="#fff"/>
+  <text x="42" y="26" font-family="Inter, Manrope, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0f172a">AI-Chat</text>
+</svg>

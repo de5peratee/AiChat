@@ -7,6 +7,8 @@ namespace App\MoonShine\Resources\Moderation;
 use App\Models\ModerationRecord;
 use App\MoonShine\Resources\Moderation\Pages\ModerationIndexPage;
 use MoonShine\Laravel\Resources\ModelResource;
+use MoonShine\MenuManager\Attributes\Group;
+use MoonShine\MenuManager\Attributes\Order;
 use MoonShine\Support\Attributes\Icon;
 use MoonShine\Support\Enums\Action;
 use MoonShine\Support\ListOf;
@@ -17,6 +19,8 @@ use MoonShine\Support\ListOf;
  * @extends ModelResource<ModerationRecord, ModerationIndexPage, null, null>
  */
 #[Icon('shield-exclamation')]
+#[Group('Модерация', 'shield-check')]
+#[Order(2)]
 final class ModerationResource extends ModelResource
 {
     protected string $model = ModerationRecord::class;

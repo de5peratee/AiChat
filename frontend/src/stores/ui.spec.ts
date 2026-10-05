@@ -21,9 +21,20 @@ describe('ui store: тема, палитры и сайдбар', () => {
     expect(localStorage.getItem('aichat.palette')).toBe('sky');
   });
 
-  it('набор палитр содержит расширенные цвета (коричневый, жёлтый)', () => {
-    expect(PALETTES.map((p) => p.id)).toEqual(['sky', 'emerald', 'amber', 'rose', 'cocoa', 'sunny']);
+  it('набор палитр содержит расширенные цвета (коричневый, жёлтый, ч/б)', () => {
+    expect(PALETTES.map((p) => p.id)).toEqual(['sky', 'emerald', 'amber', 'rose', 'cocoa', 'sunny', 'mono']);
     expect(PALETTES.every((p) => p.label.length > 0 && p.accent.startsWith('#'))).toBe(true);
+  });
+
+  it('туториал открывается и закрывается с сохранением флага', () => {
+    const ui = useUiStore();
+
+    expect(ui.tourOpen).toBe(false);
+    ui.startTour();
+    expect(ui.tourOpen).toBe(true);
+    ui.closeTour();
+    expect(ui.tourOpen).toBe(false);
+    expect(localStorage.getItem('aichat.tour.seen')).toBe('1');
   });
 
   it('setPalette переключает каждую палитру и персистит значение', () => {

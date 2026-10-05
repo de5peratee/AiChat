@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\MoonShine\Resources\AiRequest\Pages;
 
+use App\Models\ChatRecord;
 use App\MoonShine\Resources\AiRequest\AiRequestResource;
+use App\MoonShine\Resources\Chat\ChatResource;
+use MoonShine\Laravel\Fields\Relationships\BelongsTo;
 use MoonShine\Laravel\Pages\Crud\IndexPage;
 use MoonShine\Support\Enums\Color;
 use MoonShine\UI\Fields\Date;
@@ -27,7 +30,13 @@ final class AiRequestIndexPage extends IndexPage
     {
         return [
             ID::make()->sortable(),
-            Number::make('Чат', 'chat_id'),
+
+            BelongsTo::make(
+                'Чат',
+                'chat',
+                formatted: static fn (?ChatRecord $model): string => $model?->title ?? '—',
+                resource: ChatResource::class,
+            ),
             Text::make('Провайдер', 'provider')
                 ->badge(fn (string $value): Color => $value === 'fake' ? Color::GRAY : Color::PRIMARY),
             Text::make('Модель', 'model'),

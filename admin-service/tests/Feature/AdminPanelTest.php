@@ -10,6 +10,7 @@ use App\Models\CreditsLedgerRecord;
 use App\Models\ModerationRecord;
 use App\Models\PlatformUser;
 use App\Models\ReportRecord;
+use App\Models\WorldRecord;
 use App\Services\ReportModerator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -121,10 +122,45 @@ final class AdminPanelTest extends TestCase
         $this->seed();
         $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
 
-        foreach (['reports', 'moderations', 'ai-requests', 'credits', 'users'] as $resource) {
+        foreach (['reports', 'moderations', 'chats', 'worlds', 'ai-requests', 'credits', 'users'] as $resource) {
             $this->actingAs($admin, 'moonshine')
                 ->get("/admin/resource/{$resource}/index")
                 ->assertOk();
+        }
+    }
+
+    public function test_report_subject_label_and_url_resolve_cross_db(): void
+    {
+        $this->seed();
+        $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
+
+        $world = WorldRecord::query()->create([
+            'owner_id' => 1,
+            'title' => 'Тестовый мир '.uniqid(),
+            'genre' => 'fantasy',
+            'description' => 'Мир для проверки связей.',
+            'system_prompt' => 'Ты — мастер.',
+        ]);
+
+        $report = ReportRecord::query()->create([
+            'reporter_id' => 1,
+            'subject_type' => 'world',
+            'subject_id' => $world->getKey(),
+            'reason' => 'spam',
+        ]);
+
+        try {
+            $this->assertSame($world->title, $report->subject_label);
+            $this->assertNotNull($report->subject_url);
+            $this->assertStringContainsString('/admin/resource/worlds/detail/', (string) $report->subject_url);
+
+            $this->actingAs($admin, 'moonshine')
+                ->get('/admin/resource/reports/index')
+                ->assertOk()
+                ->assertSee($world->title);
+        } finally {
+            $report->delete();
+            $world->delete();
         }
     }
 
