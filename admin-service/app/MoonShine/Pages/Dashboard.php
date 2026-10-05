@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\MoonShine\Pages;
 
 use App\MoonShine\Components\HealthSummary;
-use App\MoonShine\Components\InfoList;
 use App\MoonShine\Components\RecentActivity;
 use App\MoonShine\Components\StatCard;
 use App\Services\DashboardStats;
@@ -26,7 +25,7 @@ use MoonShine\UI\Components\Layout\Flex;
 #[SkipMenu]
 class Dashboard extends Page
 {
-    private const CHART_HEIGHT = 240;
+    private const CHART_HEIGHT = 260;
 
     /**
      * @return array<string, string>
@@ -101,7 +100,7 @@ class Dashboard extends Page
                         true,
                         $link('users'),
                     )->columnSpan(4),
-                ]),
+                ])->withoutSpace()->class('gap-6'),
             ]),
 
             Box::make('Активность, 14 дней', [
@@ -112,21 +111,21 @@ class Dashboard extends Page
                             SeriesItem::make('С ошибкой', $stats['chart_ai_error'])->color('#ef4444'),
                         ])
                         ->height(self::CHART_HEIGHT)
-                        ->columnSpan(6),
+                        ->columnSpan(12),
 
                     LineChartMetric::make('Сообщения в чатах')
                         ->series([
                             SeriesItem::make('Сообщения', $stats['chart_messages'])->color('#0ea5e9')->area(),
                         ])
                         ->height(self::CHART_HEIGHT)
-                        ->columnSpan(6),
+                        ->columnSpan(12),
 
                     LineChartMetric::make('Регистрации')
                         ->series([
                             SeriesItem::make('Новые пользователи', $stats['chart_registrations'])->color('#16a34a')->column(),
                         ])
                         ->height(self::CHART_HEIGHT)
-                        ->columnSpan(6),
+                        ->columnSpan(12),
 
                     LineChartMetric::make('Токены (вход/выход)')
                         ->series([
@@ -134,7 +133,7 @@ class Dashboard extends Page
                             SeriesItem::make('Выход', $stats['chart_tokens_out'])->color('#f59e0b'),
                         ])
                         ->height(self::CHART_HEIGHT)
-                        ->columnSpan(6),
+                        ->columnSpan(12),
                 ]),
             ]),
 
@@ -150,16 +149,6 @@ class Dashboard extends Page
                         ->height(self::CHART_HEIGHT)
                         ->columnSpan(6),
                 ]),
-            ]),
-
-            Box::make('Топ миров по чатам', [
-                InfoList::make('Топ миров по чатам', collect($stats['top_worlds'])
-                    ->map(fn (int $count, string $title): array => [
-                        'label' => $title,
-                        'value' => $count.' '.($count === 1 ? 'чат' : 'чатов'),
-                    ])
-                    ->values()
-                    ->all() ?: [['label' => 'Пока нет миров', 'value' => '—']]),
             ]),
 
             Box::make('Состояние системы', [

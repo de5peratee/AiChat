@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\MoonShine\Layouts;
 
 use App\Models\AdminUser;
-use App\MoonShine\Components\QuickActions;
 use App\MoonShine\Pages\HealthPage;
 use App\MoonShine\Pages\SystemInfoPage;
 use App\MoonShine\Resources\Activity\ActivityResource;
@@ -39,14 +38,6 @@ final class MoonShineLayout extends AppLayout
     {
         return [
             ...parent::assets(),
-        ];
-    }
-
-    /** Быстрые действия в сайдбаре (ADMIN.md §Quick Actions). */
-    protected function sidebarSlot(): array
-    {
-        return [
-            QuickActions::make(),
         ];
     }
 

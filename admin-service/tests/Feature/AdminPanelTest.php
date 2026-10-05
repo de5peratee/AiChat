@@ -136,7 +136,7 @@ final class AdminPanelTest extends TestCase
             ->assertSee('Открытые жалобы')
             ->assertSee('Последние действия')
             ->assertSee('Состояние системы')
-            ->assertSee('Разделы');
+            ->assertSee('Активность, 14 дней');
     }
 
     public function test_admin_resources_index_pages_render(): void
@@ -366,7 +366,6 @@ final class AdminPanelTest extends TestCase
             ->assertSee('Регистрации')
             ->assertSee('Жалобы по статусам')
             ->assertSee('Тарифы пользователей')
-            ->assertSee('Топ миров по чатам')
             ->assertSee('moonshine-apexcharts');
     }
 
@@ -496,7 +495,7 @@ final class AdminPanelTest extends TestCase
                 ->get('/admin')
                 ->assertOk()
                 ->assertDontSee('Администраторы')
-                ->assertDontSee('Обслуживание');
+                ->assertSee('Жалобы');
 
             $this->actingAs($moderator, 'moonshine')
                 ->get('/admin/resource/reports/index')
