@@ -21,6 +21,7 @@ final class UpdateChatRequest extends FormRequest
             'settings' => ['sometimes', 'nullable', 'array'],
             'prompt_template_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'model' => ['sometimes', 'string', 'max:60'],
+            'provider' => ['sometimes', 'nullable', 'string', 'max:40'],
             'is_pinned' => ['sometimes', 'boolean'],
             'is_archived' => ['sometimes', 'boolean'],
         ];

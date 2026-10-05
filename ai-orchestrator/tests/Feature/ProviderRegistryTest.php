@@ -245,4 +245,59 @@ final class ProviderRegistryTest extends TestCase
 
         $this->assertStringNotContainsString('sk-hidden-key', (string) $response->getContent());
     }
+
+    public function test_available_endpoints_expose_only_enabled_and_hide_secrets(): void
+    {
+        $this->provider(['slug' => 'enabled-one']);
+        $this->provider([
+            'slug' => 'disabled-one',
+            'is_enabled' => false,
+            'is_default' => false,
+            'api_key_encrypted' => 'super-secret-token',
+        ]);
+
+        $internal = $this->withHeaders($this->internal())
+            ->getJson('/api/v1/internal/providers/available')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.slug', 'enabled-one');
+
+        $this->assertArrayNotHasKey('has_api_key', (array) $internal->json('data.0'));
+        $this->assertStringNotContainsString('super-secret-token', (string) $internal->getContent());
+
+        $this->getJson('/api/v1/ai/providers')
+            ->assertOk()
+            ->assertJsonPath('data.0.slug', 'enabled-one');
+    }
+
+    public function test_llm_once_routes_to_selected_provider_and_falls_back_to_default(): void
+    {
+        $this->provider(['slug' => 'fake-default']);
+        $this->provider([
+            'slug' => 'openrouter',
+            'name' => 'OpenRouter',
+            'driver' => 'openai_compatible',
+            'base_url' => 'https://openrouter.ai/api/v1',
+            'api_key_encrypted' => 'sk-or-key',
+            'is_default' => false,
+        ]);
+
+        Http::fake(['openrouter.ai/*' => Http::response(['choices' => [['message' => ['content' => 'or']]]], 200)]);
+
+        $this->withHeaders($this->internal())->postJson('/api/v1/internal/llm/once', [
+            'messages' => [['role' => 'user', 'content' => 'hi']],
+            'provider' => 'openrouter',
+        ])->assertOk()
+            ->assertJsonPath('data.provider', 'openrouter')
+            ->assertJsonPath('data.content', 'or');
+
+        Http::assertSent(fn ($request): bool => str_contains($request->url(), 'openrouter.ai'));
+
+        // Выключенный/неизвестный slug → дефолт (fake), чат не ломается
+        $this->withHeaders($this->internal())->postJson('/api/v1/internal/llm/once', [
+            'messages' => [['role' => 'user', 'content' => 'hi']],
+            'provider' => 'removed-provider',
+        ])->assertOk()
+            ->assertJsonPath('data.provider', 'fake');
+    }
 }

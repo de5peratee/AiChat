@@ -1,7 +1,7 @@
 # TICKET-027 — Выбор провайдера пользователем + сброс на дефолт
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, тесты: ai 45, chat 83, gateway 26)
 Sprint: 5
 Depends: TICKET-025
 Skills: laravel-specialist, clean-code
@@ -45,3 +45,9 @@ Estimate: M
 
 ## Follow-ups
 - TICKET-031: гейтинг провайдеров по плану (free/pro).
+
+## Итог выполнения
+- Дата: 2026-10-06.
+- Что сделано: `GET /internal/providers/available` + публичный `GET /ai/providers` (только включённые, без секретов); `provider` в payload LLM-ручек и `LlmService::withProvider` с фолбэком на дефолт; chat-service: `AiProviderCatalog` (кеш 60 c), `PATCH /chats/{id}` принимает `provider` (422 для недоступного) и хранит в `settings.provider`; генерация передаёт slug в LLM; выключенный провайдер сбрасывается на дефолт перед генерацией; `ChatResource` отдаёт `provider` (эффективный) и `provider_reset`.
+- Проверки: ai-orchestrator 45 passed, chat-service 83 passed, gateway 26 passed, pint ok; живой прогон: gateway `GET /api/v1/ai/providers` → только enabled fake.
+- Follow-ups: TICKET-031 — гейтинг выбора провайдера по плану; селектор в UI — TICKET-035.

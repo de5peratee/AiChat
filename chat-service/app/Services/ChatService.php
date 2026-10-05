@@ -19,7 +19,10 @@ final class ChatService
     /** Дефолтный greeting, если у персоны пусто (зеркало Persona::DEFAULT_GREETING из 006). */
     public const DEFAULT_GREETING = 'Оглядись и расскажи, где ты…';
 
-    public function __construct(private readonly WorldClient $worlds) {}
+    public function __construct(
+        private readonly WorldClient $worlds,
+        private readonly AiProviderCatalog $providers,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $data
@@ -76,6 +79,10 @@ final class ChatService
     {
         $needsSnapshot = array_key_exists('prompt_template_id', $data) || array_key_exists('model', $data);
 
+        if (array_key_exists('provider', $data)) {
+            $data = $this->applyProvider($chat, $data);
+        }
+
         $chat->fill(collect($data)->only(['title', 'settings', 'prompt_template_id', 'is_pinned', 'is_archived'])->all());
 
         if ($needsSnapshot) {
@@ -91,6 +98,35 @@ final class ChatService
     {
         $chat->delete();
         $this->worlds->chatsCount($chat->world_id, -1);
+    }
+
+    /**
+     * Выбор провайдера хранится в chat.settings.provider (TICKET-027).
+     * Недоступный (выключенный/неизвестный) провайдер не принимается — 422.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function applyProvider(Chat $chat, array $data): array
+    {
+        $provider = $data['provider'];
+
+        if ($provider !== null && ! $this->providers->isEnabled($provider)) {
+            throw ValidationException::withMessages(['provider' => ['Провайдер недоступен.']]);
+        }
+
+        $settings = (array) ($chat->settings ?? []);
+
+        if ($provider === null) {
+            unset($settings['provider']);
+        } else {
+            $settings['provider'] = $provider;
+        }
+
+        $data['settings'] = $settings;
+        unset($data['provider']);
+
+        return $data;
     }
 
     /** @return Collection<int, Message> активные сообщения чата по порядку */

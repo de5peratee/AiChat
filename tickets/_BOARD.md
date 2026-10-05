@@ -67,7 +67,7 @@
 ## Sprint 5 — Провайдеры (LLM registry → backoffice → выбор) → `tickets/ai-engineer/` + `tickets/backend/`
 - [x] TICKET-025 — Provider Registry: таблица, драйверы, ping, internal API — `tickets/ai-engineer/TICKET-025.md` (DONE 2026-10-06, ai 43 passed)
 - [x] TICKET-026 — Backoffice «AI-провайдеры» (MoonShine) — `tickets/backend/TICKET-026.md` (DONE 2026-10-06, admin 40 passed)
-- [ ] TICKET-027 — Выбор провайдера + сброс на дефолт — `tickets/backend/TICKET-027.md`
+- [x] TICKET-027 — Выбор провайдера + сброс на дефолт — `tickets/backend/TICKET-027.md` (DONE 2026-10-06, chat 83)
 
 ## Sprint 6 — Надёжность и память → `tickets/backend/` + `tickets/frontend/` + `tickets/ai-engineer/`
 - [ ] TICKET-028 — Асинхронные гарантированные операции сообщений — `tickets/backend/TICKET-028.md`

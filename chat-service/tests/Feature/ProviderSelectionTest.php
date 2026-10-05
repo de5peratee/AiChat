@@ -1,0 +1,159 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use App\Jobs\DetectLocation;
+use App\Jobs\SummarizeChat;
+use App\Models\Chat;
+use App\Services\AiProviderCatalog;
+use App\Streaming\ArrayStreamChannel;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+final class ProviderSelectionTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        ArrayStreamChannel::reset();
+        Cache::flush();
+    }
+
+    /** @param array<int, array<string, mixed>> $providers */
+    private function fakeSources(array $providers = []): void
+    {
+        Http::fake([
+            'http://ai-orchestrator:8000/api/v1/internal/providers/available' => Http::response(['data' => $providers]),
+            'http://world-service:8000/api/v1/internal/worlds/5' => Http::response(['data' => ['world' => [
+                'id' => 5, 'owner_id' => 2, 'title' => 'Мир', 'visibility' => 'public',
+                'description' => 'Лор', 'rules' => null, 'updated_at' => null,
+            ], 'start_location' => null]]),
+            'http://world-service:8000/api/v1/internal/worlds/5/personas/7' => Http::response(['data' => ['persona' => [
+                'id' => 7, 'name' => 'Капитан Рейн', 'definition' => 'Ты — Капитан Рейн.', 'greetings' => ['Привет'],
+            ]]]),
+            'http://world-service:8000/api/v1/internal/worlds/5/locations' => Http::response(['data' => ['locations' => []]]),
+            'http://world-service:8000/api/v1/internal/worlds/5/lore-matches' => Http::response(['data' => ['entries' => [], 'tokens' => 0]]),
+            'http://auth-service:8000/api/v1/internal/users/2' => Http::response(['data' => [
+                'user' => ['id' => 2, 'name' => 'Алиса'],
+                'persona' => null,
+            ]]),
+            'http://ai-orchestrator:8000/api/v1/internal/llm/stream' => Http::response(
+                "data: {\"delta\":\"ok\"}\n\ndata: [DONE]\n\n",
+                200,
+                ['Content-Type' => 'text/event-stream'],
+            ),
+        ]);
+    }
+
+    /** @param array<string, mixed> $settings */
+    private function chat(array $settings = []): Chat
+    {
+        return Chat::factory()->create([
+            'user_id' => 2,
+            'world_id' => 5,
+            'persona_id' => 7,
+            'settings' => $settings,
+            'prompt_snapshot' => [
+                'version' => 1,
+                'rendered_system' => 'Ты ведёшь историю.',
+                'source' => [],
+                'params' => ['temperature' => 0.8, 'top_p' => 1.0, 'max_tokens' => 1024, 'model' => 'gpt-4o-mini'],
+            ],
+        ]);
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function catalog(): array
+    {
+        return [
+            ['slug' => 'fake', 'name' => 'Fake', 'models' => ['fake-model'], 'default_model' => 'fake-model', 'is_default' => true],
+            ['slug' => 'openrouter', 'name' => 'OpenRouter', 'models' => ['openai/gpt-4o-mini'], 'default_model' => 'openai/gpt-4o-mini', 'is_default' => false],
+        ];
+    }
+
+    public function test_patch_provider_validates_and_stores_in_settings(): void
+    {
+        $this->fakeSources($this->catalog());
+        $chat = $this->chat();
+
+        $this->withHeaders(['X-User-Id' => '2'])
+            ->patchJson("/api/v1/chats/{$chat->id}", ['provider' => 'openrouter'])
+            ->assertOk();
+
+        $this->assertSame('openrouter', $chat->fresh()->settings['provider']);
+
+        $this->withHeaders(['X-User-Id' => '2'])
+            ->patchJson("/api/v1/chats/{$chat->id}", ['provider' => 'removed'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('provider');
+    }
+
+    public function test_generation_sends_enabled_provider_slug_to_llm(): void
+    {
+        Queue::fake([DetectLocation::class, SummarizeChat::class]);
+        $this->fakeSources($this->catalog());
+        $chat = $this->chat(['provider' => 'openrouter']);
+
+        $this->withHeaders(['X-User-Id' => '2'])
+            ->postJson("/api/v1/chats/{$chat->id}/messages", ['content' => 'Иду', 'client_message_id' => (string) Str::uuid()])
+            ->assertStatus(202);
+
+        Http::assertSent(fn ($request): bool => str_ends_with($request->url(), '/api/v1/internal/llm/stream')
+            && $request['provider'] === 'openrouter');
+
+        $this->assertSame('openrouter', $chat->fresh()->settings['provider']);
+    }
+
+    public function test_disabled_provider_is_reset_to_default_before_generation(): void
+    {
+        Queue::fake([DetectLocation::class, SummarizeChat::class]);
+        $this->fakeSources($this->catalog());
+        $chat = $this->chat(['provider' => 'disabled-provider']);
+
+        $this->withHeaders(['X-User-Id' => '2'])
+            ->postJson("/api/v1/chats/{$chat->id}/messages", ['content' => 'Иду', 'client_message_id' => (string) Str::uuid()])
+            ->assertStatus(202);
+
+        Http::assertSent(fn ($request): bool => str_ends_with($request->url(), '/api/v1/internal/llm/stream')
+            && ($request['provider'] ?? null) === null);
+
+        $this->assertArrayNotHasKey('provider', $chat->fresh()->settings ?? []);
+    }
+
+    public function test_chat_resource_exposes_effective_provider_and_reset_flag(): void
+    {
+        $this->fakeSources($this->catalog());
+        $chat = $this->chat(['provider' => 'disabled-provider']);
+
+        $this->withHeaders(['X-User-Id' => '2'])
+            ->getJson("/api/v1/chats/{$chat->id}")
+            ->assertOk()
+            ->assertJsonPath('data.provider', 'fake')
+            ->assertJsonPath('data.provider_reset', true);
+
+        $chat->update(['settings' => ['provider' => 'openrouter']]);
+
+        $this->withHeaders(['X-User-Id' => '2'])
+            ->getJson("/api/v1/chats/{$chat->id}")
+            ->assertOk()
+            ->assertJsonPath('data.provider', 'openrouter')
+            ->assertJsonPath('data.provider_reset', false);
+    }
+
+    public function test_catalog_falls_back_to_empty_when_ai_service_unavailable(): void
+    {
+        Http::fake(['*' => Http::response('down', 500)]);
+        app(AiProviderCatalog::class)->forget();
+
+        $this->assertSame([], app(AiProviderCatalog::class)->catalog());
+        $this->assertNull(app(AiProviderCatalog::class)->effective('openrouter'));
+    }
+}

@@ -9,6 +9,7 @@ use App\Events\MessageCompleted;
 use App\Llm\LlmClient;
 use App\Models\Chat;
 use App\Models\Message;
+use App\Services\AiProviderCatalog;
 use App\Services\ChatContextBuilder;
 use App\Streaming\StreamChannel;
 use Illuminate\Bus\Queueable;
@@ -174,7 +175,38 @@ final class GenerateAiReply implements ShouldQueue
             'temperature' => (float) ($params['temperature'] ?? 0.8),
             'top_p' => (float) ($params['top_p'] ?? 1.0),
             'max_tokens' => (int) ($params['max_tokens'] ?? 1024),
+            'provider' => $this->resolveProvider($chat),
         ];
+    }
+
+    /**
+     * Провайдер чата (TICKET-027): если выбранный в бекофисе выключили —
+     * сбрасываем на дефолт (ai-orchestrator сам подставит дефолт при null).
+     */
+    private function resolveProvider(Chat $chat): ?string
+    {
+        $settings = (array) ($chat->settings ?? []);
+        $slug = is_string($settings['provider'] ?? null) ? $settings['provider'] : null;
+
+        if ($slug === null) {
+            return null;
+        }
+
+        $catalog = app(AiProviderCatalog::class);
+
+        if ($catalog->isEnabled($slug)) {
+            return $slug;
+        }
+
+        if ($catalog->catalog() !== []) {
+            unset($settings['provider']);
+            $chat->settings = $settings;
+            $chat->save();
+
+            Log::info('chat.provider_reset', ['chat_id' => $chat->id, 'provider' => $slug]);
+        }
+
+        return null;
     }
 
     /** @return array<string, mixed> */

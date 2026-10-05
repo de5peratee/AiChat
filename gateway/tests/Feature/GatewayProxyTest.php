@@ -272,4 +272,20 @@ final class GatewayProxyTest extends TestCase
             'socket_id' => '1.1', 'channel_name' => 'private-chat.11',
         ])->assertForbidden();
     }
+
+    public function test_ai_providers_route_proxies_to_ai_service(): void
+    {
+        Http::fake([
+            'http://auth-service:8000/api/v1/internal/me' => Http::response([
+                'data' => ['user' => ['id' => 5, 'is_admin' => false]],
+            ], 200),
+            'http://ai-orchestrator:8000/*' => Http::response(['data' => [['slug' => 'fake', 'is_default' => true]]], 200),
+        ]);
+
+        $this->withToken('good-token')->getJson('/api/v1/ai/providers')
+            ->assertOk()
+            ->assertJsonPath('data.0.slug', 'fake');
+
+        Http::assertSent(fn ($request): bool => str_starts_with($request->url(), 'http://ai-orchestrator:8000/api/v1/ai/providers'));
+    }
 }

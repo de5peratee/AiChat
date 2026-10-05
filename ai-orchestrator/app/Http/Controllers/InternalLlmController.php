@@ -27,9 +27,11 @@ final class InternalLlmController extends Controller
     {
         $validated = $this->validatePayload($request);
 
-        return Response::stream(function () use ($validated): void {
+        $llm = $this->llm->withProvider($validated['options']['provider'] ?? null);
+
+        return Response::stream(function () use ($validated, $llm): void {
             try {
-                foreach ($this->llm->chatStream($validated['messages'], $validated['options'], $validated['meta']) as $delta) {
+                foreach ($llm->chatStream($validated['messages'], $validated['options'], $validated['meta']) as $delta) {
                     echo 'data: '.json_encode(['delta' => $delta], JSON_UNESCAPED_UNICODE)."\n\n";
                     @ob_flush();
                     flush();
@@ -53,9 +55,10 @@ final class InternalLlmController extends Controller
     public function once(Request $request): JsonResponse
     {
         $validated = $this->validatePayload($request);
-        $content = $this->llm->chatOnce($validated['messages'], $validated['options'], $validated['meta']);
+        $llm = $this->llm->withProvider($validated['options']['provider'] ?? null);
+        $content = $llm->chatOnce($validated['messages'], $validated['options'], $validated['meta']);
 
-        return response()->json(['data' => ['content' => $content, 'provider' => $this->llm->providerName()]]);
+        return response()->json(['data' => ['content' => $content, 'provider' => $llm->providerName()]]);
     }
 
     /** JSON-классификатор локаций (промт CLASSIFIER_SYSTEM, дешёвая модель, temperature 0). */
@@ -165,6 +168,7 @@ final class InternalLlmController extends Controller
             'messages.*.role' => ['required', 'string', 'in:user,assistant,system'],
             'messages.*.content' => ['required', 'string', 'max:12000'],
             'model' => ['sometimes', 'nullable', 'string', 'max:60'],
+            'provider' => ['sometimes', 'nullable', 'string', 'max:40'],
             'temperature' => ['sometimes', 'numeric', 'between:0,2'],
             'top_p' => ['sometimes', 'numeric', 'between:0,1'],
             'max_tokens' => ['sometimes', 'integer', 'between:128,8000'],
@@ -181,6 +185,7 @@ final class InternalLlmController extends Controller
                 'top_p' => $validated['top_p'] ?? null,
                 'max_tokens' => $validated['max_tokens'] ?? null,
                 'purpose' => $validated['purpose'] ?? 'reply',
+                'provider' => $validated['provider'] ?? null,
             ],
             'meta' => [
                 'purpose' => $validated['purpose'] ?? 'reply',

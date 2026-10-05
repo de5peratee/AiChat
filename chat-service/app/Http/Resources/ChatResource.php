@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Services\AiProviderCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -19,6 +20,8 @@ final class ChatResource extends JsonResource
             'persona_id' => $this->persona_id,
             'persona_name' => $this->persona_name,
             'current_location' => $this->current_location,
+            'provider' => $this->effectiveProvider(),
+            'provider_reset' => $this->isProviderReset(),
             'is_pinned' => $this->is_pinned,
             'is_archived' => $this->is_archived,
             'last_message_at' => $this->last_message_at?->toIso8601String(),
@@ -33,5 +36,24 @@ final class ChatResource extends JsonResource
             ),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
+    }
+
+    /** Эффективный провайдер: выбранный (если доступен) или дефолтный. */
+    private function effectiveProvider(): ?string
+    {
+        $slug = $this->settings['provider'] ?? null;
+
+        return app(AiProviderCatalog::class)->effective(is_string($slug) ? $slug : null);
+    }
+
+    /** Выбранный провайдер выключен в бекофисе — будет сброшен на дефолт. */
+    private function isProviderReset(): bool
+    {
+        $catalog = app(AiProviderCatalog::class);
+        $slug = $this->settings['provider'] ?? null;
+
+        return is_string($slug) && $slug !== ''
+            && $catalog->catalog() !== []
+            && ! $catalog->isEnabled($slug);
     }
 }

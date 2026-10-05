@@ -20,9 +20,22 @@ final class LlmService
     private const FAILURES_KEY = 'llm:failures';
 
     public function __construct(
-        private readonly LlmProvider $provider,
+        private LlmProvider $provider,
         private readonly LlmProviderFactory $factory,
     ) {}
+
+    /**
+     * Выбор провайдера на конкретный вызов (TICKET-027): неизвестный/выключенный
+     * slug молча заменяется дефолтным — чат пользователя не ломается.
+     */
+    public function withProvider(?string $slug): static
+    {
+        if ($slug !== null && $slug !== '') {
+            $this->provider = $this->factory->createOrDefault($slug);
+        }
+
+        return $this;
+    }
 
     /**
      * @param  array<int, array{role: string, content: string}>  $messages

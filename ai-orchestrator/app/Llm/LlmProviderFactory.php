@@ -38,6 +38,26 @@ final class LlmProviderFactory
         return $this->createFromEnv($provider);
     }
 
+    /** Провайдер по slug с фолбэком на дефолт/окружение (гарантия «сброса на дефолт»). */
+    public function createOrDefault(?string $slug): LlmProvider
+    {
+        if ($slug !== null && $slug !== '') {
+            $record = $this->registry->findBySlug($slug);
+
+            if ($record instanceof LlmProviderRecord && $record->is_enabled) {
+                return $this->createFromRecord($record);
+            }
+        }
+
+        $default = $this->registry->defaultRecord();
+
+        if ($default instanceof LlmProviderRecord) {
+            return $this->createFromRecord($default);
+        }
+
+        return $this->createFromEnv(null);
+    }
+
     /** Провайдер строго по записи реестра (ping и явные вызовы, без env-фолбэка). */
     public function createFromRecord(LlmProviderRecord $record): LlmProvider
     {
