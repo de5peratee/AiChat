@@ -1,4 +1,4 @@
-# AI-Chat RPG — запуск стенда за 5 минут (TICKET-001)
+# Sopire — запуск стенда за 5 минут (TICKET-001)
 
 Монорепо микросервисов Laravel: gateway (8080), auth (8081), world (8082),
 chat (8083), ai-orchestrator (8084), realtime/Reverb (8085), админка (8086, MoonShine), фронт (5173).
@@ -95,7 +95,7 @@ Postman: импортируйте `postman_collection.json`, env `gateway_url=ht
 
 ## Админка (MoonShine)
 
-- URL: http://localhost:8086/admin (`admin@demo.local` / `password123`), русская локаль, фирменный логотип AI-Chat,
+- URL: http://localhost:8086/admin (`admin@demo.local` / `password123`), русская локаль, фирменный логотип Sopire,
   **стандартный дизайн и стиль MoonShine**, без упоминаний CutCode/документации в интерфейсе.
 - Документация админки (источник правды): [`admin-service/ADMIN.md`](admin-service/ADMIN.md) — аудит, IA,
   разделы, поля, действия, графики, права, health, аудит-журнал, расширение.

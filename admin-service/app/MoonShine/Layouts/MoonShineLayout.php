@@ -26,6 +26,7 @@ use MoonShine\Laravel\Layouts\AppLayout;
 use MoonShine\Laravel\MoonShineAuth;
 use MoonShine\MenuManager\MenuGroup;
 use MoonShine\MenuManager\MenuItem;
+use MoonShine\UI\Components\Layout\Logo;
 
 final class MoonShineLayout extends AppLayout
 {
@@ -88,9 +89,24 @@ final class MoonShineLayout extends AppLayout
         ];
     }
 
+    /** Светлая тема — тёмный логотип, тёмная — перламутровый (см. public/img). */
+    protected function getLogoComponent(): Logo
+    {
+        $logo = Logo::make(
+            $this->getHomeUrl(),
+            $this->getLogo(),
+            $this->getLogo(small: true),
+        );
+
+        $logo->darkLogo = asset('img/logo-dark.svg');
+        $logo->darkLogoSmall = asset('img/icon-dark.svg');
+
+        return $logo;
+    }
+
     protected function getFooterCopyright(): string
     {
-        return '© '.now()->year.' AI-Chat';
+        return '© '.now()->year.' Sopire';
     }
 
     /**

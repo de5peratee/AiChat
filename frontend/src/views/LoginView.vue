@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Sparkles } from 'lucide-vue-next';
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
@@ -28,8 +27,9 @@ async function submit(): Promise<void> {
   <div class="grid min-h-full place-items-center p-4">
     <div class="card w-full max-w-sm p-6">
       <div class="mb-5 text-center">
-        <div class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-accent to-accent-2 text-accent-ink shadow-glass"><Sparkles class="h-6 w-6" /></div>
-        <h1 class="mt-3 text-lg font-semibold">Вход в AI-Chat RPG</h1>
+        <img src="/img/logo-light.svg" alt="Sopire" class="mx-auto h-12 w-auto dark:hidden" />
+        <img src="/img/logo-dark.svg" alt="Sopire" class="mx-auto hidden h-12 w-auto dark:block" />
+        <h1 class="mt-3 text-lg font-semibold">Вход в Sopire</h1>
         <p class="text-sm text-muted">Живые миры, которые реагируют на ваши слова</p>
       </div>
 

@@ -31,6 +31,17 @@ final class AdminPanelTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_branding_is_sopire(): void
+    {
+        $this->assertSame('Sopire Admin', config('moonshine.title'));
+
+        foreach (['logo-light.svg', 'logo-dark.svg', 'icon-light.svg', 'icon-dark.svg', 'favicon.svg'] as $asset) {
+            $this->assertFileExists(public_path('img/'.$asset));
+        }
+
+        $this->get('/admin/login')->assertSee('Sopire');
+    }
+
     public function test_health_endpoint(): void
     {
         $this->getJson('/health')->assertOk()->assertJsonPath('service', 'admin-service');

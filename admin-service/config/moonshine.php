@@ -24,9 +24,9 @@ use MoonShine\Laravel\Pages\ErrorPage;
 use MoonShine\Laravel\Pages\LoginPage;
 
 return [
-    'title' => env('MOONSHINE_TITLE', 'AI-Chat Admin'),
-    'logo' => '/img/logo.svg',
-    'logo_small' => '/img/logo-small.svg',
+    'title' => env('MOONSHINE_TITLE', 'Sopire Admin'),
+    'logo' => '/img/logo-light.svg',
+    'logo_small' => '/img/icon-light.svg',
 
     'favicons' => [
         'apple-touch' => '/img/favicon.svg',

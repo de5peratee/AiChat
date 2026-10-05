@@ -20,6 +20,7 @@ json() { curl -s -m 15 -H 'Content-Type: application/json' -H 'Accept: applicati
 echo "== Health =="
 for p in 8080 8081 8082 8083 8084 8095 8086; do check "health:$p" "ok" "$(curl -s -m 5 localhost:$p/health | jqget "['status']")"; done
 check "admin login page" "200" "$(code "$ADMIN/admin/login")"
+check "admin branding" "1" "$(grep -q 'Sopire' <<< "$(curl -s -m 10 "$ADMIN/admin/login")" && echo 1 || echo 0)"
 
 # Полный вход в MoonShine (bcrypt-пароль): csrf → authenticate → дашборд → модерация
 ADMIN_JAR=$(mktemp)
@@ -35,6 +36,8 @@ check "admin system info" "200" "$(curl -s -b "$ADMIN_JAR" -o /dev/null -w '%{ht
 check "admin chats resource" "200" "$(curl -s -b "$ADMIN_JAR" -o /dev/null -w '%{http_code}' -m 10 "$ADMIN/admin/resource/chats/index")"
 check "admin profile page" "200" "$(curl -s -b "$ADMIN_JAR" -o /dev/null -w '%{http_code}' -m 10 "$ADMIN/admin/page/admin-profile-page")"
 rm -f "$ADMIN_JAR"
+
+check "frontend title" "1" "$(curl -s -m 10 "http://localhost:5173/" | grep -c '<title>Sopire</title>' || true)"
 
 echo "== Auth =="
 # Свежий пользователь на каждый прогон: лимит Free и возрастной гейт проверяются честно

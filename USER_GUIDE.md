@@ -1,4 +1,4 @@
-# USER_GUIDE — как пользоваться AI-Chat RPG
+# USER_GUIDE — как пользоваться Sopire
 
 > Для конечного пользователя. Техническая документация — `README.md`, дизайн — `tickets/frontend/DESIGN.md`.
 

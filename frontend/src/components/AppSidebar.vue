@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronRight, Globe2, PanelLeftClose, PanelLeftOpen, Pin, Plus, Settings, Sparkles, UserRound } from 'lucide-vue-next';
+import { ChevronRight, Globe2, PanelLeftClose, PanelLeftOpen, Pin, Plus, Settings, UserRound } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useUiStore } from '@/stores/ui';
@@ -77,11 +77,15 @@ function planLabel(): string {
   >
     <!-- Бренд + сворачивание -->
     <div class="flex items-center gap-2 px-3 py-3" :class="collapsed ? 'flex-col' : ''">
-      <RouterLink to="/worlds" class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-accent to-accent-2 text-accent-ink" aria-label="AI-Chat RPG">
-        <Sparkles class="h-5 w-5" />
+      <RouterLink to="/worlds" class="shrink-0" aria-label="Sopire">
+        <img src="/img/icon-light.svg" alt="Sopire" class="h-9 w-9 dark:hidden" />
+        <img src="/img/icon-dark.svg" alt="" class="hidden h-9 w-9 dark:block" />
       </RouterLink>
       <template v-if="!collapsed">
-        <span class="truncate font-semibold">AI-Chat RPG</span>
+        <RouterLink to="/worlds" class="min-w-0 flex-1">
+          <img src="/img/logo-light.svg" alt="Sopire" class="h-6 w-auto dark:hidden" />
+          <img src="/img/logo-dark.svg" alt="" class="hidden h-6 w-auto dark:block" />
+        </RouterLink>
         <button class="ml-auto text-muted transition hover:text-ink" aria-label="Свернуть сайдбар" @click="ui.toggleSidebar()"><PanelLeftClose class="h-4 w-4" /></button>
       </template>
       <button v-else class="text-muted transition hover:text-ink" aria-label="Развернуть сайдбар" @click="ui.toggleSidebar()"><PanelLeftOpen class="h-4 w-4" /></button>
