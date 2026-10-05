@@ -17,6 +17,7 @@ use MoonShine\Support\ListOf;
 use MoonShine\UI\Components\ActionButton;
 use MoonShine\UI\Fields\Date;
 use MoonShine\UI\Fields\ID;
+use MoonShine\UI\Fields\Number;
 use MoonShine\UI\Fields\Select;
 use MoonShine\UI\Fields\Text;
 
@@ -55,7 +56,10 @@ final class ChatIndexPage extends IndexPage
                 ->changePreview(fn (bool $value): string => $value ? 'Да' : 'Нет')
                 ->badge(fn (bool $value): Color => $value ? Color::PRIMARY : Color::GRAY),
 
-            Date::make('Последнее сообщение', 'last_message_at')->format('d.m.Y H:i')->sortable(),
+            Number::make('Сообщений', 'messages_count'),
+            Text::make('Последнее сообщение', 'last_message_snippet'),
+
+            Date::make('Активность', 'last_message_at')->format('d.m.Y H:i')->sortable(),
             Date::make('Создан', 'created_at')->format('d.m.Y H:i')->sortable(),
         ];
     }

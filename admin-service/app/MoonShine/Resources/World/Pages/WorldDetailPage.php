@@ -59,7 +59,12 @@ final class WorldDetailPage extends DetailPage
                 ->changePreview(fn (bool $value): string => $value ? 'Да' : 'Нет')
                 ->badge(fn (bool $value): Color => $value ? Color::ERROR : Color::GRAY),
             Number::make('Чатов', 'chats_count'),
+            Number::make('Персон', 'personas_count'),
+            Number::make('Локаций', 'locations_count'),
+            Number::make('Лор-записей', 'lore_count'),
+            Text::make('Обложка (ссылка)', 'cover_image_url'),
             Textarea::make('Описание', 'description'),
+            Textarea::make('Чаты мира', 'chats_list')->readonly(),
             Date::make('Создан', 'created_at')->format('d.m.Y H:i'),
             Date::make('Обновлён', 'updated_at')->format('d.m.Y H:i'),
         ];

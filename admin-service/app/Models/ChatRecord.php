@@ -53,4 +53,18 @@ final class ChatRecord extends Model
     {
         return $this->hasMany(MessageRecord::class, 'chat_id');
     }
+
+    public function getMessagesCountAttribute(): int
+    {
+        return $this->messages()->count();
+    }
+
+    public function getLastMessageSnippetAttribute(): string
+    {
+        $content = $this->messages()->orderByDesc('id')->value('content');
+
+        return is_string($content) && trim($content) !== ''
+            ? mb_strimwidth(trim($content), 0, 60, '…')
+            : '—';
+    }
 }

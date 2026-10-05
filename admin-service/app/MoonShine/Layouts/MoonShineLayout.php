@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\MoonShine\Layouts;
 
-use MoonShine\AssetManager\Css;
 use MoonShine\ColorManager\ColorManager;
 use MoonShine\ColorManager\Palettes\SkyPalette;
 use MoonShine\Contracts\ColorManager\ColorManagerContract;
@@ -22,7 +21,6 @@ final class MoonShineLayout extends AppLayout
     {
         return [
             ...parent::assets(),
-            Css::make('/css/admin.css')->defer(),
         ];
     }
 

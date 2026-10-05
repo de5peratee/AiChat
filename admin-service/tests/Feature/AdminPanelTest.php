@@ -12,6 +12,10 @@ use App\Models\CreditsLedgerRecord;
 use App\Models\ModerationRecord;
 use App\Models\PlatformUser;
 use App\Models\ReportRecord;
+use App\Models\UserPersonaRecord;
+use App\Models\WorldLocationRecord;
+use App\Models\WorldLoreRecord;
+use App\Models\WorldPersonaRecord;
 use App\Models\WorldRecord;
 use App\Services\ReportModerator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -330,6 +334,129 @@ final class AdminPanelTest extends TestCase
             $chat->forceDelete();
             $world->forceDelete();
             $user->delete();
+        }
+    }
+
+    public function test_dashboard_shows_charts_and_metrics(): void
+    {
+        $this->seed();
+        $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
+
+        $this->actingAs($admin, 'moonshine')
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee('Открытые жалобы')
+            ->assertSee('AI-запросы, 14 дней')
+            ->assertSee('Токены, 14 дней')
+            ->assertSee('Регистрации, 14 дней')
+            ->assertSee('Жалобы по статусам')
+            ->assertSee('Тарифы')
+            ->assertSee('moonshine-apexcharts');
+    }
+
+    public function test_user_detail_shows_related_stats(): void
+    {
+        $this->seed();
+        $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
+
+        $user = PlatformUser::query()->forceCreate([
+            'name' => 'Статс Юзер', 'email' => 'stats+'.uniqid().'@demo.local', 'password' => 'x',
+            'plan' => 'pro', 'age_confirmed' => true, 'is_admin' => false,
+        ]);
+        $persona = UserPersonaRecord::query()->create([
+            'user_id' => $user->getKey(), 'name' => 'Тестовая персона', 'details' => 'Для теста.', 'is_default' => true,
+        ]);
+        $chat = ChatRecord::query()->create([
+            'user_id' => $user->getKey(), 'world_id' => 1, 'title' => 'Статс-чат '.uniqid(),
+        ]);
+
+        try {
+            $response = $this->actingAs($admin, 'moonshine')->get("/admin/resource/users/detail/{$user->getKey()}");
+            $response->assertOk()
+                ->assertSee('Баланс кредитов')
+                ->assertSee('Чатов')
+                ->assertSee('Персон')
+                ->assertSee('Последние чаты')
+                ->assertSee($chat->title);
+        } finally {
+            $chat->forceDelete();
+            $persona->delete();
+            $user->delete();
+        }
+    }
+
+    public function test_world_detail_shows_related_stats_and_chats(): void
+    {
+        $this->seed();
+        $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
+
+        $world = WorldRecord::query()->create([
+            'owner_id' => 1, 'title' => 'Детальный мир '.uniqid(), 'genre' => 'fantasy',
+            'description' => 'Мир со связями.', 'system_prompt' => 'Ты — мастер.',
+        ]);
+        $persona = WorldPersonaRecord::query()->create([
+            'world_id' => $world->getKey(), 'name' => 'НПС', 'personality' => 'Спокойный.', 'definition' => 'Персона для теста.',
+        ]);
+        $location = WorldLocationRecord::query()->create([
+            'world_id' => $world->getKey(), 'name' => 'Площадь', 'slug' => 'ploshchad-'.uniqid(), 'description' => 'Центр.',
+        ]);
+        $lore = WorldLoreRecord::query()->create([
+            'world_id' => $world->getKey(), 'title' => 'Закон', 'content' => 'Так заведено.',
+        ]);
+        $chat = ChatRecord::query()->create([
+            'user_id' => 1, 'world_id' => $world->getKey(), 'title' => 'Чат мира '.uniqid(),
+        ]);
+
+        try {
+            $this->actingAs($admin, 'moonshine')
+                ->get("/admin/resource/worlds/detail/{$world->getKey()}")
+                ->assertOk()
+                ->assertSee('Персон')
+                ->assertSee('Локаций')
+                ->assertSee('Лор-записей')
+                ->assertSee('Чаты мира')
+                ->assertSee($chat->title);
+        } finally {
+            $chat->forceDelete();
+            $lore->delete();
+            $location->delete();
+            $persona->delete();
+            $world->forceDelete();
+        }
+    }
+
+    public function test_credits_index_shows_current_balance_and_report_detail_actions(): void
+    {
+        $this->seed();
+        $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
+        $userId = random_int(100000, 999999);
+
+        $balance = CreditBalanceRecord::query()->create(['user_id' => $userId, 'balance' => 4242]);
+        $ledger = CreditsLedgerRecord::query()->create([
+            'user_id' => $userId, 'delta' => 42, 'reason' => 'тест', 'ref_type' => 'admin',
+            'ref_id' => null, 'balance_after' => 4242,
+        ]);
+        $report = ReportRecord::query()->create([
+            'reporter_id' => 1, 'subject_type' => 'world', 'subject_id' => 1, 'reason' => 'spam', 'status' => 'open',
+        ]);
+
+        try {
+            $this->assertSame(4242, $ledger->user_balance);
+
+            $this->actingAs($admin, 'moonshine')
+                ->get('/admin/resource/credits/index')
+                ->assertOk()
+                ->assertSee('Текущий баланс');
+
+            $this->actingAs($admin, 'moonshine')
+                ->get("/admin/resource/reports/detail/{$report->getKey()}")
+                ->assertOk()
+                ->assertSee('Принять')
+                ->assertSee('Отклонить');
+        } finally {
+            $report->delete();
+            $ledger->delete();
+            $balance->delete();
         }
     }
 

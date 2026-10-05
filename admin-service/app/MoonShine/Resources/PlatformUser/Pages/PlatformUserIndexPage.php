@@ -14,6 +14,7 @@ use MoonShine\UI\Components\ActionButton;
 use MoonShine\UI\Fields\Date;
 use MoonShine\UI\Fields\Email;
 use MoonShine\UI\Fields\ID;
+use MoonShine\UI\Fields\Number;
 use MoonShine\UI\Fields\Select;
 use MoonShine\UI\Fields\Text;
 
@@ -41,6 +42,9 @@ final class PlatformUserIndexPage extends IndexPage
             Text::make('Админ', 'is_admin')
                 ->changePreview(fn (bool $value): string => $value ? 'Да' : 'Нет')
                 ->badge(fn (bool $value): Color => $value ? Color::INFO : Color::GRAY),
+            Number::make('Баланс', 'credits_balance'),
+            Number::make('Чатов', 'chats_count'),
+            Number::make('Персон', 'user_personas_count'),
             Date::make('Регистрация', 'created_at')->format('d.m.Y H:i')->sortable(),
         ];
     }
@@ -50,6 +54,12 @@ final class PlatformUserIndexPage extends IndexPage
         return [
             Select::make('Тариф', 'plan')
                 ->options(['free' => 'Free', 'pro' => 'Pro'])
+                ->nullable(),
+            Select::make('18+', 'age_confirmed')
+                ->options([1 => 'Да', 0 => 'Нет'])
+                ->nullable(),
+            Select::make('Админ', 'is_admin')
+                ->options([1 => 'Да', 0 => 'Нет'])
                 ->nullable(),
         ];
     }

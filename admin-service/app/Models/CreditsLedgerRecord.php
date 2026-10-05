@@ -27,4 +27,10 @@ final class CreditsLedgerRecord extends Model
     {
         return $this->belongsTo(PlatformUser::class, 'user_id');
     }
+
+    /** Текущий баланс пользователя (для колонки списка). */
+    public function getUserBalanceAttribute(): int
+    {
+        return (int) (CreditBalanceRecord::query()->where('user_id', $this->user_id)->value('balance') ?? 0);
+    }
 }

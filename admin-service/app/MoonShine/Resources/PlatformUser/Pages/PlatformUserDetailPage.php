@@ -10,7 +10,9 @@ use MoonShine\Support\Enums\Color;
 use MoonShine\UI\Fields\Date;
 use MoonShine\UI\Fields\Email;
 use MoonShine\UI\Fields\ID;
+use MoonShine\UI\Fields\Number;
 use MoonShine\UI\Fields\Text;
+use MoonShine\UI\Fields\Textarea;
 
 /**
  * @extends DetailPage<PlatformUserResource>
@@ -36,6 +38,15 @@ final class PlatformUserDetailPage extends DetailPage
             Text::make('Админ', 'is_admin')
                 ->changePreview(fn (bool $value): string => $value ? 'Да' : 'Нет')
                 ->badge(fn (bool $value): Color => $value ? Color::INFO : Color::GRAY),
+
+            Number::make('Баланс кредитов', 'credits_balance'),
+            Number::make('Чатов', 'chats_count'),
+            Number::make('Персон', 'user_personas_count'),
+            Text::make('Аватар (ссылка)', 'avatar_url'),
+
+            Textarea::make('Последние движения кредитов', 'recent_ledger')->readonly(),
+            Textarea::make('Последние чаты', 'recent_chats')->readonly(),
+
             Date::make('Регистрация', 'created_at')->format('d.m.Y H:i'),
         ];
     }

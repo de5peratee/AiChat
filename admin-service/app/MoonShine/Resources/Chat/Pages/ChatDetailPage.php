@@ -56,6 +56,8 @@ final class ChatDetailPage extends DetailPage
                 ->badge(fn (bool $value): Color => $value ? Color::WARNING : Color::GRAY),
 
             Number::make('Локация', 'current_location_id'),
+            Number::make('Сообщений', 'messages_count'),
+            Text::make('Последнее сообщение', 'last_message_snippet'),
             Textarea::make('Саммари', 'summary'),
 
             Date::make('Последнее сообщение', 'last_message_at')->format('d.m.Y H:i'),

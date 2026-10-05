@@ -43,8 +43,9 @@ final class CreditsLedgerIndexPage extends IndexPage
             Text::make('Причина', 'reason'),
             Text::make('Тип ссылки', 'ref_type'),
             Number::make('ID ссылки', 'ref_id'),
-            Number::make('Баланс', 'balance_after')
+            Number::make('Баланс после', 'balance_after')
                 ->badge(fn (int $value): Color => $value > 0 ? Color::SUCCESS : Color::ERROR),
+            Number::make('Текущий баланс', 'user_balance'),
             Date::make('Когда', 'created_at')->format('d.m.Y H:i')->sortable(),
         ];
     }

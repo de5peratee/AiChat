@@ -63,7 +63,15 @@ final class WorldIndexPage extends IndexPage
                 ->changePreview(fn (bool $value): string => $value ? 'Да' : 'Нет')
                 ->badge(fn (bool $value): Color => $value ? Color::ERROR : Color::GRAY),
 
+            Text::make('Избранное', 'is_featured')
+                ->changePreview(fn (bool $value): string => $value ? 'Да' : 'Нет')
+                ->badge(fn (bool $value): Color => $value ? Color::PRIMARY : Color::GRAY),
+
             Number::make('Чатов', 'chats_count'),
+            Number::make('Персон', 'personas_count'),
+            Number::make('Локаций', 'locations_count'),
+            Number::make('Лор', 'lore_count'),
+
             Date::make('Создан', 'created_at')->format('d.m.Y H:i')->sortable(),
         ];
     }
