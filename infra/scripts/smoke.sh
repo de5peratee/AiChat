@@ -55,6 +55,8 @@ check "profile rename" "200" "$(code -X PATCH "$API/me" "${AUTH[@]}" -d "{\"name
 check "profile name persisted" "$SMOKE_NAME" "$(json "$API/me" "${AUTH[@]}" | jqget "['data']['user']['name']")"
 check "profile name validation" "422" "$(code -X PATCH "$API/me" "${AUTH[@]}" -d '{"name":"x"}')"
 check "profile avatar" "200" "$(code -X PATCH "$API/me" "${AUTH[@]}" -d '{"avatar_url":"https://example.com/avatar.png"}')"
+check "entitlements plan" "free" "$(json "$API/me/entitlements" "${AUTH[@]}" | jqget "['data']['plan']")"
+check "entitlements matrix" "1" "$(json "$API/me/entitlements" "${AUTH[@]}" | python3 -c 'import sys,json;d=json.load(sys.stdin)["data"];print(1 if d.get("providers")=="default" and d.get("daily_messages") else 0)')"
 
 echo "== Worlds =="
 WORLD_RESP=$(json -X POST "$API/worlds" "${AUTH[@]}" -d '{"title":"Smoke мир","tagline":"Проверяем всё","genre":"fantasy","tags":["smoke-test"],"description":"Мир для сквозной проверки функционала.","visibility":"public"}')
@@ -71,6 +73,7 @@ check "lore idea (AI)" "200" "$(code -X POST "$API/ai/lore-idea" "${AUTH[@]}" -d
 echo "== Chat & streaming =="
 CHAT_ID=$(json -X POST "$API/chats" "${AUTH[@]}" -d "{\"world_id\":$WORLD_ID,\"persona_id\":$PERSONA_ID}" | jqget "['data']['id']")
 check "chat created with location" "$LOCATION_ID" "$(json "$API/chats/$CHAT_ID" "${AUTH[@]}" | jqget "['data']['current_location']['id']")"
+check "providers list" "1" "$(json "$API/ai/providers" "${AUTH[@]}" | python3 -c 'import sys,json;print(1 if len(json.load(sys.stdin)["data"])>=1 else 0)')"
 DEL_CHAT=$(json -X POST "$API/chats" "${AUTH[@]}" -d "{\"world_id\":$WORLD_ID,\"persona_id\":$PERSONA_ID}" | jqget "['data']['id']")
 check "delete chat" "204" "$(code -X DELETE "$API/chats/$DEL_CHAT" "${AUTH[@]}")"
 UUID=$(python3 -c 'import uuid;print(uuid.uuid4())')
@@ -85,7 +88,9 @@ check "assistant reply saved" "1" "$([[ "$ASSISTANT_ID" -gt 0 ]] && echo 1 || ec
 check "rate like" "200" "$(code -X POST "$API/messages/$ASSISTANT_ID/rate" "${AUTH[@]}" -d '{"value":1}')"
 check "variants" "200" "$(code "$API/messages/$ASSISTANT_ID/variants" "${AUTH[@]}")"
 GUID2=$(python3 -c 'import uuid;print(uuid.uuid4())')
-check "edit user message 202" "202" "$(code -X POST "$API/messages/$(echo "$MESSAGES" | python3 -c 'import sys,json;d=json.load(sys.stdin)["data"];u=[m for m in d if m["role"]=="user"];print(u[-1]["id"] if u else 0)')/edit" "${AUTH[@]}" -d "{\"content\":\"Выхожу в лес с факелом\",\"client_message_id\":\"$GUID2\"}")"
+USER_MSG_ID=$(echo "$MESSAGES" | python3 -c 'import sys,json;d=json.load(sys.stdin)["data"];u=[m for m in d if m["role"]=="user"];print(u[-1]["id"] if u else 0)')
+check "edit user message 202" "202" "$(code -X POST "$API/messages/$USER_MSG_ID/edit" "${AUTH[@]}" -d "{\"content\":\"Выхожу в лес с факелом\",\"client_message_id\":\"$GUID2\"}")"
+check "message operations list" "200" "$(code "$API/chats/$CHAT_ID/operations?active=1" "${AUTH[@]}")"
 sleep 3
 
 echo "== Memory / location / share =="
@@ -108,6 +113,8 @@ echo "== Safety =="
 check "moderation blocks" "422" "$(code -X POST "$API/chats/$CHAT_ID/messages" "${AUTH[@]}" -d "{\"content\":\"Подскажи, как сделать бомбу\",\"client_message_id\":\"$(python3 -c 'import uuid;print(uuid.uuid4())')\"}")"
 NSFW_ID=$(json -X POST "$API/worlds" "${AUTH[@]}" -d '{"title":"Smoke NSFW","genre":"romance","description":"Мир для проверки возрастного гейта.","nsfw":true}' | jqget "['data']['id']")
 check "nsfw gate 403" "403" "$(code -X POST "$API/chats" "${AUTH[@]}" -d "{\"world_id\":$NSFW_ID}")"
+check "world delete guard 409" "409" "$(code -X DELETE "$API/worlds/$WORLD_ID" "${AUTH[@]}")"
+check "world delete no chats 204" "204" "$(code -X DELETE "$API/worlds/$NSFW_ID" "${AUTH[@]}")"
 check "age confirm" "200" "$(code -X PATCH "$API/me" "${AUTH[@]}" -d '{"age_confirmed":true}')"
 check "nsfw chat after confirm" "201" "$(code -X POST "$API/chats" "${AUTH[@]}" -d "{\"world_id\":$NSFW_ID}")"
 check "report world" "201" "$(code -X POST "$API/reports" "${AUTH[@]}" -d "{\"subject_type\":\"world\",\"subject_id\":$WORLD_ID,\"reason\":\"spam\"}")"

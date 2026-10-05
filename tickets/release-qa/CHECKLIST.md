@@ -65,12 +65,21 @@ EXPLAIN (ANALYZE) SELECT id FROM worlds
 - [x] Туториал охватывает создание мира/чата, улучшение ответа, память, палитры и персоны (тест сценария + ручной прогон).
 - [x] Кнопки плоские (без теней/градиента/подъёма), текст на акценте читаем во всех палитрах (`accent-ink`).
 
+## 5a. Спринты 5–8 (провайдеры, надёжность, тарифы, гибкость)
+
+- [x] Провайдеры: реестр с шифрованными токенами, драйверы (openai/openai_compatible/ollama/fake), ping, вкл/выкл, дефолт (тесты ai 46 + admin).
+- [x] Выбор провайдера на чат, сброс на дефолт при выключении, Pro-гейт (тесты chat + живой gateway `/ai/providers`).
+- [x] Асинхронные гарантированные regenerate/fork/delete: message_operations, ретраи, события v2, UI-статусы и «Повторить» (тесты chat 94 + vitest).
+- [x] Гибкий контекст: окно N, слои lore/pins/summary, жёсткий бюджет токенов (тесты chat).
+- [x] Free/Pro: единая матрица, лимиты миров/пинов/провайдеров/промптов, плашка сравнения в UI (тесты auth/world/chat + vitest).
+- [x] Надёжные списки чатов/миров (ошибки+retry+пагинация), правка чата/мира из сайдбара, удаление мира с числом чатов, голосовой ввод, конструктор промптов (vitest 32).
+
 ## 5. Тех-проверки
 
-- [x] Backend: `php artisan test` — 239 passed; `php artisan test --coverage` — auth 95.9%, world 90.0%, chat 91.9%, ai 90.1%, realtime 97.7%, gateway 92.6%; `./vendor/bin/pint --test` — PASS везде.
-- [x] Frontend: `npm run typecheck`, `npm run lint`, `npm run test` (vitest 2), `npm run build` — чисто.
+- [x] Backend: `php artisan test` — 325 passed (auth 26, gateway 26, world 77, chat 94, ai 46, realtime 15, admin 41); `./vendor/bin/pint --test` — PASS везде.
+- [x] Frontend: `npm run typecheck`, `npm run lint`, `npm run test` (vitest 32), `npm run build` — чисто.
 - [x] `postman_collection.json` — 52 запроса, env `gateway_url`; негативные кейсы (guest 401, чужой чат, NSFW 403, admin 403).
-- [x] `bash infra/scripts/smoke.sh` — PASS=42 FAIL=0 (health 7 сервисов, auth, визард-данные, стриминг, память, локации, шаринг, модерация, NSFW, reports, admin).
+- [x] `bash infra/scripts/smoke.sh` — PASS=65 FAIL=0 (health, auth+entitlements, миры, чат/стриминг, операции, память, локации, шаринг, модерация, NSFW, guard удаления мира, providers, admin).
 - [x] Безопасность-смоук: guest → 401 JSON; чужой private-мир → 403/404; 31-е сообщение/мин → 429 + Retry-After; `/admin/*` не-админу → 403.
 
 ## SLO-команды (замеры)
