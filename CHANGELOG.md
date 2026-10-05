@@ -20,6 +20,15 @@
 
 TTS/голос и звонки; генерация изображений в чате и обложек (кредиты); групповые чаты (`chat_participants`); RAG/векторная память (`memory_embeddings`); web search с цитированием; automations; SSO/OIDC + RBAC; Canvas/артефакты; маркетплейс миров и выплаты создателям; подписки/биллинг (честный block при overdraft); BYOK; мобильные приложения. Обоснование — `RESEARCH.md`.
 
+## AI: реестр LLM-провайдеров (TICKET-025) — 2026-10-06
+
+- Таблица `ai_db.llm_providers`: токены (encrypted), модели, драйверы, enable/disable, дефолт, таймаут.
+- `ProviderRegistry` + фабрика: рантайм-выбор провайдера, кеш каталога 60 c, фолбэк на env при пустом реестре.
+- Драйверы контракта: `openai`, `openai_compatible` (OpenRouter, OpenCode Zen), `ollama`, `fake`; неизвестные запрещены.
+- Internal admin-API: CRUD, toggle, set-default (ровно один), ping (status/latency/error без секретов), cache-clear.
+- Сидер: openai/openrouter/opencode выключены без ключей, fake — dev-дефолт; повторный seed не сбрасывает флаги админа.
+- Тесты: ai-orchestrator 43 passed (+11: шифрование, кеш, резолв, контракт, API-правила, ping).
+
 ## Админка: действия в карточках, русские статусы, чистка кэшей — 2026-10-06
 
 - Исправлен 403 на «Ролях»: политика зарегистрирована для `MoonshineUserRole`.

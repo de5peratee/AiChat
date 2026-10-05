@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\AdminUsageController;
+use App\Http\Controllers\InternalAdminProviderController;
 use App\Http\Controllers\InternalCreditsController;
 use App\Http\Controllers\InternalLlmController;
 use App\Http\Controllers\PublicAiController;
@@ -19,6 +20,18 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/llm/classify-location', [InternalLlmController::class, 'classifyLocation']);
         Route::post('/llm/summarize', [InternalLlmController::class, 'summarize']);
         Route::post('/llm/rename', [InternalLlmController::class, 'rename']);
+
+        // Реестр провайдеров (TICKET-025): управление из admin-service
+        Route::prefix('admin/providers')->group(function (): void {
+            Route::get('/', [InternalAdminProviderController::class, 'index']);
+            Route::post('/', [InternalAdminProviderController::class, 'store']);
+            Route::post('/cache/clear', [InternalAdminProviderController::class, 'clearCache']);
+            Route::patch('/{provider}', [InternalAdminProviderController::class, 'update']);
+            Route::delete('/{provider}', [InternalAdminProviderController::class, 'destroy']);
+            Route::post('/{provider}/toggle', [InternalAdminProviderController::class, 'toggle']);
+            Route::post('/{provider}/set-default', [InternalAdminProviderController::class, 'setDefault']);
+            Route::post('/{provider}/ping', [InternalAdminProviderController::class, 'ping']);
+        });
     });
 
     // Админ-аналитика (X-User-Is-Admin проверяет контроллер; auth — на gateway)

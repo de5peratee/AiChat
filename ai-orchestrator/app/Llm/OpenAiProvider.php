@@ -16,11 +16,13 @@ class OpenAiProvider implements LlmProvider
     public function __construct(
         protected readonly string $apiKey,
         protected readonly string $baseUrl,
+        /** Имя провайдера в логах: для реестра — slug записи (openrouter, opencode, …). */
+        protected readonly string $providerName = 'openai',
     ) {}
 
     public function name(): string
     {
-        return 'openai';
+        return $this->providerName;
     }
 
     public function chatStream(array $messages, array $options = []): Generator

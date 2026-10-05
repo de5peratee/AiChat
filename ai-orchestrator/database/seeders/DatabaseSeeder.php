@@ -18,5 +18,8 @@ final class DatabaseSeeder extends Seeder
                 ['balance' => (int) config('ai.start_balance', 1000)],
             );
         }
+
+        // Реестр LLM-провайдеров (TICKET-025)
+        $this->call(LlmProviderSeeder::class);
     }
 }

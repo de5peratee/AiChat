@@ -65,7 +65,7 @@
 - [x] TICKET-024 — Релиз-приёмка (DONE 2026-10-05, 243 теста)
 
 ## Sprint 5 — Провайдеры (LLM registry → backoffice → выбор) → `tickets/ai-engineer/` + `tickets/backend/`
-- [ ] TICKET-025 — Provider Registry: таблица, драйверы, ping, internal API — `tickets/ai-engineer/TICKET-025.md`
+- [x] TICKET-025 — Provider Registry: таблица, драйверы, ping, internal API — `tickets/ai-engineer/TICKET-025.md` (DONE 2026-10-06, ai 43 passed)
 - [ ] TICKET-026 — Backoffice «AI-провайдеры» (MoonShine) — `tickets/backend/TICKET-026.md`
 - [ ] TICKET-027 — Выбор провайдера + сброс на дефолт — `tickets/backend/TICKET-027.md`
 

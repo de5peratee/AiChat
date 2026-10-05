@@ -4,12 +4,61 @@ declare(strict_types=1);
 
 namespace App\Llm;
 
+use App\Models\LlmProvider as LlmProviderRecord;
 use InvalidArgumentException;
 
-/** Выбор провайдера по env AI_PROVIDER (TICKET-014). */
+/**
+ * Выбор провайдера: сначала рантайм-реестр (TICKET-025), если он пуст — env AI_PROVIDER (TICKET-014).
+ * Новый драйвер = класс + строка в DRIVERS фабрики, job'ы и сервисы не меняются.
+ */
 final class LlmProviderFactory
 {
+    /** @var list<string> */
+    public const DRIVERS = ProviderRegistry::DRIVERS;
+
+    public function __construct(private readonly ProviderRegistry $registry) {}
+
+    /**
+     * @param  string|null  $provider  slug записи реестра; null — дефолт реестра или env
+     */
     public function create(?string $provider = null): LlmProvider
+    {
+        $record = $provider !== null
+            ? $this->registry->findBySlug($provider)
+            : $this->registry->defaultRecord();
+
+        if ($record instanceof LlmProviderRecord && $record->is_enabled) {
+            return $this->createFromRecord($record);
+        }
+
+        if ($provider !== null && $this->registry->hasAny()) {
+            throw new InvalidArgumentException('Disabled or unknown AI provider: '.$provider);
+        }
+
+        return $this->createFromEnv($provider);
+    }
+
+    /** Провайдер строго по записи реестра (ping и явные вызовы, без env-фолбэка). */
+    public function createFromRecord(LlmProviderRecord $record): LlmProvider
+    {
+        return match ($record->driver) {
+            'openai' => new OpenAiProvider(
+                (string) $record->api_key_encrypted,
+                $record->base_url ?: (string) config('ai.base_url'),
+                $record->slug,
+            ),
+            'openai_compatible' => new OpenAiProvider(
+                (string) $record->api_key_encrypted,
+                (string) ($record->base_url ?? ''),
+                $record->slug,
+            ),
+            'ollama' => new OllamaProvider($record->base_url ?: (string) config('ai.ollama_url')),
+            'fake' => new FakeProvider,
+            default => throw new InvalidArgumentException('Unsupported AI driver: '.$record->driver),
+        };
+    }
+
+    private function createFromEnv(?string $provider): LlmProvider
     {
         return match ($provider ?? (string) config('ai.provider')) {
             'openai' => new OpenAiProvider((string) config('ai.api_key'), (string) config('ai.base_url')),

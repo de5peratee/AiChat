@@ -1,7 +1,7 @@
 # TICKET-025 — Provider Registry: реестр LLM-провайдеров, драйверы, ping
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, тесты: ai-orchestrator 43 passed, +11 новых)
 Sprint: 5
 Depends: —
 Skills: laravel-specialist, clean-code
@@ -55,3 +55,9 @@ Estimate: L
 ## Follow-ups
 - TICKET-027: per-request выбор провайдера и сброс на дефолт при выключении.
 - TICKET-026: раздел MoonShine для управления реестром (через этот API).
+
+## Итог выполнения
+- Дата: 2026-10-06.
+- Что сделано: миграция `llm_providers` (CHECK по драйверам, индекс enabled/default); модель с encrypted-токеном и `has_api_key`; `ProviderRegistry` (кеш каталога 60 c, фолбэк-резолв на дефолт, защита от отсутствия таблицы); фабрика провайдеров переведена на реестр с env-фолбэком; драйверы `openai|openai_compatible|ollama|fake` (OpenAiProvider принимает имя-slug для логов); `ProviderPingService`; internal admin-API CRUD/toggle/set-default/ping/cache-clear; сидер openai/openrouter/opencode (выключены) + fake (dev default), повторный seed не сбрасывает флаги; контрактный тест-сьют драйверов.
+- Проверки: `php artisan test` (43 passed, 149 assertions), `pint --test` — ok; живой прогон: migrate + seed + `GET /internal/admin/providers` (секретов нет), `ping` fake → `{ok:true,latency_ms:1}`.
+- Follow-ups: TICKET-026 (раздел бекофиса), TICKET-027 (per-request выбор и сброс на дефолт).
