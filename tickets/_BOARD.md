@@ -145,6 +145,9 @@
 ## Sprint 19 — Реальный LLM (OpenRouter / DeepSeek)
 - [x] TICKET-071 — OpenRouter + DeepSeek V4.1 Flash, стабильный APP_KEY, таймаут AI — `tickets/devops/TICKET-071.md` (DONE 2026-10-06, gateway 26/ai 46)
 
+## Sprint 20 — Отказоустойчивый и живой чат
+- [x] TICKET-072 — Повтор при ошибке и анимированная генерация — `tickets/frontend/TICKET-072.md` (DONE 2026-10-06, vitest 42)
+
 ## Техдолг
 
 Реестр осознанно отложенного: `tickets/TECH_DEBT.md` (TD-001 — доменные статусы через backed-enum вместо мапперов).

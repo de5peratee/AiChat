@@ -432,6 +432,54 @@
     }
   }
 
+  /* Стриминг текста: мягко проявляются только новые символы (см. AnimatedText.vue) */
+  .animated-char {
+    animation: charReveal 260ms ease-out both;
+  }
+  @keyframes charReveal {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Курсор в конце стрима */
+  .stream-caret {
+    @apply ml-0.5 inline-block h-4 w-[3px] rounded-full bg-accent align-middle;
+    animation: caretBlink 1s steps(1, end) infinite;
+  }
+  @keyframes caretBlink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0;
+    }
+  }
+
+  /* «Герой размышляет»: пульсирующая сфера с расходящейся волной */
+  .thinking-orb {
+    @apply relative grid h-6 w-6 shrink-0 place-items-center rounded-full text-accent;
+    background: radial-gradient(circle at 30% 30%, rgb(var(--accent) / 0.35), rgb(var(--accent) / 0.08) 70%);
+    animation: pulseSoft 1.8s ease-in-out infinite;
+  }
+  .thinking-orb::after {
+    content: '';
+    @apply absolute inset-0 rounded-full;
+    animation: thinkingRipple 1.8s ease-out infinite;
+  }
+  @keyframes thinkingRipple {
+    0% {
+      box-shadow: 0 0 0 0 rgb(var(--accent) / 0.35);
+    }
+    100% {
+      box-shadow: 0 0 0 10px rgb(var(--accent) / 0);
+    }
+  }
+
   /* Плавная смена экранов (App.vue RouterView transition) */
   .page-enter-active,
   .page-leave-active {

@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { Check, ChevronLeft, ChevronRight, Copy, GitBranch, Pencil, RefreshCw, ThumbsDown, ThumbsUp, Trash2 } from 'lucide-vue-next';
+import { Check, ChevronLeft, ChevronRight, Copy, GitBranch, Pencil, RefreshCw, RotateCw, ThumbsDown, ThumbsUp, Trash2, TriangleAlert } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import MarkdownContent from '@/components/MarkdownContent.vue';
+import AnimatedText from '@/components/AnimatedText.vue';
+import { friendlyGenerationError } from '@/lib/llmErrors';
 import type { ChatMessage, MessageVariant } from '@/api/types';
 
 const props = defineProps<{
@@ -15,11 +17,14 @@ const emit = defineEmits<{
   rate: [value: 1 | -1];
   unrate: [];
   regenerate: [];
+  retry: [];
   edit: [content: string];
   remove: [];
   fork: [];
   selectVariant: [variantId: number];
 }>();
+
+const failedText = computed(() => friendlyGenerationError(props.message.error));
 
 const editing = ref(false);
 const editDraft = ref('');
@@ -80,15 +85,28 @@ function swipe(direction: -1 | 1): void {
         <div v-else class="whitespace-pre-wrap text-sm leading-relaxed">{{ content }}</div>
       </template>
       <template v-else>
-        <div v-if="streamingText !== undefined && streamingText !== null" class="prose-chat">
-          {{ streamingText }}<span class="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-accent align-middle" />
-        </div>
+        <AnimatedText v-if="streamingText !== undefined && streamingText !== null" :text="streamingText" caret />
         <MarkdownContent v-else :content="content" />
         <p v-if="message.status === 'partial'" class="mt-2 text-xs text-amber-400">Ответ остановлен — можно перегенерировать.</p>
-        <p v-if="message.status === 'failed'" class="mt-2 text-xs text-rose-400">
-          Ошибка: {{ message.error || 'генерация не удалась' }}
-        </p>
       </template>
+    </div>
+
+    <div
+      v-if="isUser && message.status === 'failed'"
+      class="mt-1.5 flex w-full max-w-[92%] flex-wrap items-center gap-2 rounded-xl border border-rose-400/30 bg-rose-500/5 px-2.5 py-1.5 text-xs text-rose-400 sm:max-w-[75%]"
+    >
+      <TriangleAlert class="h-3.5 w-3.5" />
+      <span class="flex-1">Сообщение не отправилось</span>
+      <button class="btn btn-sm" @click="emit('retry')"><RotateCw class="h-3.5 w-3.5" /> Повторить</button>
+    </div>
+
+    <div
+      v-if="!isUser && message.status === 'failed'"
+      class="mt-1.5 flex w-full max-w-[92%] flex-wrap items-center gap-2 rounded-xl border border-rose-400/30 bg-rose-500/5 px-2.5 py-1.5 text-xs text-rose-400 sm:max-w-[75%]"
+    >
+      <TriangleAlert class="h-3.5 w-3.5" />
+      <span class="flex-1">{{ failedText }}</span>
+      <button class="btn btn-sm" @click="emit('regenerate')"><RotateCw class="h-3.5 w-3.5" /> Повторить</button>
     </div>
 
     <div data-tour="message-actions" class="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">

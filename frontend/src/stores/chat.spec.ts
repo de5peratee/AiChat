@@ -6,7 +6,11 @@ const mocks = vi.hoisted(() => ({
   get: vi.fn(),
   patch: vi.fn(),
   del: vi.fn(),
-  streamCallbacks: null as null | { onDelta: (d: string) => void; onDone: () => void },
+  streamCallbacks: null as null | {
+    onDelta: (d: string) => void;
+    onDone: () => void;
+    onError?: (message: string, code?: string) => void;
+  },
   streamClientId: '' as string,
   closeStream: vi.fn(),
 }));
@@ -14,10 +18,15 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/api/client', () => ({
   api: { post: mocks.post, get: mocks.get, patch: mocks.patch, delete: mocks.del },
   apiErrorMessage: () => 'ошибка',
+  errorCode: () => '',
 }));
 
 vi.mock('@/composables/useChatStream', () => ({
-  openChatStream: (_chatId: number, clientId: string, callbacks: { onDelta: (d: string) => void; onDone: () => void }) => {
+  openChatStream: (
+    _chatId: number,
+    clientId: string,
+    callbacks: { onDelta: (d: string) => void; onDone: () => void; onError?: (message: string, code?: string) => void },
+  ) => {
     mocks.streamCallbacks = callbacks;
     mocks.streamClientId = clientId;
     return { close: mocks.closeStream };
@@ -98,6 +107,47 @@ describe('chat store: очередь отправки во время стрим
 
     expect(store.streaming?.text).toBe('Туман сгущается');
     expect(store.streaming?.clientMessageId).toBe(mocks.streamClientId);
+  });
+});
+
+describe('chat store: повтор при ошибке', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    vi.clearAllMocks();
+    mocks.get.mockResolvedValue({ data: { data: [] } });
+  });
+
+  it('не ушедшее сообщение остаётся с пометкой failed и повторяется', async () => {
+    mocks.post.mockRejectedValueOnce(new Error('down'));
+    const store = useChatStore();
+    store.current = { id: 1, title: 'Чат' } as never;
+
+    await store.sendMessage('Привет');
+    const failed = store.messages.find((m) => m.role === 'user');
+    expect(failed?.status).toBe('failed');
+    expect(store.isStreaming).toBe(false);
+
+    mocks.post.mockResolvedValueOnce({ data: { data: userMessage(1, failed?.client_message_id ?? '', 'Привет') } });
+    await store.retrySend(failed?.client_message_id ?? '');
+
+    expect(mocks.post).toHaveBeenCalledTimes(2);
+    expect(store.messages.find((m) => m.role === 'user')?.status).toBe('done');
+    expect(store.isStreaming).toBe(true);
+  });
+
+  it('ошибка стрима завершает генерацию (текст показывается из friendly-маппера)', async () => {
+    vi.useFakeTimers();
+    mocks.post.mockResolvedValueOnce({ data: { data: userMessage(1, 'uuid-1', 'Привет') } });
+    const store = useChatStore();
+    store.current = { id: 1, title: 'Чат' } as never;
+
+    await store.sendMessage('Привет');
+    expect(store.isStreaming).toBe(true);
+
+    mocks.streamCallbacks?.onError?.('LLM circuit breaker is open.');
+    await Promise.resolve();
+    expect(store.isStreaming).toBe(false);
+    vi.useRealTimers();
   });
 });
 

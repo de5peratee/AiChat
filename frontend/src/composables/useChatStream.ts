@@ -4,7 +4,7 @@ export interface StreamCallbacks {
   onDelta: (delta: string) => void;
   onDone: () => void;
   onStopped?: () => void;
-  onError?: (message: string) => void;
+  onError?: (message: string, code?: string) => void;
 }
 
 export interface StreamHandle {
@@ -61,7 +61,17 @@ export function openChatStream(chatId: number, clientMessageId: string, callback
 
           const data = line.slice(5).trim();
           if (event === 'error') {
-            callbacks.onError?.(data || 'stream_error');
+            // Бэкенд шлёт JSON {code,message} — отдаём чистый текст, а не сырую строку.
+            let message = data || 'stream_error';
+            let code: string | undefined;
+            try {
+              const parsed = JSON.parse(data) as { code?: string; message?: string };
+              code = typeof parsed.code === 'string' ? parsed.code : undefined;
+              if (typeof parsed.message === 'string' && parsed.message !== '') message = parsed.message;
+            } catch {
+              // не-JSON — оставляем как есть
+            }
+            callbacks.onError?.(message, code);
             return;
           }
           if (event === 'stopped') {

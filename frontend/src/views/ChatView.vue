@@ -4,6 +4,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router';
 import AppShell from '@/components/AppShell.vue';
 import ChatMessage from '@/components/ChatMessage.vue';
+import AnimatedText from '@/components/AnimatedText.vue';
 import ChatComposer from '@/components/ChatComposer.vue';
 import RightPanel from '@/components/RightPanel.vue';
 import MemoryDrawer from '@/components/MemoryDrawer.vue';
@@ -16,6 +17,7 @@ import { useWorldsStore } from '@/stores/worlds';
 import { useRealtimeStore } from '@/stores/realtime';
 import { useUiStore } from '@/stores/ui';
 import { api, apiErrorMessage } from '@/api/client';
+import { friendlyGenerationError } from '@/lib/llmErrors';
 import type { Chat, ChatMessage as ChatMessageType, MessageVariant } from '@/api/types';
 
 const route = useRoute();
@@ -54,7 +56,27 @@ const quickReplies = computed(() =>
   visibleMessages.value.length <= 1 ? ['Осмотреться', 'Кто здесь?', 'Расскажи о мире'] : [],
 );
 
+/** Приятные подписи вместо «ИИ думает» — персона вживается в роль. */
+const THINKING_PHRASES = [
+  'Герой собирается с мыслями…',
+  'Плету нить сюжета…',
+  'Вживаюсь в роль…',
+  'Раскладываю сцену…',
+];
+const thinkingPhrase = ref(THINKING_PHRASES[0]);
+let thinkingTimer: number | undefined;
+
+function startThinkingRotation(): void {
+  window.clearInterval(thinkingTimer);
+  let index = 0;
+  thinkingTimer = window.setInterval(() => {
+    index = (index + 1) % THINKING_PHRASES.length;
+    thinkingPhrase.value = THINKING_PHRASES[index];
+  }, 2600);
+}
+
 onMounted(async () => {
+  startThinkingRotation();
   await chat.openChat(chatId.value);
   if (chat.current) {
     void worlds.loadLocations(chat.current.world_id);
@@ -68,6 +90,7 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
+  window.clearInterval(thinkingTimer);
   realtime.unsubscribe();
   chat.stopStream();
   chat.clearOperationTimers();
@@ -266,6 +289,7 @@ async function togglePinChat(): Promise<void> {
               @rate="chat.rateMessage(message.id, $event)"
               @unrate="chat.unrateMessage(message.id)"
               @regenerate="chat.regenerate(message.id)"
+              @retry="chat.retrySend(message.client_message_id)"
               @edit="chat.editMessage(message.id, $event)"
               @remove="chat.deleteMessage(message.id)"
               @fork="forkMessage(message.id)"
@@ -275,17 +299,21 @@ async function togglePinChat(): Promise<void> {
           </template>
 
           <article v-if="chat.streaming" class="flex flex-col items-start animate-fade-up">
-            <div class="max-w-[75%] rounded-2xl border border-edge bg-surface px-4 py-3">
-              <div v-if="!chat.streaming.text" class="typing-dots py-0.5" aria-label="ИИ печатает">
-                <span class="typing-dot" />
-                <span class="typing-dot" />
-                <span class="typing-dot" />
+            <div class="max-w-[92%] rounded-2xl border border-edge bg-surface px-4 py-3 sm:max-w-[75%]">
+              <div v-if="!chat.streaming.text" class="flex items-center gap-2 py-0.5" aria-hidden="true">
+                <span class="thinking-orb"><Sparkles class="h-3.5 w-3.5 animate-floaty" /></span>
+                <span class="typing-dots">
+                  <span class="typing-dot" />
+                  <span class="typing-dot" />
+                  <span class="typing-dot" />
+                </span>
               </div>
-              <div v-else class="prose-chat">
-                {{ chat.streaming.text }}<span class="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-accent align-middle" />
-              </div>
+              <AnimatedText v-else :text="chat.streaming.text" caret />
             </div>
-            <p class="mt-1 text-xs text-muted">{{ chat.streaming.text ? 'печатает…' : 'ИИ думает над ответом…' }}</p>
+            <p class="mt-1 flex items-center gap-1.5 text-xs text-muted" role="status">
+              <Sparkles v-if="chat.streaming.text" class="h-3 w-3 animate-pulse-soft text-accent" />
+              <span>{{ chat.streaming.text ? 'записываю…' : thinkingPhrase }}</span>
+            </p>
           </article>
 
           <div v-if="quickReplies.length" class="flex flex-wrap gap-2 pt-2">
@@ -315,7 +343,7 @@ async function togglePinChat(): Promise<void> {
             :key="operation.operation_id"
             class="flex items-center justify-between gap-3 rounded-xl border border-red-400/40 bg-red-500/10 px-3 py-2 text-xs"
           >
-            <span>{{ operationLabel(operation.type) }} — {{ operation.error || 'ошибка' }}</span>
+            <span>{{ operationLabel(operation.type) }} — {{ friendlyGenerationError(operation.error) }}</span>
             <button class="btn btn-sm" @click="chat.retryOperation(operation.operation_id)">Повторить</button>
           </div>
         </div>

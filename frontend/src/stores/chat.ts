@@ -2,6 +2,7 @@ import { computed, reactive, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { api, apiErrorMessage, errorCode } from '@/api/client';
 import { openChatStream, type StreamHandle } from '@/composables/useChatStream';
+import { friendlyGenerationError } from '@/lib/llmErrors';
 import { useUiStore } from '@/stores/ui';
 import type {
   Chat,
@@ -50,6 +51,11 @@ export const useChatStore = defineStore('chat', () => {
   const providers = ref<AiProvider[]>([]);
 
   let streamHandle: StreamHandle | null = null;
+
+  /** Не ушедшие сообщения (client_message_id → payload) — для кнопки «Повторить». */
+  const failedSends = new Map<string, PendingMessage>();
+  /** Для каких сообщений уже пробовали авто-повтор генерации (одна попытка). */
+  const autoRetried = new Set<string>();
 
   const isStreaming = computed(() => streaming.value !== null);
 
@@ -193,21 +199,26 @@ export const useChatStore = defineStore('chat', () => {
 
   async function dispatchSend(payload: PendingMessage): Promise<void> {
     if (!current.value) return;
-    const optimistic: ChatMessage = {
-      id: -Date.now(),
-      chat_id: current.value.id,
-      role: 'user',
-      content: payload.content,
-      status: 'sending',
-      parent_id: null,
-      variant_index: 0,
-      variants_count: null,
-      rating: null,
-      model_used: null,
-      client_message_id: payload.clientMessageId,
-      created_at: new Date().toISOString(),
-    };
-    messages.value.push(optimistic);
+    const existing = messages.value.findIndex((m) => m.client_message_id === payload.clientMessageId);
+    if (existing === -1) {
+      const optimistic: ChatMessage = {
+        id: -Date.now(),
+        chat_id: current.value.id,
+        role: 'user',
+        content: payload.content,
+        status: 'sending',
+        parent_id: null,
+        variant_index: 0,
+        variants_count: null,
+        rating: null,
+        model_used: null,
+        client_message_id: payload.clientMessageId,
+        created_at: new Date().toISOString(),
+      };
+      messages.value.push(optimistic);
+    } else {
+      messages.value[existing] = { ...messages.value[existing], status: 'sending', error: null };
+    }
 
     try {
       const { data } = await api.post<{ data: ChatMessage }>(`/chats/${current.value.id}/messages`, {
@@ -216,19 +227,34 @@ export const useChatStore = defineStore('chat', () => {
       });
       const index = messages.value.findIndex((m) => m.client_message_id === payload.clientMessageId);
       if (index !== -1) messages.value[index] = data.data;
+      failedSends.delete(payload.clientMessageId);
       startStream(payload.clientMessageId);
     } catch (error) {
-      const index = messages.value.findIndex((m) => m.client_message_id === payload.clientMessageId);
-      if (index !== -1) messages.value.splice(index, 1);
       // NSFW-gate (023): модалка 18+, после подтверждения действие повторяется
       if (errorCode(error) === 'AGE_CONFIRMATION_REQUIRED') {
+        const gateIndex = messages.value.findIndex((m) => m.client_message_id === payload.clientMessageId);
+        if (gateIndex !== -1) messages.value.splice(gateIndex, 1);
         ui.openAgeGate(async () => {
           await dispatchSend(payload);
         });
         return;
       }
-      ui.toast(apiErrorMessage(error), 'error');
+      // Не убираем сообщение: помечаем failed, чтобы из UI можно было повторить.
+      const index = messages.value.findIndex((m) => m.client_message_id === payload.clientMessageId);
+      if (index !== -1) {
+        messages.value[index] = { ...messages.value[index], status: 'failed', error: apiErrorMessage(error) };
+      }
+      failedSends.set(payload.clientMessageId, payload);
+      ui.toast('Сообщение не отправилось — можно повторить.', 'error');
     }
+  }
+
+  /** Повторная отправка не ушедшего сообщения (кнопка в пузыре). */
+  async function retrySend(clientMessageId: string): Promise<void> {
+    const payload = failedSends.get(clientMessageId);
+    if (!payload) return;
+    failedSends.delete(clientMessageId);
+    await dispatchSend(payload);
   }
 
   async function loadUsage(): Promise<void> {
@@ -252,10 +278,23 @@ export const useChatStore = defineStore('chat', () => {
       onDone: () => void finishStream(clientMessageId),
       onStopped: () => void finishStream(clientMessageId),
       onError(message) {
-        ui.toast(`Ошибка генерации: ${message}`, 'error');
-        void finishStream(clientMessageId);
+        ui.toast(friendlyGenerationError(message), 'error');
+        void finishStream(clientMessageId).then(() => scheduleAutoRetry(clientMessageId));
       },
     });
+  }
+
+  /** Одна автоматическая повторная генерация после сбоя (кроме случая с очередью). */
+  function scheduleAutoRetry(clientMessageId: string): void {
+    if (autoRetried.has(clientMessageId) || queue.value.length) return;
+    autoRetried.add(clientMessageId);
+    window.setTimeout(() => {
+      if (isStreaming.value) return;
+      const failed = [...messages.value]
+        .reverse()
+        .find((m) => m.role === 'assistant' && m.status === 'failed');
+      if (failed) void regenerate(failed.id);
+    }, 2500);
   }
 
   async function togglePin(id: number): Promise<void> {
@@ -579,7 +618,7 @@ export const useChatStore = defineStore('chat', () => {
   return {
     chats, chatsLoading, chatsError, chatsErrorMessage, chatsMeta, current, messages, messagesLoading, messagesError, messagesErrorMessage, streaming, queue, isStreaming, providers,
     locationEvents, pins, summary, variants, selectedVariant, usage,
-    loadChats, searchChats, openChat, loadMessages, sendMessage, stopGeneration,    regenerate, editMessage, rateMessage, unrateMessage, deleteMessage, forkMessage,
+    loadChats, searchChats, openChat, loadMessages, sendMessage, retrySend, stopGeneration, regenerate, editMessage, rateMessage, unrateMessage, deleteMessage, forkMessage,
     loadVariants, selectVariant, displayedVariant, exportChat, importChat, shareChat,
     moveToLocation, loadLocationHistory, loadPins, addPin, deletePin, loadSummary, updateSummary,
     applyRealtimeCompletion, applyLocationChange, stopStream, finishStream, togglePin, deleteChat,
