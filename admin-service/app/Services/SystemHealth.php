@@ -78,6 +78,7 @@ final class SystemHealth
             $this->queue(),
             $this->failedJobs(),
             $this->storage(),
+            $this->mediaStorage(),
             $this->cache(),
         ];
 
@@ -381,6 +382,40 @@ final class SystemHealth
             'detail' => round($free / 1073741824, 1).' ГБ из '.round($total / 1073741824, 1).' ГБ',
             'ms' => null,
         ];
+    }
+
+    /**
+     * @return array{key:string,label:string,status:string,value:string,detail:string,ms:?int}
+     */
+    private function mediaStorage(): array
+    {
+        $started = microtime(true);
+        try {
+            $disk = (string) config('filesystems.default', 'local');
+            $probe = 'health/probe-'.time().'.txt';
+            \Illuminate\Support\Facades\Storage::disk($disk)->put($probe, 'ok');
+            $ok = \Illuminate\Support\Facades\Storage::disk($disk)->exists($probe);
+            \Illuminate\Support\Facades\Storage::disk($disk)->delete($probe);
+            $ms = (int) round((microtime(true) - $started) * 1000);
+
+            return [
+                'key' => 'media_storage',
+                'label' => 'Медиа-хранилище ('.$disk.')',
+                'status' => $ok ? self::OK : self::CRITICAL,
+                'value' => $ok ? 'Запись/чтение ok' : 'Нет доступа',
+                'detail' => $ok ? "диск {$disk}, {$ms} мс" : 'проверьте S3/MinIO и AWS_* env',
+                'ms' => $ms,
+            ];
+        } catch (\Throwable $e) {
+            return [
+                'key' => 'media_storage',
+                'label' => 'Медиа-хранилище',
+                'status' => self::CRITICAL,
+                'value' => 'Ошибка',
+                'detail' => mb_substr($e->getMessage(), 0, 200),
+                'ms' => null,
+            ];
+        }
     }
 
     /**

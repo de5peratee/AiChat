@@ -18,6 +18,7 @@ use MoonShine\UI\Components\ActionButton;
 use MoonShine\UI\Fields\Date;
 use MoonShine\UI\Fields\ID;
 use MoonShine\UI\Fields\Number;
+use MoonShine\UI\Fields\Preview;
 use MoonShine\UI\Fields\Text;
 use MoonShine\UI\Fields\Textarea;
 
@@ -67,6 +68,7 @@ final class WorldDetailPage extends DetailPage
             Number::make('Локаций', 'locations_count'),
             Number::make('Лор-записей', 'lore_count'),
             Text::make('Обложка (ссылка)', 'cover_image_url'),
+            Preview::make('Превью обложки', 'cover_image_url')->image(),
             Textarea::make('Описание', 'description'),
             Textarea::make('Чаты мира', 'chats_list')->readonly(),
             Date::make('Создан', 'created_at')->format('d.m.Y H:i'),

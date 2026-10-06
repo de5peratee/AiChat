@@ -16,6 +16,7 @@ use MoonShine\UI\Fields\Date;
 use MoonShine\UI\Fields\Email;
 use MoonShine\UI\Fields\ID;
 use MoonShine\UI\Fields\Number;
+use MoonShine\UI\Fields\Preview;
 use MoonShine\UI\Fields\Text;
 use MoonShine\UI\Fields\Textarea;
 
@@ -51,6 +52,7 @@ final class PlatformUserDetailPage extends DetailPage
             Number::make('Чатов', 'chats_count'),
             Number::make('Персон', 'user_personas_count'),
             Text::make('Аватар (ссылка)', 'avatar_url'),
+            Preview::make('Превью аватара', 'avatar_url')->image(),
 
             Textarea::make('Последние движения кредитов', 'recent_ledger')->readonly(),
             Textarea::make('Последние чаты', 'recent_chats')->readonly(),

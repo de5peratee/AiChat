@@ -112,7 +112,7 @@
 - [x] TICKET-053 — MinIO S3 включён по умолчанию — `tickets/devops/TICKET-053.md` (DONE 2026-10-06)
 - [x] TICKET-054 — Загрузка фото: профиль/миры/персоны/локации — `tickets/backend/TICKET-054.md` (DONE 2026-10-06)
 - [x] TICKET-055 — Профиль + фото на фронте — `tickets/frontend/TICKET-055.md` (DONE 2026-10-06, vitest 40)
-- [ ] TICKET-056 — Админка: удобнее и гибче — `tickets/backend/TICKET-056.md`
+- [x] TICKET-056 — Админка: удобнее и гибче — `tickets/backend/TICKET-056.md` (DONE 2026-10-06, превью + S3 health)
 
 ## Sprint 13 — Гарантия
 - [ ] TICKET-057 — Финальная проверка всего функционала — `tickets/release-qa/TICKET-057.md`

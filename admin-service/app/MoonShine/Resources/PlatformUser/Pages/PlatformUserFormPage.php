@@ -72,7 +72,7 @@ final class PlatformUserFormPage extends FormPage
             'plan' => ['required', 'in:free,pro'],
             'age_confirmed' => ['boolean'],
             'is_admin' => ['boolean'],
-            'avatar_url' => ['nullable', 'url', 'max:500'],
+            'avatar_url' => ['nullable', 'url', 'max:2000'],
         ];
     }
 }

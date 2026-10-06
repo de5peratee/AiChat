@@ -44,7 +44,7 @@ final class WorldFormPage extends FormPage
             ])->required(),
 
             Text::make('Тон', 'tone')->default('epic')->required(),
-            Text::make('Обложка (ссылка)', 'cover_image_url')->nullable(),
+            Text::make('Обложка (ссылка)', 'cover_image_url')->nullable()->hint('Можно загрузить файл через сайт — вставьте полученный URL.'),
             Switcher::make('18+', 'nsfw')->default(1),
             Switcher::make('В избранном', 'is_featured')->default(1),
             Textarea::make('Описание', 'description')->required(),
@@ -62,7 +62,7 @@ final class WorldFormPage extends FormPage
             'genre' => ['required', 'in:fantasy,scifi,cyberpunk,horror,romance,history,custom'],
             'visibility' => ['required', 'in:private,public,unlisted'],
             'tone' => ['required', 'string', 'max:30'],
-            'cover_image_url' => ['nullable', 'url', 'max:500'],
+            'cover_image_url' => ['nullable', 'url', 'max:2000'],
             'nsfw' => ['boolean'],
             'is_featured' => ['boolean'],
             'description' => ['required', 'string', 'min:10'],
