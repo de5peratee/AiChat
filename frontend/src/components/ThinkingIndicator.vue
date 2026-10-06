@@ -15,8 +15,8 @@ const gradientId = `think-grad-${uid}`;
       <svg class="thinking-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient :id="gradientId" x1="4" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color="rgb(var(--accent))" />
-            <stop offset="1" stop-color="rgb(var(--accent-2))" />
+            <stop offset="0" style="stop-color: rgb(var(--accent))" />
+            <stop offset="1" style="stop-color: rgb(var(--accent-2))" />
           </linearGradient>
         </defs>
         <path
