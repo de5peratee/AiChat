@@ -85,6 +85,19 @@ final class ChatContextBuilderTest extends TestCase
         $this->assertSame(['system', 'user', 'assistant', 'system'], $roles);
     }
 
+    public function test_style_setting_changes_directive_and_adds_format_rule(): void
+    {
+        $this->fakeSources();
+        $chat = $this->chatWithSnapshot();
+        $chat->update(['settings' => ['context' => ['style' => 'minimal']]]);
+
+        $system = app(ChatContextBuilder::class)->build($chat)[0]['content'];
+
+        $this->assertStringContainsString('Пиши коротко и по делу', $system);
+        $this->assertStringContainsString('Формат ответа: markdown', $system);
+        $this->assertStringContainsString('LaTeX', $system);
+    }
+
     public function test_trims_history_to_limit_but_keeps_summary(): void
     {
         $this->fakeSources();

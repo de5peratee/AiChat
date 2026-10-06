@@ -17,6 +17,9 @@ return [
     'lore_enabled' => true,
     'pins_enabled' => true,
 
+    // Стиль ответов (TICKET-100): balanced | cinematic | playful | minimal
+    'style' => env('CONTEXT_STYLE', 'balanced'),
+
     // Жёсткий бюджет промпта: при превышении режем историю, затем слои
     'max_context_tokens' => (int) env('CONTEXT_MAX_TOKENS', 6000),
     'reserve_tokens' => (int) env('CONTEXT_RESERVE_TOKENS', 400),

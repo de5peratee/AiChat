@@ -5,7 +5,7 @@ import DrawerPanel from '@/components/DrawerPanel.vue';
 import InfoHint from '@/components/InfoHint.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useChatStore } from '@/stores/chat';
-import type { Chat } from '@/api/types';
+import type { Chat, ChatStyle } from '@/api/types';
 
 const props = defineProps<{
   open: boolean;
@@ -25,7 +25,15 @@ const recentLimit = ref(15);
 const summaryEnabled = ref(true);
 const loreEnabled = ref(true);
 const pinsEnabled = ref(true);
+const style = ref<ChatStyle>('balanced');
 const saving = ref(false);
+
+const styleOptions: Array<{ value: ChatStyle; label: string }> = [
+  { value: 'balanced', label: 'Живой (сбалансированный)' },
+  { value: 'cinematic', label: 'Кинематографичный' },
+  { value: 'playful', label: 'Игривый' },
+  { value: 'minimal', label: 'Минималистичный' },
+];
 
 const providerOptions = computed(() => [
   { value: '', label: 'По умолчанию' },
@@ -38,11 +46,12 @@ watch(
     if (!props.open || !props.chat) return;
     title.value = props.chat.title;
     provider.value = props.chat.provider ?? '';
-    const context = (props.chat as Chat & { settings?: { context?: Record<string, unknown> } }).settings?.context ?? {};
+    const context = props.chat.settings?.context ?? {};
     recentLimit.value = Number(context.recent_limit ?? 15);
     summaryEnabled.value = context.summary_enabled !== false;
     loreEnabled.value = context.lore_enabled !== false;
     pinsEnabled.value = context.pins_enabled !== false;
+    style.value = context.style ?? 'balanced';
     void store.loadProviders();
   },
   { immediate: true },
@@ -60,6 +69,7 @@ async function save(): Promise<void> {
         summary_enabled: summaryEnabled.value,
         lore_enabled: loreEnabled.value,
         pins_enabled: pinsEnabled.value,
+        style: style.value,
       },
     });
     emit('close');
@@ -83,6 +93,11 @@ async function save(): Promise<void> {
         <span v-if="!auth.isPro" class="mt-1 block text-xs text-muted">
           Смена провайдера доступна на Pro — на Free используется базовый.
         </span>
+      </label>
+
+      <label class="block text-sm">
+        <span class="flex items-center gap-1.5">Стиль ответов <InfoHint text="Насколько живо и «по-человечески» отвечает персона. Влияет на тон, длину и атмосферу." /></span>
+        <UiSelect v-model="style" class="mt-1" :options="styleOptions" aria-label="Стиль ответов" />
       </label>
 
       <label class="block text-sm">

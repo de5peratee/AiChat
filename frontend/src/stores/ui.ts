@@ -12,6 +12,16 @@ export interface Toast {
 
 export type ThemeMode = 'dark' | 'light';
 
+/** Визуальный стиль реплик чата (TICKET-103). */
+export type ChatStyle = 'classic' | 'glass' | 'minimal';
+
+/** Пользовательские настройки микрофона (TICKET-104). */
+export interface VoiceSettings {
+  deviceId: string;
+  lang: string;
+  autoStop: boolean;
+}
+
 export type PaletteName =
   | 'sky'
   | 'cyan'
@@ -53,6 +63,8 @@ const THEME_KEY = 'aichat.theme';
 const PALETTE_KEY = 'aichat.palette';
 const SIDEBAR_KEY = 'aichat.sidebar';
 const MODEL_KEY = 'aichat.model';
+const CHAT_STYLE_KEY = 'aichat.chatStyle';
+const VOICE_KEY = 'aichat.voice';
 
 function isPalette(value: string | null): value is PaletteName {
   return PALETTES.some((p) => p.id === value);
@@ -60,6 +72,26 @@ function isPalette(value: string | null): value is PaletteName {
 
 function isTheme(value: string | null): value is ThemeMode {
   return value === 'light' || value === 'dark';
+}
+
+function isChatStyle(value: string | null): value is ChatStyle {
+  return value === 'classic' || value === 'glass' || value === 'minimal';
+}
+
+function readVoiceSettings(): VoiceSettings {
+  const fallback: VoiceSettings = { deviceId: '', lang: 'ru-RU', autoStop: false };
+  try {
+    const raw = localStorage.getItem(VOICE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<VoiceSettings>;
+    return {
+      deviceId: typeof parsed.deviceId === 'string' ? parsed.deviceId : '',
+      lang: typeof parsed.lang === 'string' && parsed.lang !== '' ? parsed.lang : 'ru-RU',
+      autoStop: parsed.autoStop === true,
+    };
+  } catch {
+    return fallback;
+  }
 }
 
 export const useUiStore = defineStore('ui', () => {
@@ -76,6 +108,9 @@ export const useUiStore = defineStore('ui', () => {
   const ageGateOpen = ref(false);
   /** Модель ИИ по умолчанию (выбирается в настройках, применяется к новым чатам). */
   const defaultModel = ref<string>(localStorage.getItem(MODEL_KEY) ?? '');
+  const storedChatStyle = localStorage.getItem(CHAT_STYLE_KEY);
+  const chatStyle = ref<ChatStyle>(isChatStyle(storedChatStyle) ? storedChatStyle : 'classic');
+  const voice = ref<VoiceSettings>(readVoiceSettings());
   let ageGateRetry: (() => Promise<void>) | null = null;
   let toastSeq = 0;
 
@@ -106,6 +141,16 @@ export const useUiStore = defineStore('ui', () => {
   function setDefaultModel(value: string): void {
     defaultModel.value = value;
     localStorage.setItem(MODEL_KEY, value);
+  }
+
+  function setChatStyle(value: ChatStyle): void {
+    chatStyle.value = value;
+    localStorage.setItem(CHAT_STYLE_KEY, value);
+  }
+
+  function setVoiceSettings(partial: Partial<VoiceSettings>): void {
+    voice.value = { ...voice.value, ...partial };
+    localStorage.setItem(VOICE_KEY, JSON.stringify(voice.value));
   }
 
   function toggleSidebar(): void {
@@ -156,7 +201,9 @@ export const useUiStore = defineStore('ui', () => {
 
   return {
     theme, palette, sidebarCollapsed, mobileSidebarOpen, commandPaletteOpen, tourOpen, toasts, ageGateOpen, defaultModel,
+    chatStyle, voice,
     applyTheme, setTheme, toggleTheme, applyPalette, setPalette, setDefaultModel, toggleSidebar, startTour, closeTour,
+    setChatStyle, setVoiceSettings,
     toast, dismissToast, openAgeGate, acceptAgeGate, declineAgeGate,
   };
 });

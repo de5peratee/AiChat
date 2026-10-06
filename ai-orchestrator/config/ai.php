@@ -19,6 +19,9 @@ return [
     'fallback_model' => env('AI_FALLBACK_MODEL', ''),
 
     'timeout' => (int) env('AI_TIMEOUT', 60),
+    // Стрим не должен резаться общим таймаутом: отдельный (idle) лимит и короткий connect.
+    'stream_timeout' => (int) env('AI_STREAM_TIMEOUT', 300),
+    'connect_timeout' => (int) env('AI_CONNECT_TIMEOUT', 10),
 
     // Ретраи: 3 попытки с exp backoff 1/2/4с (в тестах 0)
     'retries' => (int) env('AI_RETRIES', 3),

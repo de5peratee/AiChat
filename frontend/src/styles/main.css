@@ -384,6 +384,50 @@
     @apply border-white/10 bg-canvas/30;
   }
 
+  /* ── Реплики чата: современные бабблы (TICKET-103) ── */
+  .msg-bubble {
+    @apply px-4 py-3 text-sm leading-relaxed shadow-sm;
+    border-radius: 18px;
+    transition: background-color 160ms ease, border-color 160ms ease;
+  }
+  .msg-bubble--user {
+    @apply bg-accent text-accent-ink;
+    border-bottom-right-radius: 6px;
+  }
+  .msg-bubble--assistant {
+    @apply border border-edge/70 bg-surface text-ink;
+    border-bottom-left-radius: 6px;
+  }
+  .dark .msg-bubble--assistant {
+    @apply border-white/10;
+  }
+  .msg-avatar {
+    @apply grid h-7 w-7 shrink-0 place-items-center rounded-full bg-accent/20 text-[11px] font-semibold uppercase text-accent;
+  }
+  .msg-avatar--ghost {
+    @apply bg-transparent;
+  }
+  .msg-action {
+    @apply inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 transition hover:bg-edge/40 hover:text-ink;
+  }
+
+  /* Стиль чата (выбор в настройках): classic | glass | minimal */
+  [data-chat-style='glass'] .msg-bubble--user {
+    @apply bg-accent/80 backdrop-blur-glass;
+  }
+  [data-chat-style='glass'] .msg-bubble--assistant {
+    @apply bg-surface/60 backdrop-blur-glass;
+  }
+  [data-chat-style='minimal'] .msg-bubble {
+    @apply shadow-none;
+  }
+  [data-chat-style='minimal'] .msg-bubble--assistant {
+    @apply border-transparent bg-transparent px-1;
+  }
+  [data-chat-style='minimal'] .msg-bubble--user {
+    @apply bg-accent/10 text-ink;
+  }
+
   /* ── Голос: ореол и эквалайзер реагируют на громкость (--level 0..1) ── */
   .voice-btn {
     @apply relative;
@@ -544,7 +588,7 @@
     animation-delay: 1.4s;
   }
   .thinking-label {
-    @apply text-xs text-muted;
+    @apply bg-gradient-to-r from-accent to-accent-2 bg-clip-text text-[13px] font-medium tracking-tight text-transparent;
   }
   .thinking-indicator--sm .thinking-orb {
     @apply h-4 w-4;

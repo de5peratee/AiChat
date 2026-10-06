@@ -22,8 +22,8 @@ final class StreamController extends Controller
 
     private const HEARTBEAT_SECONDS = 15;
 
-    /** Короткий pop-таймаут: abort/heartbeat проверяются чаще, dev-сервер не блокируется надолго. */
-    private const POP_TIMEOUT_SECONDS = 5;
+    /** Короткий pop-таймаут: abort/heartbeat/stop проверяются чаще, dev-сервер не блокируется надолго. */
+    private const POP_TIMEOUT_SECONDS = 1;
 
     public function __construct(private readonly StreamChannel $channel) {}
 
@@ -50,9 +50,10 @@ final class StreamController extends Controller
                     break;
                 }
 
-                // Stop уважается за миллисекунды: флаг проверяется перед каждым чанком
+                // Stop уважается за миллисекунды: флаг проверяется перед каждым чанком.
+                // ВАЖНО: здесь только «подглядываем» (без forget) — флаг принадлежит job'у,
+                // иначе SSE «съедал» бы его и генерация догенерировалась до конца.
                 if (Cache::get("stop:{$chat->id}")) {
-                    Cache::forget("stop:{$chat->id}");
                     $this->emit('event: stopped'."\n".'data: '.json_encode(['chat_id' => $chat->id])."\n");
 
                     break;

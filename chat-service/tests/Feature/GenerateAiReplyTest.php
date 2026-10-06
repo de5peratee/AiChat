@@ -117,6 +117,37 @@ final class GenerateAiReplyTest extends TestCase
     {
         Queue::fake([DetectLocation::class, SummarizeChat::class]);
         Event::fake([MessageCompleted::class, MessageChunk::class]);
+        $chat = $this->chat();
+        $uuid = (string) Str::uuid();
+
+        // Stop приходит уже во время стрима (в момент HTTP-запроса к LLM), а не до старта.
+        $this->fakeSources([
+            'http://ai-orchestrator:8000/api/v1/internal/llm/stream' => function () use ($chat) {
+                Cache::put("stop:{$chat->id}", 1, 60);
+
+                return Http::response(
+                    $this->sse(['Туман ', 'сгущается ', 'у ворот.']),
+                    200,
+                    ['Content-Type' => 'text/event-stream'],
+                );
+            },
+        ]);
+
+        $this->withHeaders(['X-User-Id' => '2'])
+            ->postJson("/api/v1/chats/{$chat->id}/messages", ['content' => 'Иду', 'client_message_id' => $uuid])
+            ->assertStatus(202);
+
+        $assistant = Message::where('chat_id', $chat->id)->where('role', 'assistant')
+            ->where('parent_id', '!=', null)->firstOrFail();
+        $this->assertSame('partial', $assistant->status);
+        $this->assertNull(Cache::get("stop:{$chat->id}"));
+        $this->assertContains('[DONE]', ArrayStreamChannel::pending($uuid));
+    }
+
+    public function test_stop_before_generation_creates_no_reply(): void
+    {
+        Queue::fake([DetectLocation::class, SummarizeChat::class]);
+        Event::fake([MessageCompleted::class, MessageChunk::class]);
         $this->fakeSources();
         $chat = $this->chat();
         Cache::put("stop:{$chat->id}", 1, 60);
@@ -126,9 +157,8 @@ final class GenerateAiReplyTest extends TestCase
             ->postJson("/api/v1/chats/{$chat->id}/messages", ['content' => 'Иду', 'client_message_id' => $uuid])
             ->assertStatus(202);
 
-        $assistant = Message::where('chat_id', $chat->id)->where('role', 'assistant')
-            ->where('parent_id', '!=', null)->firstOrFail();
-        $this->assertSame('partial', $assistant->status);
+        // Ничего не генерировали: ответа нет, флаг погашен, поток закрыт.
+        $this->assertSame(0, Message::where('chat_id', $chat->id)->where('role', 'assistant')->count());
         $this->assertNull(Cache::get("stop:{$chat->id}"));
         $this->assertContains('[DONE]', ArrayStreamChannel::pending($uuid));
     }

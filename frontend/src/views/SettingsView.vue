@@ -5,6 +5,7 @@ import {
   Compass,
   Cpu,
   KeyRound,
+  Mic,
   Moon,
   Palette,
   Play,
@@ -21,7 +22,7 @@ import EmptyState from '@/components/EmptyState.vue';
 import InfoHint from '@/components/InfoHint.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useChatStore } from '@/stores/chat';
-import { useUiStore, PALETTES } from '@/stores/ui';
+import { useUiStore, PALETTES, type ChatStyle } from '@/stores/ui';
 import { apiErrorMessage } from '@/api/client';
 
 const auth = useAuthStore();
@@ -30,18 +31,58 @@ const ui = useUiStore();
 const route = useRoute();
 const router = useRouter();
 
-type SectionId = 'profile' | 'plan' | 'model' | 'appearance' | 'personas' | 'prompts' | 'tutorial' | 'account';
+type SectionId = 'profile' | 'plan' | 'model' | 'appearance' | 'voice' | 'personas' | 'prompts' | 'tutorial' | 'account';
 
 const sections: Array<{ id: SectionId; label: string; hint: string; icon: unknown }> = [
   { id: 'profile', label: 'Профиль', hint: 'Имя и аватар', icon: UserRound },
   { id: 'plan', label: 'Тариф', hint: 'Free и Pro', icon: Sparkles },
   { id: 'model', label: 'Модель', hint: 'Модель по умолчанию', icon: Cpu },
-  { id: 'appearance', label: 'Оформление', hint: 'Тема и палитра', icon: Palette },
+  { id: 'appearance', label: 'Оформление', hint: 'Тема, палитра, стиль чата', icon: Palette },
+  { id: 'voice', label: 'Микрофон', hint: 'Голосовой ввод', icon: Mic },
   { id: 'personas', label: 'Персоны', hint: 'Кем вы играете', icon: Users },
   { id: 'prompts', label: 'Промпты', hint: 'Конструктор и BYOK', icon: Wand2 },
   { id: 'tutorial', label: 'Туториал', hint: 'Экскурсия по интерфейсу', icon: Compass },
   { id: 'account', label: 'Аккаунт', hint: '18+ и выход', icon: KeyRound },
 ];
+
+const chatStyles: Array<{ id: ChatStyle; label: string }> = [
+  { id: 'classic', label: 'Классика' },
+  { id: 'glass', label: 'Стекло' },
+  { id: 'minimal', label: 'Минимал' },
+];
+
+const voiceLangs = [
+  { value: 'ru-RU', label: 'Русский' },
+  { value: 'en-US', label: 'English (US)' },
+  { value: 'de-DE', label: 'Deutsch' },
+  { value: 'fr-FR', label: 'Français' },
+  { value: 'es-ES', label: 'Español' },
+  { value: 'uk-UA', label: 'Українська' },
+];
+
+const voiceDevices = ref<Array<{ value: string; label: string }>>([]);
+
+async function loadVoiceDevices(): Promise<void> {
+  try {
+    const devices = (await navigator.mediaDevices?.enumerateDevices?.()) ?? [];
+    voiceDevices.value = devices
+      .filter((device) => device.kind === 'audioinput')
+      .map((device, index) => ({ value: device.deviceId, label: device.label || `Микрофон ${index + 1}` }));
+  } catch {
+    voiceDevices.value = [];
+  }
+}
+
+async function requestMicAccess(): Promise<void> {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach((track) => track.stop());
+    await loadVoiceDevices();
+    ui.toast('Доступ к микрофону получен', 'success');
+  } catch {
+    ui.toast('Не удалось получить доступ к микрофону.', 'error');
+  }
+}
 
 /** Доступные модели (только из провайдеров бэкенда). */
 const modelOptions = computed(() =>
@@ -99,7 +140,7 @@ const planSummary = computed(() => {
   ];
 });
 
-onMounted(() => { void auth.loadPersonas(); void auth.loadEntitlements(); void chat.loadProviders(); });
+onMounted(() => { void auth.loadPersonas(); void auth.loadEntitlements(); void chat.loadProviders(); void loadVoiceDevices(); });
 
 async function saveProfile(): Promise<void> {
   const trimmed = name.value.trim();
@@ -245,6 +286,60 @@ async function addPersona(): Promise<void> {
                   @click="ui.setPalette(option.id)"
                 />
               </div>
+
+              <p class="mt-5 text-sm font-medium">Стиль чата</p>
+              <p class="mt-1 text-xs text-muted">Как выглядят реплики в диалоге.</p>
+              <div class="mt-2 flex flex-wrap gap-2">
+                <button
+                  v-for="style in chatStyles"
+                  :key="style.id"
+                  :class="ui.chatStyle === style.id ? 'btn-primary' : 'btn-ghost'"
+                  :aria-pressed="ui.chatStyle === style.id"
+                  @click="ui.setChatStyle(style.id)"
+                >
+                  {{ style.label }}
+                </button>
+              </div>
+            </section>
+
+            <!-- Микрофон -->
+            <section v-else-if="active === 'voice'" class="card animate-fade-up p-5">
+              <h2 class="flex items-center gap-2 font-semibold"><Mic class="h-4 w-4 text-accent" /> Микрофон</h2>
+              <p class="mt-1 text-sm text-muted">Настройки голосового ввода. Сохраняются в этом браузере.</p>
+
+              <label class="mt-4 block text-sm">
+                <span class="flex items-center gap-1.5">Язык распознавания <InfoHint text="Поддерживается в Chrome и Edge." /></span>
+                <UiSelect
+                  class="mt-1"
+                  :model-value="ui.voice.lang"
+                  :options="voiceLangs"
+                  aria-label="Язык распознавания"
+                  @update:model-value="ui.setVoiceSettings({ lang: $event })"
+                />
+              </label>
+
+              <label class="mt-4 block text-sm">
+                <span class="flex items-center gap-1.5">Устройство ввода <InfoHint text="Список появится после разрешения доступа к микрофону." /></span>
+                <UiSelect
+                  class="mt-1"
+                  :model-value="ui.voice.deviceId"
+                  :options="[{ value: '', label: 'По умолчанию' }, ...voiceDevices]"
+                  aria-label="Устройство ввода"
+                  @update:model-value="ui.setVoiceSettings({ deviceId: $event })"
+                />
+              </label>
+
+              <label class="mt-4 flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  :checked="ui.voice.autoStop"
+                  @change="ui.setVoiceSettings({ autoStop: ($event.target as HTMLInputElement).checked })"
+                />
+                Авто-стоп по тишине (~2.5 с)
+              </label>
+
+              <button class="btn-ghost mt-4" @click="requestMicAccess">Разрешить доступ и обновить список</button>
+              <p v-if="!auth.can('voice')" class="mt-3 text-xs text-amber-400">Голосовой ввод доступен на тарифе Pro.</p>
             </section>
 
             <!-- Персоны -->

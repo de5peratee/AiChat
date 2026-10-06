@@ -97,6 +97,7 @@ describe('chat store: очередь отправки во время стрим
   });
 
   it('дельты стрима накапливаются по client_message_id', async () => {
+    vi.useFakeTimers();
     mocks.post.mockResolvedValueOnce({ data: { data: userMessage(1, 'uuid-1', 'Привет') } });
     const store = useChatStore();
     store.current = { id: 1, title: 'Чат' } as never;
@@ -105,8 +106,12 @@ describe('chat store: очередь отправки во время стрим
     mocks.streamCallbacks?.onDelta('Туман ');
     mocks.streamCallbacks?.onDelta('сгущается');
 
+    // Текст выводится постепенно: сначала в буфере, затем «печатается».
+    expect(store.streaming?.pending).toBe('Туман сгущается');
+    vi.advanceTimersByTime(500);
     expect(store.streaming?.text).toBe('Туман сгущается');
     expect(store.streaming?.clientMessageId).toBe(mocks.streamClientId);
+    vi.useRealTimers();
   });
 });
 
@@ -240,9 +245,12 @@ describe('chat store: асинхронные операции', () => {
     expect(store.streaming?.assistantMessageId).toBe(5);
     expect(store.streaming?.variantGroupId).toBe(4);
 
+    vi.useFakeTimers();
     mocks.streamCallbacks?.onDelta('Новый ');
     mocks.streamCallbacks?.onDelta('ответ');
+    vi.advanceTimersByTime(500);
     expect(store.streaming?.text).toBe('Новый ответ');
+    vi.useRealTimers();
 
     store.clearOperationTimers();
   });

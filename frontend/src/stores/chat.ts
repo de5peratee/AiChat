@@ -23,11 +23,20 @@ interface PendingMessage {
 
 interface StreamingState {
   clientMessageId: string;
+  /** Показанный (уже «напечатанный») текст. */
   text: string;
+  /** Полученные, но ещё не показанные дельты — для постепенного вывода. */
+  pending: string;
   assistantMessageId: number | null;
   /** Для перегенерации: id user-сообщения (ключ группы вариантов). */
   variantGroupId: number | null;
+  /** Стрим завершился на сервере — дожимаем буфер и финализируем. */
+  done: boolean;
+  /** Пользователь нажал Stop. */
+  stopping: boolean;
 }
+
+const REDUCED_MOTION = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
 export const useChatStore = defineStore('chat', () => {
   const ui = useUiStore();
@@ -53,6 +62,42 @@ export const useChatStore = defineStore('chat', () => {
   const providers = ref<AiProvider[]>([]);
 
   let streamHandle: StreamHandle | null = null;
+  let revealTimer: number | undefined;
+
+  /** Постепенный вывод: базовый темп ~125 симв/с + разгон при большом буфере. */
+  function scheduleReveal(delay = 24): void {
+    if (revealTimer !== undefined) return;
+    revealTimer = window.setTimeout(() => {
+      revealTimer = undefined;
+      revealStep();
+    }, delay);
+  }
+
+  function revealStep(): void {
+    const state = streaming.value;
+    if (!state) return;
+
+    if (state.pending !== '') {
+      const take = Math.max(1, Math.min(state.pending.length, 3 + Math.floor(state.pending.length / 18)));
+      state.text += state.pending.slice(0, take);
+      state.pending = state.pending.slice(take);
+    }
+
+    if (state.done && state.pending === '') {
+      void finishStream(state.clientMessageId);
+
+      return;
+    }
+
+    scheduleReveal();
+  }
+
+  function clearReveal(): void {
+    if (revealTimer !== undefined) {
+      window.clearTimeout(revealTimer);
+      revealTimer = undefined;
+    }
+  }
 
   /** Не ушедшие сообщения (client_message_id → payload) — для кнопки «Повторить». */
   const failedSends = new Map<string, PendingMessage>();
@@ -274,15 +319,50 @@ export const useChatStore = defineStore('chat', () => {
 
   function startStream(clientMessageId: string, assistantMessageId: number | null = null, variantGroupId: number | null = null): void {
     if (!current.value) return;
-    streaming.value = { clientMessageId, text: '', assistantMessageId, variantGroupId };
+    clearReveal();
+    streaming.value = {
+      clientMessageId,
+      text: '',
+      pending: '',
+      assistantMessageId,
+      variantGroupId,
+      done: false,
+      stopping: false,
+    };
     streamHandle = openChatStream(current.value.id, clientMessageId, {
       onDelta(delta) {
-        if (streaming.value && streaming.value.clientMessageId === clientMessageId) {
-          streaming.value.text += delta;
+        const state = streaming.value;
+        if (!state || state.clientMessageId !== clientMessageId) return;
+        if (REDUCED_MOTION) {
+          state.text += delta;
+
+          return;
         }
+        state.pending += delta;
+        scheduleReveal();
       },
-      onDone: () => void finishStream(clientMessageId),
-      onStopped: () => void finishStream(clientMessageId),
+      onDone: () => {
+        const state = streaming.value;
+        if (!state || state.clientMessageId !== clientMessageId) return;
+        if (REDUCED_MOTION) {
+          void finishStream(clientMessageId);
+
+          return;
+        }
+        state.done = true;
+        scheduleReveal();
+      },
+      onStopped: () => {
+        const state = streaming.value;
+        if (!state || state.clientMessageId !== clientMessageId) return;
+        if (REDUCED_MOTION) {
+          void finishStream(clientMessageId);
+
+          return;
+        }
+        state.done = true;
+        scheduleReveal();
+      },
       onError(message) {
         ui.toast(friendlyGenerationError(message), 'error');
         void finishStream(clientMessageId).then(() => scheduleAutoRetry(clientMessageId));
@@ -331,6 +411,7 @@ export const useChatStore = defineStore('chat', () => {
   async function finishStream(clientMessageId: string): Promise<void> {
     if (streaming.value?.clientMessageId !== clientMessageId) return;
     const { variantGroupId } = streaming.value;
+    clearReveal();
     streamHandle?.close();
     streamHandle = null;
     streaming.value = null;
@@ -350,14 +431,34 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   function stopStream(): void {
+    clearReveal();
     streamHandle?.close();
     streamHandle = null;
     streaming.value = null;
   }
 
   async function stopGeneration(): Promise<void> {
-    if (!current.value) return;
-    await api.post(`/chats/${current.value.id}/stop`);
+    const state = streaming.value;
+    if (!current.value || !state) return;
+    state.stopping = true;
+    const clientMessageId = state.clientMessageId;
+
+    try {
+      await api.post(`/chats/${current.value.id}/stop`);
+    } catch {
+      // даже если запрос не прошёл — ниже сработает локальный форс-финал
+    }
+
+    // Гарантия отклика: если сервер не завершил поток за ~2.5с, финализируем сами.
+    window.setTimeout(() => {
+      const currentState = streaming.value;
+      if (currentState?.clientMessageId === clientMessageId) {
+        currentState.text += currentState.pending;
+        currentState.pending = '';
+        currentState.done = true;
+        void finishStream(clientMessageId);
+      }
+    }, 2500);
   }
 
   const operations = ref<Record<string, MessageOperation>>({});

@@ -2,24 +2,35 @@
 import { Mic, MicOff, Paperclip, Send, Square } from 'lucide-vue-next';
 import { computed, nextTick, ref } from 'vue';
 import { useVoiceInput } from '@/composables/useVoiceInput';
+import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 
-defineProps<{ streaming: boolean; queuedCount: number }>();
+defineProps<{ streaming: boolean; stopping: boolean; queuedCount: number }>();
 const emit = defineEmits<{ send: [content: string]; stop: [] }>();
 
 const ui = useUiStore();
+const auth = useAuthStore();
 const draft = ref('');
 const textarea = ref<HTMLTextAreaElement | null>(null);
 const MAX = 8000;
 const voiceBase = ref('');
 
-const voice = useVoiceInput((transcript, final) => {
-  draft.value = (voiceBase.value + transcript).slice(0, MAX);
-  if (final) voiceBase.value = draft.value;
-  void autosize();
-});
+const voiceAllowed = computed(() => auth.can('voice'));
+
+const voice = useVoiceInput(
+  (transcript, final) => {
+    draft.value = (voiceBase.value + transcript).slice(0, MAX);
+    if (final) voiceBase.value = draft.value;
+    void autosize();
+  },
+  () => ({ lang: ui.voice.lang, deviceId: ui.voice.deviceId, autoStop: ui.voice.autoStop }),
+);
 
 function toggleVoice(): void {
+  if (!voiceAllowed.value) {
+    ui.toast('Голосовой ввод доступен на тарифе Pro.', 'info');
+    return;
+  }
   if (!voice.supported.value) {
     ui.toast('Голосовой ввод доступен в Chrome и Edge.', 'info');
     return;
@@ -79,10 +90,10 @@ function submit(): void {
           class="composer-icon voice-btn"
           :class="{ 'voice-btn--on': voice.listening.value }"
           :style="{ '--level': voice.level.value }"
-          :disabled="!voice.supported.value"
+          :disabled="!voice.supported.value || !voiceAllowed"
           :aria-pressed="voice.listening.value"
           :aria-label="voice.listening.value ? 'Остановить диктовку' : 'Голосовой ввод'"
-          :title="voice.supported.value ? (voice.listening.value ? 'Остановить диктовку' : 'Голосовой ввод') : 'Голосовой ввод не поддерживается'"
+          :title="!voiceAllowed ? 'Голосовой ввод — на тарифе Pro' : (voice.supported.value ? (voice.listening.value ? 'Остановить диктовку' : 'Голосовой ввод') : 'Голосовой ввод не поддерживается')"
           @click="toggleVoice"
         >
           <template v-if="voice.listening.value">
@@ -98,8 +109,13 @@ function submit(): void {
           <MicOff v-else class="h-4 w-4" />
         </button>
 
-        <button v-if="streaming" class="btn-ghost border-rose-500/40 px-2.5 py-1.5 text-rose-500" @click="emit('stop')">
-          <Square class="h-3.5 w-3.5 fill-current" /> Stop
+        <button
+          v-if="streaming"
+          class="btn-ghost border-rose-500/40 px-2.5 py-1.5 text-rose-500"
+          :disabled="stopping"
+          @click="emit('stop')"
+        >
+          <Square class="h-3.5 w-3.5 fill-current" /> {{ stopping ? 'Останавливаю…' : 'Stop' }}
         </button>
         <button v-else class="btn-primary px-3 py-1.5" :disabled="!canSend" @click="submit">
           <Send class="h-4 w-4" /> Отправить
@@ -111,7 +127,8 @@ function submit(): void {
         <span class="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
         Слушаю… текст появляется по мере речи
       </span>
-      <span v-else>Мир реагирует на ваши слова — попробуйте «иду в тёмный лес».</span>
+      <span v-else-if="stopping" class="text-rose-400">Останавливаю генерацию…</span>
+      <span v-else />
       <span :class="{ 'text-rose-400': remaining < 500 }">{{ remaining }}</span>
     </div>
   </div>

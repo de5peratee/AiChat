@@ -69,7 +69,8 @@ final class StreamTest extends TestCase
 
         $content = $response->streamedContent();
         $this->assertStringContainsString('event: stopped', $content);
-        $this->assertNull(Cache::get("stop:{$chat->id}"));
+        // SSE только «подглядывает» за флагом (не forget) — иначе job не увидел бы stop.
+        $this->assertNotNull(Cache::get("stop:{$chat->id}"));
     }
 
     public function test_error_marker_emits_error_event(): void

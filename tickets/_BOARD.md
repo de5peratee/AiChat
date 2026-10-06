@@ -195,6 +195,15 @@
 ## Sprint 31 — Chat UX → `tickets/frontend/`
 - [x] TICKET-097 — UX чата: генерация, markdown+формулы, голос — `tickets/frontend/TICKET-097.md`
 
+## Sprint 32 — Chat as the heart: надёжность, рендер, стиль → `tickets/backend/` + `tickets/ai-engineer/` + `tickets/frontend/`
+- [x] TICKET-098 — chat: надёжный stop генерации — `tickets/backend/TICKET-098.md`
+- [x] TICKET-099 — ai: отмена и таймауты стрима — `tickets/backend/TICKET-099.md`
+- [x] TICKET-100 — ai: «живой» стиль ответов (настройка диалога) — `tickets/ai-engineer/TICKET-100.md`
+- [x] TICKET-101 — frontend: markdown + LaTeX рендер — `tickets/frontend/TICKET-101.md`
+- [x] TICKET-102 — frontend: плавный стриминг и stop UX — `tickets/frontend/TICKET-102.md`
+- [x] TICKET-103 — frontend: современные бабблы + стиль чата — `tickets/frontend/TICKET-103.md`
+- [x] TICKET-104 — frontend: настройки микрофона + чистка композера — `tickets/frontend/TICKET-104.md`
+
 ## Техдолг
 
 Реестр осознанно отложенного: `tickets/TECH_DEBT.md` (TD-001…TD-004).

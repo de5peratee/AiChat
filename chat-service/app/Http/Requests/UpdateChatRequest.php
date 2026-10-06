@@ -31,6 +31,7 @@ final class UpdateChatRequest extends FormRequest
             'context.lore_enabled' => ['sometimes', 'boolean'],
             'context.pins_enabled' => ['sometimes', 'boolean'],
             'context.max_context_tokens' => ['sometimes', 'integer', 'min:1000', 'max:12000'],
+            'context.style' => ['sometimes', 'string', 'in:balanced,cinematic,playful,minimal'],
             'is_pinned' => ['sometimes', 'boolean'],
             'is_archived' => ['sometimes', 'boolean'],
         ];

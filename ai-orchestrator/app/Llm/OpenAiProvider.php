@@ -27,7 +27,7 @@ class OpenAiProvider implements LlmProvider
 
     public function chatStream(array $messages, array $options = []): Generator
     {
-        $response = $this->request($options)
+        $response = $this->request($options, stream: true)
             ->withOptions(['stream' => true])
             ->post($this->url(), $this->payload($messages, $options, stream: true));
 
@@ -46,10 +46,14 @@ class OpenAiProvider implements LlmProvider
     }
 
     /** @param array<string, mixed> $options */
-    private function request(array $options): PendingRequest
+    private function request(array $options, bool $stream = false): PendingRequest
     {
+        // Стрим — длинный idle-таймаут (по умолчанию 300с), обычный запрос — короткий.
+        $timeout = (int) ($options['timeout'] ?? ($stream ? config('ai.stream_timeout') : config('ai.timeout')));
+
         return Http::withToken($this->apiKey)
-            ->timeout((int) ($options['timeout'] ?? config('ai.timeout')))
+            ->connectTimeout((int) config('ai.connect_timeout'))
+            ->timeout($timeout)
             ->acceptJson();
     }
 

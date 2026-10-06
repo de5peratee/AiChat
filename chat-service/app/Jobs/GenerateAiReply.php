@@ -96,6 +96,16 @@ final class GenerateAiReply implements ShouldQueue
         $regenerating = $this->regenerateOfId !== null;
         $target = $regenerating ? Message::find($this->regenerateOfId) : null;
 
+        // Stop нажали до старта (сообщение ждало очередь/лок): не генерируем и корректно
+        // завершаем поток. Флаг гасим здесь, чтобы он не «съел» следующую генерацию.
+        if ($this->stopRequested($chat->id)) {
+            Cache::forget("stop:{$chat->id}");
+            $this->markOperationDone(['stopped' => true]);
+            $channel->push($userMessage->client_message_id, '[DONE]');
+
+            return;
+        }
+
         // Идемпотентность: повторный job по тому же сообщению не плодит дубли
         if (! $regenerating && Message::where('parent_id', $userMessage->id)
             ->whereNotIn('status', ['superseded', 'failed'])
@@ -126,7 +136,7 @@ final class GenerateAiReply implements ShouldQueue
                 'message_id' => $userMessage->id,
                 'user_id' => $chat->user_id,
             ]) as $delta) {
-                if (Cache::get("stop:{$chat->id}")) {
+                if ($this->stopRequested($chat->id)) {
                     Cache::forget("stop:{$chat->id}");
                     $assistant = $this->saveAssistant($chat, (int) $parentId, $content, 'partial', $options['model']);
                     // Фиксируем операцию ДО broadcast: падение broadcast не должно приводить к повтору и дублю варианта.
@@ -153,6 +163,9 @@ final class GenerateAiReply implements ShouldQueue
         if ($failed) {
             return;
         }
+
+        // Очистка возможного «позднего» stop, чтобы он не погасил следующую генерацию.
+        Cache::forget("stop:{$chat->id}");
 
         $assistant = $this->saveAssistant($chat, (int) $parentId, $content, 'done', $options['model']);
         // Операция завершается до broadcast/channel — повтор job'ы не создаст второй вариант.
@@ -215,6 +228,16 @@ final class GenerateAiReply implements ShouldQueue
         if ($this->operationId !== null) {
             app(MessageOperationService::class)->markFailedById($this->operationId, $error);
         }
+    }
+
+    /**
+     * Stop-флаг пользователя (обёртка, чтобы статанализ не считал повторный Cache::get неизменным).
+     *
+     * @phpstan-impure
+     */
+    private function stopRequested(int $chatId): bool
+    {
+        return (bool) Cache::get("stop:{$chatId}");
     }
 
     /** @return array<string, mixed> */

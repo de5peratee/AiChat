@@ -32,15 +32,26 @@ final class InternalLlmController extends Controller
         return Response::stream(function () use ($validated, $llm): void {
             try {
                 foreach ($llm->chatStream($validated['messages'], $validated['options'], $validated['meta']) as $delta) {
+                    // Клиент отключился (stop/закрытие вкладки) — прекращаем читать провайдера,
+                    // не тратим токены и деньги впустую.
+                    if (connection_aborted()) {
+                        return;
+                    }
                     echo 'data: '.json_encode(['delta' => $delta], JSON_UNESCAPED_UNICODE)."\n\n";
                     @ob_flush();
                     flush();
                 }
             } catch (Throwable $e) {
+                if (connection_aborted()) {
+                    return;
+                }
                 echo 'event: error'."\n".'data: '.json_encode([
                     'code' => 'llm_error',
                     'message' => $e->getMessage(),
                 ], JSON_UNESCAPED_UNICODE)."\n\n";
+            }
+            if (connection_aborted()) {
+                return;
             }
             echo "data: [DONE]\n\n";
             @ob_flush();

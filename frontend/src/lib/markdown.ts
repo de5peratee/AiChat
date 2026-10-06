@@ -9,7 +9,11 @@ const md = new MarkdownIt({
   linkify: true,
   breaks: true,
   typographer: true,
-}).use(markdownItKatex, { throwOnError: false });
+}).use(markdownItKatex, {
+  throwOnError: false,
+  enableBareBlocks: true,
+  enableFencedBlocks: true,
+});
 
 // Внешние ссылки — в новой вкладке. Делаем это на уровне рендерера (надёжнее, чем DOM-хук),
 // а атрибуты разрешаем DOMPurify через ADD_ATTR.
@@ -21,10 +25,20 @@ md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
 };
 
 /**
+ * Модели пишут формулы в разных делиммитерах: KaTeX-плагин понимает только `$…$`/`$$…$$`.
+ * Нормализуем LaTeX-варианты `\(…\)`/`\[…\]` (не трогая `\\[6pt]`-разрывы строк).
+ */
+function normalizeMath(content: string): string {
+  return content
+    .replace(/(?<!\\)\\\[([\s\S]*?)(?<!\\)\\\]/g, (_match, body: string) => `\n$$\n${body.trim()}\n$$\n`)
+    .replace(/(?<!\\)\\\(([\s\S]*?)(?<!\\)\\\)/g, (_match, body: string) => `$${body.trim()}$`);
+}
+
+/**
  * Рендер ответа ассистента: markdown + формулы (KaTeX).
  * HTML экранируется markdown-it (html:false), результат дополнительно санитизируется DOMPurify.
  * MathML-теги KaTeX сохраняются дефолтным профилем DOMPurify.
  */
 export function renderMarkdown(content: string): string {
-  return DOMPurify.sanitize(md.render(content), { ADD_ATTR: ['target', 'rel'] });
+  return DOMPurify.sanitize(md.render(normalizeMath(content)), { ADD_ATTR: ['target', 'rel'] });
 }

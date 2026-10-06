@@ -27,6 +27,7 @@ final class ChatResource extends JsonResource
                 fn (): array => app(ChatContextBuilder::class)->estimate($this->resource),
             ),
             'provider_reset' => $this->isProviderReset(),
+            'settings' => $this->settings ?? [],
             'is_pinned' => $this->is_pinned,
             'is_archived' => $this->is_archived,
             'last_message_at' => $this->last_message_at?->toIso8601String(),

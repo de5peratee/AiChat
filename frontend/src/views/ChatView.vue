@@ -271,7 +271,7 @@ async function togglePinChat(): Promise<void> {
           <button class="text-xs text-accent" @click="welcomeDismissed = true">Продолжить</button>
         </div>
 
-        <div ref="list" class="min-h-0 flex-1 space-y-4 overflow-y-auto p-4" @scroll="onScroll">
+        <div ref="list" class="min-h-0 flex-1 overflow-y-auto p-4" :data-chat-style="ui.chatStyle" @scroll="onScroll">
           <SkeletonChat v-if="chat.messagesLoading && !visibleMessages.length" :count="5" />
 
           <ErrorState
@@ -290,9 +290,11 @@ async function togglePinChat(): Promise<void> {
 
           <template v-else>
             <ChatMessage
-              v-for="message in visibleMessages"
+              v-for="(message, index) in visibleMessages"
               :key="message.id"
               :message="message"
+              :grouped="index > 0 && visibleMessages[index - 1].role === message.role"
+              :assistant-name="persona?.name ?? chat.current?.world_title ?? undefined"
               :streaming-text="chat.streaming && message.id === chat.streaming.assistantMessageId ? chat.streaming.text : null"
               :variants="variantsFor(message)?.list"
               :selected-variant-id="variantsFor(message)?.selected ?? null"
@@ -310,9 +312,10 @@ async function togglePinChat(): Promise<void> {
 
           <article v-if="chat.streaming && chat.streaming.assistantMessageId === null" class="flex flex-col items-start animate-fade-up">
             <div class="max-w-[92%] rounded-2xl border border-edge bg-surface px-4 py-3 sm:max-w-[75%]">
-              <ThinkingIndicator v-if="!chat.streaming.text" :label="thinkingPhrase" />
+              <ThinkingIndicator v-if="!chat.streaming.text" :label="chat.streaming.stopping ? 'останавливаю…' : thinkingPhrase" />
               <StreamingMarkdown v-else :text="chat.streaming.text" />
             </div>
+            <p v-if="chat.streaming.stopping" class="mt-1 text-xs text-muted" role="status">останавливаю…</p>
           </article>
 
           <div v-if="quickReplies.length" class="flex flex-wrap gap-2 pt-2">
@@ -347,7 +350,7 @@ async function togglePinChat(): Promise<void> {
           </div>
         </div>
 
-        <ChatComposer data-tour="composer" :streaming="chat.isStreaming" :queued-count="chat.queue.length" @send="send" @stop="chat.stopGeneration()" />
+        <ChatComposer data-tour="composer" :streaming="chat.isStreaming" :stopping="chat.streaming?.stopping ?? false" :queued-count="chat.queue.length" @send="send" @stop="chat.stopGeneration()" />
       </section>
 
       <div class="hidden lg:block">

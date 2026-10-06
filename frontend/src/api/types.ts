@@ -139,9 +139,24 @@ export interface Chat {
   prompt_snapshot?: PromptSnapshot;
   provider?: string | null;
   provider_reset?: boolean;
+  settings?: ChatSettings;
   context_estimate?: { tokens: number; limit: number } | null;
   created_at: string;
 }
+
+export interface ChatSettings {
+  provider?: string | null;
+  context?: {
+    recent_limit?: number;
+    summary_enabled?: boolean;
+    lore_enabled?: boolean;
+    pins_enabled?: boolean;
+    max_context_tokens?: number;
+    style?: ChatStyle;
+  };
+}
+
+export type ChatStyle = 'balanced' | 'cinematic' | 'playful' | 'minimal';
 
 export interface PromptSnapshot {
   version: number;
