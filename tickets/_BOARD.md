@@ -121,6 +121,9 @@
 - [x] TICKET-058 — Загрузка аватара: boundary + автосохранение — `tickets/frontend/TICKET-058.md` (DONE 2026-10-06, vitest 40)
 - [x] TICKET-059 — S3 везде: S3Mock + сквозная проверка — `tickets/devops/TICKET-059.md` (DONE 2026-10-06, S3 E2E identical)
 
+## Sprint 14 — продолжение
+- [x] TICKET-060 — Свой формат промпта для каждого чата — `tickets/backend/TICKET-060.md` (DONE 2026-10-06, chat 96)
+
 ## Техдолг
 
 Реестр осознанно отложенного: `tickets/TECH_DEBT.md` (TD-001 — доменные статусы через backed-enum вместо мапперов).

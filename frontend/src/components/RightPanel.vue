@@ -15,14 +15,16 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   move: [locationId: number];
-  updateModel: [payload: { model?: string; prompt_template_id?: number; temperature?: number }];
+  updateModel: [payload: { model?: string; prompt_template_id?: number; temperature?: number; top_p?: number; max_tokens?: number }];
   openMemory: [];
 }>();
 
 const tab = ref<'location' | 'world' | 'persona'>('location');
 const examplesOpen = ref(false);
 const selectedTemplate = ref<number | null>(props.chat?.prompt_snapshot?.source?.template_id as number ?? null);
-const temperature = ref(props.chat?.prompt_snapshot?.params.temperature ?? 0.8);
+const temperature = ref(Number(props.chat?.prompt_snapshot?.params?.temperature ?? 0.8));
+const topP = ref(Number(props.chat?.prompt_snapshot?.params?.top_p ?? 1));
+const maxTokens = ref(Number(props.chat?.prompt_snapshot?.params?.max_tokens ?? 1024));
 
 const templateOptions = computed(() => [
   { value: '', label: 'По умолчанию' },
@@ -157,7 +159,7 @@ function locationName(id: number | null): string {
           <p class="mt-1 text-xs text-muted">{{ definitionTokens }} постоянных токенов ({{ tokenZone.label }})</p>
         </template>
 
-        <h4 class="mt-4 text-xs uppercase tracking-wide text-muted">Шаблон промта</h4>
+        <h4 class="mt-4 text-xs uppercase tracking-wide text-muted">Формат промпта этого чата</h4>
         <UiSelect
           :model-value="String(selectedTemplate ?? '')"
           class="mt-1"
@@ -176,6 +178,31 @@ function locationName(id: number | null): string {
           step="0.05"
           class="mt-1 w-full accent-[rgb(var(--accent))]"
           @change="emit('updateModel', { temperature })"
+        >
+
+        <label class="mt-3 block text-xs uppercase tracking-wide text-muted" for="top-p">Top-P: {{ topP.toFixed(2) }}</label>
+        <input
+          id="top-p"
+          v-model.number="topP"
+          type="range"
+          min="0"
+          max="1"
+          step="0.05"
+          class="mt-1 w-full accent-[rgb(var(--accent))]"
+          @change="emit('updateModel', { top_p: topP })"
+        >
+
+        <label class="mt-3 block text-xs uppercase tracking-wide text-muted" for="max-tokens">Макс. токенов ответа</label>
+        <input
+          id="max-tokens"
+          v-model.number="maxTokens"
+          type="number"
+          min="128"
+          max="8000"
+          step="128"
+          class="input mt-1"
+          aria-label="Максимум токенов ответа"
+          @change="emit('updateModel', { max_tokens: maxTokens })"
         >
 
         <button class="btn-ghost mt-4 w-full" @click="emit('openMemory')"><Brain class="h-4 w-4" /> Память чата</button>

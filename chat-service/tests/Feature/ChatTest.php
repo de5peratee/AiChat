@@ -247,6 +247,29 @@ final class ChatTest extends TestCase
         $this->assertStringContainsString('НОВЫЙ ЛОР', $updated['rendered_system']);
     }
 
+    public function test_patch_prompt_params_override_snapshot_per_chat(): void
+    {
+        $this->fakeWorld(start: null);
+        $create = $this->withHeaders($this->asUser(2))->postJson('/api/v1/chats', ['world_id' => 5]);
+        $chat = Chat::findOrFail($create->json('data.id'));
+
+        $this->withHeaders($this->asUser(2))
+            ->patchJson("/api/v1/chats/{$chat->id}", ['temperature' => 1.5, 'top_p' => 0.7, 'max_tokens' => 512])
+            ->assertOk();
+        $params = $chat->fresh()->prompt_snapshot['params'];
+        $this->assertSame(1.5, $params['temperature']);
+        $this->assertSame(0.7, $params['top_p']);
+        $this->assertSame(512, $params['max_tokens']);
+
+        // Мусор отклоняется, чужой чат недоступен
+        $this->withHeaders($this->asUser(2))
+            ->patchJson("/api/v1/chats/{$chat->id}", ['temperature' => 5])
+            ->assertStatus(422);
+        $this->withHeaders($this->asUser(2))
+            ->patchJson("/api/v1/chats/{$chat->id}", ['max_tokens' => 10])
+            ->assertStatus(422);
+    }
+
     public function test_show_is_participant_only(): void
     {
         $chat = Chat::factory()->create(['user_id' => 2]);

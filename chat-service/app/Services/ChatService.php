@@ -84,7 +84,11 @@ final class ChatService
     /** @param array<string, mixed> $data */
     public function update(Chat $chat, array $data): Chat
     {
-        $needsSnapshot = array_key_exists('prompt_template_id', $data) || array_key_exists('model', $data);
+        $needsSnapshot = array_key_exists('prompt_template_id', $data)
+            || array_key_exists('model', $data)
+            || array_key_exists('temperature', $data)
+            || array_key_exists('top_p', $data)
+            || array_key_exists('max_tokens', $data);
 
         if (array_key_exists('provider', $data)) {
             $data = $this->applyProvider($chat, $data);
@@ -97,7 +101,7 @@ final class ChatService
         $chat->fill(collect($data)->only(['title', 'settings', 'prompt_template_id', 'is_pinned', 'is_archived'])->all());
 
         if ($needsSnapshot) {
-            $chat->prompt_snapshot = $this->rebuildSnapshot($chat, $data['model'] ?? null);
+            $chat->prompt_snapshot = $this->rebuildSnapshot($chat, $data['model'] ?? null, collect($data)->only(['temperature', 'top_p', 'max_tokens'])->all());
         }
 
         $chat->save();
@@ -191,8 +195,11 @@ final class ChatService
         ]);
     }
 
-    /** @return array<string, mixed> */
-    private function rebuildSnapshot(Chat $chat, ?string $modelOverride): array
+    /**
+     * @param  array<string, mixed>  $paramsOverrides
+     * @return array<string, mixed>
+     */
+    private function rebuildSnapshot(Chat $chat, ?string $modelOverride, array $paramsOverrides = []): array
     {
         // Явный PATCH = «пересобрать по актуальным данным»: сбрасываем кэш мира/персоны
         $this->worlds->forgetWorld($chat->world_id, $chat->persona_id !== null ? (int) $chat->persona_id : null);
@@ -207,6 +214,14 @@ final class ChatService
         $snapshot = ChatSnapshotBuilder::build($template, $world, $persona, $location);
         if ($modelOverride !== null) {
             $snapshot['params']['model'] = $modelOverride;
+        }
+        // Формат промпта чата: явные параметры перекрывают шаблонные.
+        foreach (['temperature', 'top_p', 'max_tokens'] as $key) {
+            if (array_key_exists($key, $paramsOverrides) && $paramsOverrides[$key] !== null) {
+                $snapshot['params'][$key] = $key === 'max_tokens'
+                    ? (int) $paramsOverrides[$key]
+                    : (float) $paramsOverrides[$key];
+            }
         }
 
         return $snapshot;
