@@ -300,4 +300,69 @@ final class ProviderRegistryTest extends TestCase
         ])->assertOk()
             ->assertJsonPath('data.provider', 'fake');
     }
+
+    public function test_update_with_null_fields_preserves_values(): void
+    {
+        $create = $this->withHeaders($this->internal())->postJson('/api/v1/internal/admin/providers', [
+            'slug' => 'nulltest',
+            'name' => 'Null Test',
+            'driver' => 'openai_compatible',
+            'base_url' => 'https://openrouter.ai/api/v1',
+            'models' => ['m1', 'm2'],
+            'default_model' => 'm1',
+            'timeout' => 45,
+            'is_enabled' => true,
+        ])->assertCreated();
+
+        $id = (int) $create->json('data.id');
+
+        $this->withHeaders($this->internal())->patchJson("/api/v1/internal/admin/providers/{$id}", [
+            'models' => null,
+            'timeout' => null,
+            'is_enabled' => null,
+        ])->assertOk()
+            ->assertJsonPath('data.timeout', 45)
+            ->assertJsonPath('data.is_enabled', true)
+            ->assertJsonPath('data.models', ['m1', 'm2']);
+    }
+
+    public function test_base_url_rejects_private_and_non_http_hosts(): void
+    {
+        $payload = [
+            'slug' => 'ssrf-test',
+            'name' => 'SSRF',
+            'driver' => 'openai_compatible',
+            'models' => ['m'],
+        ];
+
+        foreach (['http://169.254.169.254/latest', 'http://127.0.0.1:11434/v1', 'http://10.0.0.5/v1', 'file:///etc/passwd', 'http://localhost:8000'] as $bad) {
+            $this->withHeaders($this->internal())->postJson('/api/v1/internal/admin/providers', $payload + ['base_url' => $bad])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors('base_url');
+        }
+    }
+
+    public function test_long_provider_slug_is_loggable_in_ai_requests(): void
+    {
+        $slug = str_repeat('a', 40);
+
+        $this->withHeaders($this->internal())->postJson('/api/v1/internal/admin/providers', [
+            'slug' => $slug,
+            'name' => 'Long Slug',
+            'driver' => 'fake',
+            'models' => ['m'],
+            'is_enabled' => true,
+        ])->assertCreated();
+
+        // Колонка ai_requests.provider расширена до 60 — длинный slug не роняет запись.
+        DB::table('ai_requests')->insert([
+            'provider' => $slug,
+            'model' => 'm',
+            'purpose' => 'reply',
+            'status' => 'ok',
+            'created_at' => now(),
+        ]);
+
+        $this->assertSame($slug, DB::table('ai_requests')->orderByDesc('id')->value('provider'));
+    }
 }

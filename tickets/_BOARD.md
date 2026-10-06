@@ -154,7 +154,7 @@
 - [x] TICKET-075 — world: IDOR preview + скрытые сущности в шаринге — `tickets/backend/TICKET-075.md`
 - [x] TICKET-076 — Медиа: расширение из MIME — `tickets/backend/TICKET-076.md`
 - [x] TICKET-077 — chat: модерация edit + settings allowlist + лимит — `tickets/backend/TICKET-077.md`
-- [ ] TICKET-078 — ai: null-поля, overflow, SSRF — `tickets/ai-engineer/TICKET-078.md`
+- [x] TICKET-078 — ai: null-поля, overflow, SSRF — `tickets/ai-engineer/TICKET-078.md`
 - [x] TICKET-079 — gateway: request_id, негативный кэш, throttle — `tickets/devops/TICKET-079.md`
 
 ## Sprint 22 — Architecture → `tickets/backend/` + `tickets/ai-engineer/` + `tickets/frontend/`

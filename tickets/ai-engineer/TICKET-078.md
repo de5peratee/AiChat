@@ -1,7 +1,7 @@
 # TICKET-078 — ai: null-поля провайдера, переполнение колонки, SSRF base_url
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, ai 49 passed, migrate ок, pint ok)
 Sprint: 21
 Depends: —
 Skills: clean-code, laravel-specialist
@@ -32,3 +32,12 @@ Estimate: M
 
 ## Risk
 Средний: миграция колонки; откат простой (varchar шире).
+
+## Итог выполнения
+- Дата: 2026-10-06.
+- `update`: `models/timeout/is_enabled: null` больше не перетирают значения; null-проверки в инвариантах дефолта.
+- SSRF: `assertBaseUrl` — allowlist схем http/https + запрет loopback/link-local/private/reserved и `*.local/*.internal`.
+- Миграция `2026_10_06_000003_widen_ai_requests_provider` расширяет `provider` до 60 (slug до 40).
+- Тесты: `test_update_with_null_fields_preserves_values`, `test_base_url_rejects_private_and_non_http_hosts`,
+  `test_long_provider_slug_is_loggable_in_ai_requests`.
+- Проверки: ai 49 passed, `migrate --force` (dev ai_db) ок, `pint --test` ok.

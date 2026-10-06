@@ -78,11 +78,11 @@ final class InternalAdminProviderController extends Controller
 
         $this->assertBaseUrl($provider->driver, array_key_exists('base_url', $validated) ? $validated['base_url'] : $provider->base_url);
 
-        if ($provider->is_default && array_key_exists('is_default', $validated) && ! $validated['is_default']) {
+        if ($provider->is_default && array_key_exists('is_default', $validated) && $validated['is_default'] !== null && ! $validated['is_default']) {
             throw ValidationException::withMessages(['is_default' => ['Сначала назначьте другой дефолтный провайдер.']]);
         }
 
-        if ($provider->is_default && array_key_exists('is_enabled', $validated) && ! $validated['is_enabled']) {
+        if ($provider->is_default && array_key_exists('is_enabled', $validated) && $validated['is_enabled'] !== null && ! $validated['is_enabled']) {
             throw ValidationException::withMessages(['is_enabled' => ['Нельзя выключить дефолтный провайдер.']]);
         }
 
@@ -90,10 +90,16 @@ final class InternalAdminProviderController extends Controller
             $attributes = [
                 'name' => $validated['name'] ?? $provider->name,
                 'base_url' => array_key_exists('base_url', $validated) ? $validated['base_url'] : $provider->base_url,
-                'models' => array_key_exists('models', $validated) ? array_values($validated['models']) : $provider->models,
+                'models' => (array_key_exists('models', $validated) && is_array($validated['models']))
+                    ? array_values($validated['models'])
+                    : $provider->models,
                 'default_model' => array_key_exists('default_model', $validated) ? $validated['default_model'] : $provider->default_model,
-                'timeout' => array_key_exists('timeout', $validated) ? (int) $validated['timeout'] : $provider->timeout,
-                'is_enabled' => array_key_exists('is_enabled', $validated) ? (bool) $validated['is_enabled'] : $provider->is_enabled,
+                'timeout' => (array_key_exists('timeout', $validated) && $validated['timeout'] !== null)
+                    ? (int) $validated['timeout']
+                    : $provider->timeout,
+                'is_enabled' => (array_key_exists('is_enabled', $validated) && $validated['is_enabled'] !== null)
+                    ? (bool) $validated['is_enabled']
+                    : $provider->is_enabled,
             ];
 
             // Пустой api_key = оставить прежний (секрет не отображается в UI)
@@ -169,9 +175,42 @@ final class InternalAdminProviderController extends Controller
 
     private function assertBaseUrl(string $driver, ?string $baseUrl): void
     {
-        if ($driver === 'openai_compatible' && blank($baseUrl)) {
-            throw ValidationException::withMessages(['base_url' => ['Для драйвера openai_compatible укажите base_url.']]);
+        if ($baseUrl === null || $baseUrl === '') {
+            if ($driver === 'openai_compatible') {
+                throw ValidationException::withMessages(['base_url' => ['Для драйвера openai_compatible укажите base_url.']]);
+            }
+
+            return;
         }
+
+        $parts = parse_url($baseUrl);
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        $host = strtolower((string) ($parts['host'] ?? ''));
+
+        if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
+            throw ValidationException::withMessages(['base_url' => ['base_url должен быть http(s)-URL.']]);
+        }
+
+        if ($this->isBlockedHost($host)) {
+            throw ValidationException::withMessages(['base_url' => ['base_url указывает на внутренний или локальный адрес.']]);
+        }
+    }
+
+    /** SSRF-защита: запрет loopback/link-local/private/reserved адресов и локальных имён. */
+    private function isBlockedHost(string $host): bool
+    {
+        if (in_array($host, ['localhost', 'localhost.localdomain'], true)
+            || str_ends_with($host, '.localhost')
+            || str_ends_with($host, '.local')
+            || str_ends_with($host, '.internal')) {
+            return true;
+        }
+
+        if (filter_var($host, FILTER_VALIDATE_IP) === false) {
+            return false; // доменное имя — резолв на этапе запроса не выполняем (детерминизм)
+        }
+
+        return filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false;
     }
 
     /** @return array<string, mixed> */
