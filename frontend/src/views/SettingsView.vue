@@ -24,6 +24,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useChatStore } from '@/stores/chat';
 import { useUiStore, PALETTES, type ChatStyle } from '@/stores/ui';
 import { apiErrorMessage } from '@/api/client';
+import { modelHint, modelLabel } from '@/lib/modelCatalog';
 
 const auth = useAuthStore();
 const chat = useChatStore();
@@ -84,12 +85,16 @@ async function requestMicAccess(): Promise<void> {
   }
 }
 
-/** Доступные модели (только из провайдеров бэкенда). */
-const modelOptions = computed(() =>
-  chat.providers.flatMap((provider) =>
-    provider.models.map((model) => ({ value: model, label: `${provider.name} · ${model}` })),
-  ),
-);
+/** Доступные модели (Free — только базовый провайдер). Провайдер не раскрываем. */
+const modelOptions = computed(() => {
+  const providers = auth.isPro ? chat.providers : chat.providers.filter((provider) => provider.is_default);
+  const seen = new Set<string>();
+  return providers.flatMap((provider) =>
+    provider.models
+      .filter((model) => !seen.has(model) && (seen.add(model), true))
+      .map((model) => ({ value: model, label: modelLabel(model), hint: modelHint(model) })),
+  );
+});
 
 const selectedModel = ref(ui.defaultModel || '');
 

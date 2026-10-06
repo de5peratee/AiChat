@@ -5,6 +5,7 @@ import DrawerPanel from '@/components/DrawerPanel.vue';
 import InfoHint from '@/components/InfoHint.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useChatStore } from '@/stores/chat';
+import { modelHint, modelLabel } from '@/lib/modelCatalog';
 import type { Chat, ChatStyle } from '@/api/types';
 
 const props = defineProps<{
@@ -20,7 +21,6 @@ const auth = useAuthStore();
 const store = useChatStore();
 
 const title = ref('');
-const provider = ref<string>('');
 const model = ref<string>('');
 const recentLimit = ref(15);
 const summaryEnabled = ref(true);
@@ -36,17 +36,15 @@ const styleOptions: Array<{ value: ChatStyle; label: string }> = [
   { value: 'minimal', label: 'Минималистичный' },
 ];
 
-const providerOptions = computed(() => [
-  { value: '', label: 'По умолчанию' },
-  ...store.providers.map((item) => ({ value: item.slug, label: `${item.name}${item.is_default ? ' (базовый)' : ''}` })),
-]);
-
-/** Модели выбранного провайдера (или все включённые), cheap-first — как в пресете реестра. */
+/** Модели доступных провайдеров (Free — только базовый), cheap-first. Провайдер скрыт. */
 const modelOptions = computed(() => {
-  const providers = provider.value === ''
-    ? store.providers
-    : store.providers.filter((item) => item.slug === provider.value);
-  return providers.flatMap((item) => item.models.map((slug) => ({ value: slug, label: `${item.name} · ${slug}` })));
+  const providers = auth.isPro ? store.providers : store.providers.filter((item) => item.is_default);
+  const seen = new Set<string>();
+  return providers.flatMap((item) =>
+    item.models
+      .filter((slug) => !seen.has(slug) && (seen.add(slug), true))
+      .map((slug) => ({ value: slug, label: modelLabel(slug), hint: modelHint(slug) })),
+  );
 });
 
 watch(
@@ -54,7 +52,6 @@ watch(
   () => {
     if (!props.open || !props.chat) return;
     title.value = props.chat.title;
-    provider.value = props.chat.provider ?? '';
     model.value = props.chat.prompt_snapshot?.params?.model ?? '';
     const context = props.chat.settings?.context ?? {};
     recentLimit.value = Number(context.recent_limit ?? 15);
@@ -73,7 +70,6 @@ async function save(): Promise<void> {
   try {
     await store.updateChatSettings({
       title: title.value.trim(),
-      provider: provider.value === '' ? null : provider.value,
       model: model.value === '' ? null : model.value,
       context: {
         recent_limit: recentLimit.value,
@@ -96,14 +92,6 @@ async function save(): Promise<void> {
       <label class="block text-sm">
         <span class="flex items-center gap-1.5">Название <InfoHint text="Заголовок чата в сайдбаре." /></span>
         <input v-model="title" class="input mt-1" maxlength="150" />
-      </label>
-
-      <label class="block text-sm">
-        <span class="flex items-center gap-1.5">Провайдер <InfoHint text="Какая LLM генерирует ответы в этом чате. На Free доступен только базовый." /></span>
-        <UiSelect v-model="provider" class="mt-1" :options="providerOptions" aria-label="Провайдер" :disabled="!auth.isPro" />
-        <span v-if="!auth.isPro" class="mt-1 block text-xs text-muted">
-          Смена провайдера доступна на Pro — на Free используется базовый.
-        </span>
       </label>
 
       <label class="block text-sm">

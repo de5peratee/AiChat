@@ -41,6 +41,7 @@ final class ProviderSelectionTest extends TestCase
             ]]]),
             'http://world-service:8000/api/v1/internal/worlds/5/locations' => Http::response(['data' => ['locations' => []]]),
             'http://world-service:8000/api/v1/internal/worlds/5/lore-matches' => Http::response(['data' => ['entries' => [], 'tokens' => 0]]),
+            'http://world-service:8000/api/v1/internal/worlds/5/chats-count' => Http::response(['data' => ['chats_count' => 1]]),
             'http://auth-service:8000/api/v1/internal/users/2' => Http::response(['data' => [
                 'user' => [
                     'id' => 2,
@@ -228,5 +229,56 @@ final class ProviderSelectionTest extends TestCase
             ->assertJsonValidationErrors('provider');
 
         $this->assertArrayNotHasKey('provider', $chat->fresh()->settings ?? []);
+    }
+
+    public function test_patch_model_derives_provider_when_not_explicit(): void
+    {
+        $this->fakeSources($this->catalog());
+        $chat = $this->chat();
+
+        $this->withHeaders(['X-User-Id' => '2'])
+            ->patchJson("/api/v1/chats/{$chat->id}", ['model' => 'openai/gpt-4o-mini'])
+            ->assertOk();
+
+        // Провайдер скрыт: выводим openrouter из модели.
+        $this->assertSame('openrouter', $chat->fresh()->settings['provider']);
+    }
+
+    public function test_patch_model_does_not_switch_provider_for_free_non_default(): void
+    {
+        $this->fakeSources($this->catalog(), pro: false);
+        $chat = $this->chat();
+
+        $this->withHeaders(['X-User-Id' => '2'])
+            ->patchJson("/api/v1/chats/{$chat->id}", ['model' => 'openai/gpt-4o-mini'])
+            ->assertOk();
+
+        // Free не уходит с базового провайдера: модель меняется, провайдер — нет.
+        $this->assertArrayNotHasKey('provider', $chat->fresh()->settings ?? []);
+    }
+
+    public function test_explicit_provider_wins_over_model_derivation(): void
+    {
+        $this->fakeSources($this->catalog());
+        $chat = $this->chat(['provider' => 'fake']);
+
+        $this->withHeaders(['X-User-Id' => '2'])
+            ->patchJson("/api/v1/chats/{$chat->id}", ['model' => 'openai/gpt-4o-mini', 'provider' => 'fake'])
+            ->assertOk();
+
+        $this->assertSame('fake', $chat->fresh()->settings['provider']);
+    }
+
+    public function test_create_with_model_derives_provider(): void
+    {
+        $this->fakeSources($this->catalog());
+
+        $response = $this->withHeaders(['X-User-Id' => '2'])
+            ->postJson('/api/v1/chats', ['world_id' => 5, 'model' => 'openai/gpt-4o-mini'])
+            ->assertCreated();
+
+        $chat = Chat::findOrFail($response->json('data.id'));
+        $this->assertSame('openrouter', $chat->settings['provider']);
+        $this->assertSame('openai/gpt-4o-mini', $chat->prompt_snapshot['params']['model']);
     }
 }

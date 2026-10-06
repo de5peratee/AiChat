@@ -27,6 +27,8 @@ Estimate: S
 Низкий.
 
 ## Итог выполнения
-- `ChatSettingsDrawer`: добавлен выбор модели (модели выбранного провайдера или все включённые, cheap-first),
+- `ChatSettingsDrawer`: добавлен выбор модели (модели доступных провайдеров, cheap-first),
   сохраняется через `updateChatSettings({ model })` → `prompt_snapshot.params.model`.
 - Подсказка про дешёвые NSFW/RP-модели. typecheck/lint/50 тестов зелёные.
+- Доп. (TICKET-108): провайдер скрыт из селекта; показываем название модели + преимущество
+  (`src/lib/modelCatalog.ts`), провайдер выводится на бэке из модели.

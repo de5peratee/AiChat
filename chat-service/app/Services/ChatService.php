@@ -63,6 +63,13 @@ final class ChatService
             $snapshot['params']['model'] = (string) $data['model'];
         }
 
+        // Провайдер скрыт от пользователя: принимаем явный slug или выводим из модели.
+        $settings = [];
+        $provider = $this->resolveProvider($identity, $data['provider'] ?? null, $data['model'] ?? null);
+        if ($provider !== null) {
+            $settings['provider'] = $provider;
+        }
+
         $chat = Chat::create([
             'user_id' => $identity->id,
             'world_id' => (int) $data['world_id'],
@@ -71,6 +78,7 @@ final class ChatService
             'title' => 'Новый чат',
             'current_location_id' => $location['id'] ?? null,
             'prompt_snapshot' => $snapshot,
+            'settings' => $settings,
         ]);
 
         $greeting = $this->createGreetingMessage($chat, $persona);
@@ -91,7 +99,8 @@ final class ChatService
 
         if (array_key_exists('settings', $data)
             || array_key_exists('provider', $data)
-            || array_key_exists('context', $data)) {
+            || array_key_exists('context', $data)
+            || array_key_exists('model', $data)) {
             $data = $this->mergeSettings($chat, $data);
         }
 
@@ -113,6 +122,28 @@ final class ChatService
     }
 
     /**
+     * Провайдер для нового чата: явный slug или выведенный из модели.
+     * Провайдер — внутренняя деталь (скрыт от пользователя); Free ограничен дефолтным.
+     */
+    private function resolveProvider(ServiceIdentity $identity, mixed $requested, mixed $model): ?string
+    {
+        $slug = is_string($requested) && $requested !== '' ? $requested : null;
+        if ($slug === null && is_string($model) && $model !== '') {
+            $slug = $this->providers->providerForModel($model);
+        }
+
+        if ($slug === null || ! $this->providers->isEnabled($slug)) {
+            return null;
+        }
+
+        if (! $this->entitlements->allowsAllProviders($identity->id) && $slug !== $this->providers->defaultSlug()) {
+            throw ValidationException::withMessages(['provider' => ['Смена провайдера доступна на Pro.']]);
+        }
+
+        return $slug;
+    }
+
+    /**
      * settings — единственный источник: provider (валидируется + Pro) и context (слои/лимиты).
      * Произвольные ключи отбрасываются (защита от mass-assignment). Значения можно прислать
      * как top-level (provider/context), так и внутри settings.
@@ -129,8 +160,9 @@ final class ChatService
         }
 
         $settings = (array) ($chat->settings ?? []);
+        $providerExplicit = array_key_exists('provider', $data) || array_key_exists('provider', $raw);
 
-        if (array_key_exists('provider', $data) || array_key_exists('provider', $raw)) {
+        if ($providerExplicit) {
             $provider = array_key_exists('provider', $data) ? $data['provider'] : $raw['provider'];
 
             if ($provider !== null && ! $this->providers->isEnabled($provider)) {
@@ -150,6 +182,18 @@ final class ChatService
             }
         }
         unset($data['provider']);
+
+        // Провайдер скрыт от пользователя: если явно не задан — выводим из выбранной модели.
+        if (! $providerExplicit
+            && isset($data['model'])
+            && is_string($data['model'])
+            && $data['model'] !== '') {
+            $derived = $this->providers->providerForModel($data['model']);
+            if ($derived !== null && $this->providers->isEnabled($derived)
+                && ($this->entitlements->allowsAllProviders((int) $chat->user_id) || $derived === $this->providers->defaultSlug())) {
+                $settings['provider'] = $derived;
+            }
+        }
 
         if (array_key_exists('context', $data) || array_key_exists('context', $raw)) {
             $context = array_key_exists('context', $data) ? $data['context'] : $raw['context'];

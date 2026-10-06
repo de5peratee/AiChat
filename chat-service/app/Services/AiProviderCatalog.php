@@ -71,6 +71,30 @@ final class AiProviderCatalog
         return $this->isEnabled($slug) ? $slug : $this->defaultSlug();
     }
 
+    /**
+     * Провайдер, обслуживающий модель. Провайдер скрыт от пользователя —
+     * фронт шлёт только модель, а мы подбираем, кто её отдаёт (дефолтный в приоритете).
+     */
+    public function providerForModel(?string $model): ?string
+    {
+        if ($model === null || $model === '') {
+            return null;
+        }
+
+        $fallback = null;
+        foreach ($this->catalog() as $provider) {
+            if (! in_array($model, (array) ($provider['models'] ?? []), true)) {
+                continue;
+            }
+            if (($provider['is_default'] ?? false) === true) {
+                return (string) $provider['slug'];
+            }
+            $fallback ??= (string) $provider['slug'];
+        }
+
+        return $fallback;
+    }
+
     public function forget(): void
     {
         Cache::forget(self::CACHE_KEY);

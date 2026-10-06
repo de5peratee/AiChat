@@ -21,6 +21,7 @@ final class StoreChatRequest extends FormRequest
             'persona_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'prompt_template_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'model' => ['sometimes', 'nullable', 'string', 'max:60'],
+            'provider' => ['sometimes', 'nullable', 'string', 'max:40'],
         ];
     }
 }
