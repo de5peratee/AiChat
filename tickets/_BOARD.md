@@ -183,7 +183,7 @@
 - [ ] TICKET-092 — broadcasting config, таймауты LLM, идемпотентность — `tickets/backend/TICKET-092.md`
 
 ## Sprint 28 — Observability & infra → `tickets/devops/` + `tickets/release-qa/`
-- [ ] TICKET-093 — CI/CD pipeline — `tickets/devops/TICKET-093.md`
+- [x] TICKET-093 — CI/CD pipeline — `tickets/devops/TICKET-093.md`
 - [ ] TICKET-094 — логи, schedule, пустые catch — `tickets/release-qa/TICKET-094.md`
 
 ## Sprint 29 — Cleanup → `tickets/release-qa/`
