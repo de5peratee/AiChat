@@ -9,6 +9,7 @@ use App\Llm\LlmProviderFactory;
 use App\Llm\OpenAiProvider;
 use App\Llm\ProviderRegistry;
 use App\Models\LlmProvider as LlmProviderRecord;
+use Database\Seeders\LlmProviderSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -46,6 +47,23 @@ final class ProviderRegistryTest extends TestCase
     {
         $this->assertSame(['openai', 'openai_compatible', 'ollama', 'fake'], ProviderRegistry::DRIVERS);
         $this->assertSame(ProviderRegistry::DRIVERS, LlmProviderFactory::DRIVERS);
+    }
+
+    public function test_llm_provider_seeder_ships_cheap_nsfw_openrouter_presets(): void
+    {
+        $this->seed(LlmProviderSeeder::class);
+
+        $openrouter = LlmProviderRecord::query()->where('slug', 'openrouter')->firstOrFail();
+
+        $this->assertSame('openai_compatible', $openrouter->driver);
+        $this->assertSame('https://openrouter.ai/api/v1', $openrouter->base_url);
+        $this->assertSame('thedrummer/cydonia-24b-v4.1', $openrouter->default_model);
+        $this->assertContains('thedrummer/cydonia-24b-v4.1', $openrouter->models);
+        $this->assertContains('cognitivecomputations/dolphin-mistral-24b-venice-edition', $openrouter->models);
+        $this->assertContains('thedrummer/unslopnemo-12b', $openrouter->models);
+        $this->assertContains('sao10k/l3.3-euryale-70b', $openrouter->models);
+        $this->assertFalse($openrouter->is_enabled);
+        $this->assertFalse($openrouter->has_api_key);
     }
 
     public function test_provider_key_is_encrypted_and_never_exposed(): void

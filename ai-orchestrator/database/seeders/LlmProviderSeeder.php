@@ -40,12 +40,16 @@ final class LlmProviderSeeder extends Seeder
                 'name' => 'OpenRouter',
                 'driver' => 'openai_compatible',
                 'base_url' => 'https://openrouter.ai/api/v1',
+                // Пресеты для ролевого/NSFW чата, cheap-first (TICKET-105). Цены за 1M in/out:
+                // Cydonia $0.30/$0.50 · Venice Uncensored $0.20/$0.90 (есть :free, 32K) ·
+                // UnslopNemo $0.40/$0.40 (1M ctx) · Euryale 70B $0.65/$0.75.
                 'models' => [
-                    'openai/gpt-4o-mini',
-                    'anthropic/claude-3.5-sonnet',
-                    'google/gemini-flash-1.5',
+                    'thedrummer/cydonia-24b-v4.1',
+                    'cognitivecomputations/dolphin-mistral-24b-venice-edition',
+                    'thedrummer/unslopnemo-12b',
+                    'sao10k/l3.3-euryale-70b',
                 ],
-                'default_model' => 'openai/gpt-4o-mini',
+                'default_model' => 'thedrummer/cydonia-24b-v4.1',
                 'is_enabled' => false,
                 'is_default' => false,
             ],

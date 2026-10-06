@@ -21,6 +21,7 @@ const store = useChatStore();
 
 const title = ref('');
 const provider = ref<string>('');
+const model = ref<string>('');
 const recentLimit = ref(15);
 const summaryEnabled = ref(true);
 const loreEnabled = ref(true);
@@ -40,12 +41,21 @@ const providerOptions = computed(() => [
   ...store.providers.map((item) => ({ value: item.slug, label: `${item.name}${item.is_default ? ' (базовый)' : ''}` })),
 ]);
 
+/** Модели выбранного провайдера (или все включённые), cheap-first — как в пресете реестра. */
+const modelOptions = computed(() => {
+  const providers = provider.value === ''
+    ? store.providers
+    : store.providers.filter((item) => item.slug === provider.value);
+  return providers.flatMap((item) => item.models.map((slug) => ({ value: slug, label: `${item.name} · ${slug}` })));
+});
+
 watch(
   () => [props.open, props.chat?.id],
   () => {
     if (!props.open || !props.chat) return;
     title.value = props.chat.title;
     provider.value = props.chat.provider ?? '';
+    model.value = props.chat.prompt_snapshot?.params?.model ?? '';
     const context = props.chat.settings?.context ?? {};
     recentLimit.value = Number(context.recent_limit ?? 15);
     summaryEnabled.value = context.summary_enabled !== false;
@@ -64,6 +74,7 @@ async function save(): Promise<void> {
     await store.updateChatSettings({
       title: title.value.trim(),
       provider: provider.value === '' ? null : provider.value,
+      model: model.value === '' ? null : model.value,
       context: {
         recent_limit: recentLimit.value,
         summary_enabled: summaryEnabled.value,
@@ -92,6 +103,14 @@ async function save(): Promise<void> {
         <UiSelect v-model="provider" class="mt-1" :options="providerOptions" aria-label="Провайдер" :disabled="!auth.isPro" />
         <span v-if="!auth.isPro" class="mt-1 block text-xs text-muted">
           Смена провайдера доступна на Pro — на Free используется базовый.
+        </span>
+      </label>
+
+      <label class="block text-sm">
+        <span class="flex items-center gap-1.5">Модель <InfoHint text="Какая модель отвечает в этом чате. Дешёвые NSFW/RP-модели — сверху списка." /></span>
+        <UiSelect v-model="model" class="mt-1" :options="modelOptions.length ? [{ value: '', label: 'По умолчанию' }, ...modelOptions] : [{ value: '', label: 'Нет доступных моделей' }]" aria-label="Модель" />
+        <span v-if="!auth.isPro" class="mt-1 block text-xs text-muted">
+          На Free доступна базовая модель; на Pro — все включённые провайдеры.
         </span>
       </label>
 

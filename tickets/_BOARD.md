@@ -204,6 +204,10 @@
 - [x] TICKET-103 — frontend: современные бабблы + стиль чата — `tickets/frontend/TICKET-103.md`
 - [x] TICKET-104 — frontend: настройки микрофона + чистка композера — `tickets/frontend/TICKET-104.md`
 
+## Sprint 33 — Providers: дешёвые NSFW/RP-модели → `tickets/ai-engineer/` + `tickets/frontend/`
+- [x] TICKET-105 — ai: пресеты OpenRouter (NSFW/RP, дешёвые) — `tickets/ai-engineer/TICKET-105.md`
+- [x] TICKET-106 — frontend: выбор модели на чат — `tickets/frontend/TICKET-106.md`
+
 ## Техдолг
 
 Реестр осознанно отложенного: `tickets/TECH_DEBT.md` (TD-001…TD-004).

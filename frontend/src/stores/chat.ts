@@ -647,8 +647,18 @@ export const useChatStore = defineStore('chat', () => {
     return data.data;
   }
 
-  function selectVariant(groupId: number, variantId: number): void {
-    selectedVariant[groupId] = variantId;
+  /** Выбор ветки: сообщаем бэкенду, он инвалидирует поздние сообщения и делает вариант активным. */
+  async function selectVariant(groupId: number, variantId: number): Promise<void> {
+    try {
+      await api.post(`/messages/${variantId}/select-variant`);
+      selectedVariant[groupId] = variantId;
+      if (current.value) await loadMessages(current.value.id);
+      delete variants[groupId];
+      const list = await loadVariants(variantId, groupId);
+      if (list.some((v) => v.id === variantId)) selectedVariant[groupId] = variantId;
+    } catch (error) {
+      ui.toast(apiErrorMessage(error), 'error');
+    }
   }
 
   function displayedVariant(message: ChatMessage): MessageVariant | null {
