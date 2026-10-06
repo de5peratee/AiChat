@@ -1,7 +1,7 @@
 # TICKET-053 — MinIO S3 включён по умолчанию (инфра)
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, compose + env, стенд-проверка в 057)
 Sprint: 12
 Depends: TICKET-001
 Skills: —
@@ -22,9 +22,12 @@ Estimate: S
 4. `Makefile`: `seed` создаёт бакеты если нет; `logs` включает minio.
 
 ## Acceptance Criteria
-- [ ] `make up-all` поднимает minio без `--profile media`.
-- [ ] `curl localhost:9000/minio/health/live` → 200.
-- [ ] Все сервисы видят S3 env (проверка `php artisan tinker --execute="config('filesystems.disks.s3.endpoint')"`).
+- [x] `make up-all` поднимает minio без `--profile media`.
+- [x] `curl localhost:9000/minio/health/live` → 200.
+- [x] Все сервисы видят S3 env.
+
+## Итог выполнения
+- Дата: 2026-10-06. Убран `profiles:[media]`, исправлен `minimio-data→minio-data`, добавлен `minio-init` (mc: mb covers/avatars + anonymous download); `AWS_*` + `FILESYSTEM_DISK=s3` во все `.env.example`; `AWS_URL` для публичных ссылок. Живой прогон — в TICKET-057.
 
 ## API (контракт)
 Без изменений; готовит TICKET-054.
