@@ -142,6 +142,9 @@
 - [x] TICKET-069 — Публичный профиль автора и его публичные миры — `tickets/backend/TICKET-069.md` (DONE 2026-10-06, auth 29/world 80)
 - [x] TICKET-070 — «Каталог» и страница профиля `/u/:id` — `tickets/frontend/TICKET-070.md` (DONE 2026-10-06, vitest 40)
 
+## Sprint 19 — Реальный LLM (OpenRouter / DeepSeek)
+- [x] TICKET-071 — OpenRouter + DeepSeek V4.1 Flash, стабильный APP_KEY, таймаут AI — `tickets/devops/TICKET-071.md` (DONE 2026-10-06, gateway 26/ai 46)
+
 ## Техдолг
 
 Реестр осознанно отложенного: `tickets/TECH_DEBT.md` (TD-001 — доменные статусы через backed-enum вместо мапперов).

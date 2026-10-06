@@ -73,7 +73,9 @@ final class ProxyController extends Controller
             $url .= '?'.http_build_query($query);
         }
 
-        $pending = Http::withHeaders($this->forwardHeaders($request))->timeout(5);
+        // Генерация LLM идёт дольше прочих ручек (reasoning-модели) — даём ей отдельный таймаут.
+        $timeout = str_starts_with($path ?? '', 'v1/ai/') ? (int) config('services.ai_proxy_timeout', 90) : 5;
+        $pending = Http::withHeaders($this->forwardHeaders($request))->timeout($timeout);
         if ($request->isMethod('get')) {
             $pending = $pending->retry(1, 100, throw: false);
         }

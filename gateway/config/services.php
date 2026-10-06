@@ -41,6 +41,8 @@ return [
     'world_url' => env('WORLD_SERVICE_URL', 'http://world-service:8000'),
     'chat_url' => env('CHAT_SERVICE_URL', 'http://chat-service:8000'),
     'ai_url' => env('AI_SERVICE_URL', 'http://ai-orchestrator:8000'),
+    // LLM-генерация (в т.ч. reasoning-модели) идёт дольше — отдельный таймаут проксирования.
+    'ai_proxy_timeout' => (int) env('AI_PROXY_TIMEOUT', 90),
     // TICKET-018: подпись каналов Reverb (pusher-формат)
     'reverb_app_key' => env('REVERB_APP_KEY', 'local-key'),
     'reverb_app_secret' => env('REVERB_APP_SECRET', 'local-secret'),
