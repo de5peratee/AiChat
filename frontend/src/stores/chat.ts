@@ -25,6 +25,8 @@ interface StreamingState {
   clientMessageId: string;
   text: string;
   assistantMessageId: number | null;
+  /** Для перегенерации: id user-сообщения (ключ группы вариантов). */
+  variantGroupId: number | null;
 }
 
 export const useChatStore = defineStore('chat', () => {
@@ -270,9 +272,9 @@ export const useChatStore = defineStore('chat', () => {
     }
   }
 
-  function startStream(clientMessageId: string): void {
+  function startStream(clientMessageId: string, assistantMessageId: number | null = null, variantGroupId: number | null = null): void {
     if (!current.value) return;
-    streaming.value = { clientMessageId, text: '', assistantMessageId: null };
+    streaming.value = { clientMessageId, text: '', assistantMessageId, variantGroupId };
     streamHandle = openChatStream(current.value.id, clientMessageId, {
       onDelta(delta) {
         if (streaming.value && streaming.value.clientMessageId === clientMessageId) {
@@ -328,10 +330,16 @@ export const useChatStore = defineStore('chat', () => {
 
   async function finishStream(clientMessageId: string): Promise<void> {
     if (streaming.value?.clientMessageId !== clientMessageId) return;
+    const { variantGroupId } = streaming.value;
     streamHandle?.close();
     streamHandle = null;
     streaming.value = null;
     if (current.value) await loadMessages(current.value.id);
+    if (variantGroupId !== null) {
+      delete variants[variantGroupId];
+      const list = await loadVariants(variantGroupId, variantGroupId);
+      if (list.length) selectedVariant[variantGroupId] = list[list.length - 1].id;
+    }
     await Promise.all([loadUsage(), loadChats()]);
     await flushQueue();
   }
@@ -461,8 +469,19 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   async function regenerate(messageId: number): Promise<void> {
+    const message = messages.value.find((m) => m.id === messageId);
+    const parent = message?.parent_id != null ? messages.value.find((m) => m.id === message.parent_id) : undefined;
+    const clientMessageId = parent?.client_message_id;
+
     try {
-      await startOperation(messageId, 'regenerate', () => regenerate(messageId));
+      const operation = await startOperation(messageId, 'regenerate', () => regenerate(messageId));
+      // Перегенерация стримится в само сообщение — визуально как обычная генерация,
+      // без отдельного баннера «Перегенерация».
+      if (operation && message && parent && clientMessageId) {
+        const groupId = message.parent_id ?? message.id;
+        delete variants[groupId];
+        startStream(clientMessageId, messageId, groupId);
+      }
     } catch (error) {
       ui.toast(apiErrorMessage(error), 'error');
     }

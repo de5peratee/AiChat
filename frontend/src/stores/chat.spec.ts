@@ -210,6 +210,42 @@ describe('chat store: асинхронные операции', () => {
     expect(store.activeOperations[0].type).toBe('delete');
     store.clearOperationTimers();
   });
+
+  it('перегенерация стримится в само сообщение (как обычная генерация)', async () => {
+    mocks.post.mockResolvedValueOnce({ data: { data: { operation_id: 'op-1', status: 'queued' } } });
+    const store = useChatStore();
+    store.current = { id: 1 } as never;
+    store.messages = [
+      userMessage(4, 'uuid-parent', 'Реплика'),
+      {
+        id: 5,
+        chat_id: 1,
+        role: 'assistant',
+        content: 'Старый ответ',
+        status: 'done',
+        parent_id: 4,
+        variant_index: 0,
+        variants_count: 1,
+        rating: null,
+        model_used: null,
+        client_message_id: 'uuid-assistant',
+        created_at: '2026-10-05T00:00:00+00:00',
+      },
+    ] as never;
+
+    await store.regenerate(5);
+
+    // SSE слушает родительское user-сообщение, а текст рисуется в самом ответе.
+    expect(mocks.streamClientId).toBe('uuid-parent');
+    expect(store.streaming?.assistantMessageId).toBe(5);
+    expect(store.streaming?.variantGroupId).toBe(4);
+
+    mocks.streamCallbacks?.onDelta('Новый ');
+    mocks.streamCallbacks?.onDelta('ответ');
+    expect(store.streaming?.text).toBe('Новый ответ');
+
+    store.clearOperationTimers();
+  });
 });
 
 describe('chat store: надёжность списка', () => {

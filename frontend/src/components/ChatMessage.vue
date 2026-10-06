@@ -2,7 +2,8 @@
 import { Check, ChevronLeft, ChevronRight, Copy, GitBranch, Pencil, RefreshCw, RotateCw, ThumbsDown, ThumbsUp, Trash2, TriangleAlert } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import MarkdownContent from '@/components/MarkdownContent.vue';
-import AnimatedText from '@/components/AnimatedText.vue';
+import StreamingMarkdown from '@/components/StreamingMarkdown.vue';
+import ThinkingIndicator from '@/components/ThinkingIndicator.vue';
 import { friendlyGenerationError } from '@/lib/llmErrors';
 import type { ChatMessage, MessageVariant } from '@/api/types';
 
@@ -74,18 +75,29 @@ function swipe(direction: -1 | 1): void {
       :class="isUser ? 'border-accent/40 bg-accent/10' : 'border-edge bg-surface'"
     >
       <template v-if="isUser">
-        <textarea
-          v-if="editing"
-          v-model="editDraft"
-          class="input min-h-20 w-72"
-          aria-label="Редактировать сообщение"
-          @keydown.enter.exact.prevent="submitEdit"
-          @keydown.esc="editing = false"
-        />
+        <div v-if="editing" class="edit-box">
+          <textarea
+            v-model="editDraft"
+            class="edit-area"
+            rows="3"
+            aria-label="Редактировать сообщение"
+            @keydown.enter.exact.prevent="submitEdit"
+            @keydown.esc="editing = false"
+          />
+          <div class="mt-2 flex items-center justify-end gap-2">
+            <button class="btn-ghost text-xs" @click="editing = false">Отмена</button>
+            <button class="btn-primary text-xs" :disabled="editDraft.trim() === ''" @click="submitEdit">Сохранить</button>
+          </div>
+        </div>
         <div v-else class="whitespace-pre-wrap text-sm leading-relaxed">{{ content }}</div>
       </template>
       <template v-else>
-        <AnimatedText v-if="streamingText !== undefined && streamingText !== null" :text="streamingText" caret />
+        <ThinkingIndicator
+          v-if="streamingText === ''"
+          size="sm"
+          :label="message.status === 'partial' ? 'продолжаю…' : 'перегенерирую…'"
+        />
+        <StreamingMarkdown v-else-if="streamingText !== undefined && streamingText !== null" :text="streamingText" />
         <MarkdownContent v-else :content="content" />
         <p v-if="message.status === 'partial'" class="mt-2 text-xs text-amber-400">Ответ остановлен — можно перегенерировать.</p>
       </template>
@@ -109,7 +121,11 @@ function swipe(direction: -1 | 1): void {
       <button class="btn btn-sm" @click="emit('regenerate')"><RotateCw class="h-3.5 w-3.5" /> Повторить</button>
     </div>
 
-    <div data-tour="message-actions" class="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
+    <div
+      v-if="streamingText === undefined || streamingText === null"
+      data-tour="message-actions"
+      class="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100"
+    >
       <template v-if="isUser">
         <button class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 transition hover:bg-edge/40 hover:text-ink" @click="startEdit"><Pencil class="h-3.5 w-3.5" /> edit</button>
         <button class="rounded px-1.5 py-0.5 transition hover:bg-edge/40 hover:text-rose-400" aria-label="Удалить" @click="emit('remove')"><Trash2 class="h-3.5 w-3.5" /></button>

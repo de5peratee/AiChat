@@ -5,6 +5,7 @@ import router from '@/router';
 import { onUnauthorized } from '@/api/client';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
+import 'katex/dist/katex.min.css';
 import '@/styles/main.css';
 
 const app = createApp(App);

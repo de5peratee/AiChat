@@ -192,6 +192,9 @@
 ## Sprint 30 — Documentation → `tickets/release-qa/`
 - [x] TICKET-096 — AI_PROJECT_GUIDE.md — `tickets/release-qa/TICKET-096.md`
 
+## Sprint 31 — Chat UX → `tickets/frontend/`
+- [x] TICKET-097 — UX чата: генерация, markdown+формулы, голос — `tickets/frontend/TICKET-097.md`
+
 ## Техдолг
 
 Реестр осознанно отложенного: `tickets/TECH_DEBT.md` (TD-001…TD-004).

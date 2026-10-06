@@ -4,7 +4,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router';
 import AppShell from '@/components/AppShell.vue';
 import ChatMessage from '@/components/ChatMessage.vue';
-import AnimatedText from '@/components/AnimatedText.vue';
+import ThinkingIndicator from '@/components/ThinkingIndicator.vue';
+import StreamingMarkdown from '@/components/StreamingMarkdown.vue';
 import ChatComposer from '@/components/ChatComposer.vue';
 import RightPanel from '@/components/RightPanel.vue';
 import MemoryDrawer from '@/components/MemoryDrawer.vue';
@@ -55,6 +56,8 @@ const showWelcomeBack = computed(() => {
 const quickReplies = computed(() =>
   visibleMessages.value.length <= 1 ? ['Осмотреться', 'Кто здесь?', 'Расскажи о мире'] : [],
 );
+/** Перегенерация теперь стримится в самом сообщении — отдельный баннер ей не нужен. */
+const activeOps = computed(() => chat.activeOperations.filter((op) => op.type !== 'regenerate'));
 
 /** Приятные подписи вместо «ИИ думает» — персона вживается в роль. */
 const THINKING_PHRASES = [
@@ -118,10 +121,18 @@ watch(
 );
 
 watch(
-  () => [chat.messages.length, chat.streaming?.text.length],
+  () => chat.streaming?.text.length,
   async () => {
     await nextTick();
     if (!showDownButton.value) scrollToBottom();
+  },
+);
+
+watch(
+  () => chat.messages.length,
+  async () => {
+    await nextTick();
+    if (!showDownButton.value) scrollToBottom(true);
   },
 );
 
@@ -129,9 +140,10 @@ function resync(): void {
   if (chat.current) void chat.loadMessages(chat.current.id);
 }
 
-function scrollToBottom(): void {
+function scrollToBottom(smooth = false): void {
   const el = list.value;
-  if (el) el.scrollTop = el.scrollHeight;
+  if (!el) return;
+  el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
 }
 
 function onScroll(): void {
@@ -296,22 +308,11 @@ async function togglePinChat(): Promise<void> {
             />
           </template>
 
-          <article v-if="chat.streaming" class="flex flex-col items-start animate-fade-up">
+          <article v-if="chat.streaming && chat.streaming.assistantMessageId === null" class="flex flex-col items-start animate-fade-up">
             <div class="max-w-[92%] rounded-2xl border border-edge bg-surface px-4 py-3 sm:max-w-[75%]">
-              <div v-if="!chat.streaming.text" class="flex items-center gap-2 py-0.5" aria-hidden="true">
-                <span class="thinking-orb"><Sparkles class="h-3.5 w-3.5 animate-floaty" /></span>
-                <span class="typing-dots">
-                  <span class="typing-dot" />
-                  <span class="typing-dot" />
-                  <span class="typing-dot" />
-                </span>
-              </div>
-              <AnimatedText v-else :text="chat.streaming.text" caret />
+              <ThinkingIndicator v-if="!chat.streaming.text" :label="thinkingPhrase" />
+              <StreamingMarkdown v-else :text="chat.streaming.text" />
             </div>
-            <p class="mt-1 flex items-center gap-1.5 text-xs text-muted" role="status">
-              <Sparkles v-if="chat.streaming.text" class="h-3 w-3 animate-pulse-soft text-accent" />
-              <span>{{ chat.streaming.text ? 'записываю…' : thinkingPhrase }}</span>
-            </p>
           </article>
 
           <div v-if="quickReplies.length" class="flex flex-wrap gap-2 pt-2">
@@ -322,14 +323,14 @@ async function togglePinChat(): Promise<void> {
         <button
           v-if="showDownButton"
           class="absolute bottom-28 left-1/2 -translate-x-1/2 rounded-full border border-edge bg-surface/95 px-3 py-1 text-xs"
-          @click="scrollToBottom"
+          @click="scrollToBottom(true)"
         >
           <ArrowDown class="mr-1 inline h-3.5 w-3.5" />вниз
         </button>
 
-        <div v-if="chat.activeOperations.length || chat.failedOperations.length" class="mb-3 space-y-2">
+        <div v-if="activeOps.length || chat.failedOperations.length" class="mb-3 space-y-2">
           <div
-            v-for="operation in chat.activeOperations"
+            v-for="operation in activeOps"
             :key="operation.operation_id"
             class="flex items-center gap-2 rounded-xl border border-edge bg-surface/80 px-3 py-2 text-xs"
           >

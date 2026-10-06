@@ -33,6 +33,7 @@ function toggleVoice(): void {
 }
 
 const remaining = computed(() => MAX - draft.value.length);
+const canSend = computed(() => draft.value.trim() !== '' && draft.value.length <= MAX);
 
 async function autosize(): Promise<void> {
   await nextTick();
@@ -47,6 +48,7 @@ function submit(): void {
   if (content === '' || content.length > MAX) return;
   emit('send', content);
   draft.value = '';
+  voiceBase.value = '';
   void autosize();
 }
 </script>
@@ -56,34 +58,60 @@ function submit(): void {
     <p v-if="queuedCount > 0" class="pb-1.5 text-xs text-amber-400">
       В очереди: {{ queuedCount }} — отправится следом за текущим ответом.
     </p>
-    <div class="card flex items-end gap-2 p-2">
-      <button class="btn-ghost px-2 py-1.5" disabled title="Прикрепить файл — v2"><Paperclip class="h-4 w-4" /></button>
+    <div class="composer">
+      <button class="composer-icon" disabled title="Прикрепить файл — v2" aria-label="Прикрепить файл">
+        <Paperclip class="h-4 w-4" />
+      </button>
+
       <textarea
         ref="textarea"
         v-model="draft"
         rows="1"
-        class="max-h-[220px] flex-1 resize-none bg-transparent px-1 py-1.5 text-sm outline-none"
+        class="composer-area"
         placeholder="Опишите действие или реплику… (Enter — отправить, Shift+Enter — новая строка)"
         aria-label="Сообщение"
         @input="autosize"
         @keydown.enter.exact.prevent="submit"
       />
-      <button
-        class="btn-ghost px-2 py-1.5"
-        :class="voice.listening.value ? 'border-rose-500/50 text-rose-500' : ''"
-        :disabled="!voice.supported.value"
-        :aria-pressed="voice.listening.value"
-        :title="voice.supported.value ? (voice.listening.value ? 'Остановить диктовку' : 'Голосовой ввод') : 'Голосовой ввод не поддерживается'"
-        @click="toggleVoice"
-      >
-        <Mic v-if="voice.supported.value" class="h-4 w-4" :class="{ 'animate-pulse': voice.listening.value }" />
-        <MicOff v-else class="h-4 w-4" />
-      </button>
-      <button v-if="streaming" class="btn-ghost border-rose-500/40 text-rose-500" @click="emit('stop')"><Square class="h-3.5 w-3.5 fill-current" /> Stop</button>
-      <button v-else class="btn-primary" :disabled="draft.trim() === ''" @click="submit"><Send class="h-4 w-4" /> Отправить</button>
+
+      <div class="flex items-center gap-1.5">
+        <button
+          class="composer-icon voice-btn"
+          :class="{ 'voice-btn--on': voice.listening.value }"
+          :style="{ '--level': voice.level.value }"
+          :disabled="!voice.supported.value"
+          :aria-pressed="voice.listening.value"
+          :aria-label="voice.listening.value ? 'Остановить диктовку' : 'Голосовой ввод'"
+          :title="voice.supported.value ? (voice.listening.value ? 'Остановить диктовку' : 'Голосовой ввод') : 'Голосовой ввод не поддерживается'"
+          @click="toggleVoice"
+        >
+          <template v-if="voice.listening.value">
+            <span class="voice-halo" aria-hidden="true" />
+            <span class="voice-bars" aria-hidden="true">
+              <span class="voice-bar" />
+              <span class="voice-bar" />
+              <span class="voice-bar" />
+              <span class="voice-bar" />
+            </span>
+          </template>
+          <Mic v-else-if="voice.supported.value" class="h-4 w-4" />
+          <MicOff v-else class="h-4 w-4" />
+        </button>
+
+        <button v-if="streaming" class="btn-ghost border-rose-500/40 px-2.5 py-1.5 text-rose-500" @click="emit('stop')">
+          <Square class="h-3.5 w-3.5 fill-current" /> Stop
+        </button>
+        <button v-else class="btn-primary px-3 py-1.5" :disabled="!canSend" @click="submit">
+          <Send class="h-4 w-4" /> Отправить
+        </button>
+      </div>
     </div>
     <div class="flex items-center justify-between px-1 pt-1 text-[11px] text-muted">
-      <span>Мир реагирует на ваши слова — попробуйте «иду в тёмный лес».</span>
+      <span v-if="voice.listening.value" class="inline-flex items-center gap-1.5 text-accent">
+        <span class="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
+        Слушаю… текст появляется по мере речи
+      </span>
+      <span v-else>Мир реагирует на ваши слова — попробуйте «иду в тёмный лес».</span>
       <span :class="{ 'text-rose-400': remaining < 500 }">{{ remaining }}</span>
     </div>
   </div>

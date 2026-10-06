@@ -355,6 +355,77 @@
     @apply border-white/10;
   }
 
+  /* ── Композер: объёмное поле ввода с мягким свечением на фокусе ── */
+  .composer {
+    @apply flex items-end gap-2 rounded-2xl border border-white/60 bg-surface/70 p-2 shadow-glass backdrop-blur-glass transition;
+  }
+  .dark .composer {
+    @apply border-white/10 bg-surface/50;
+  }
+  .composer:focus-within {
+    @apply border-accent/50;
+    box-shadow: 0 0 0 3px rgb(var(--accent) / 0.12), 0 12px 32px rgb(var(--accent) / 0.08);
+  }
+  .composer-area {
+    @apply max-h-[220px] flex-1 resize-none self-center bg-transparent px-1 py-1.5 text-sm leading-relaxed outline-none placeholder:text-muted/60;
+  }
+  .composer-icon {
+    @apply grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-transparent text-muted transition hover:bg-edge/40 hover:text-ink disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  /* ── Инлайн-редактирование сообщения ── */
+  .edit-box {
+    @apply w-full min-w-[17rem] rounded-xl border border-accent/40 bg-surface/80 p-2 shadow-glass;
+  }
+  .edit-area {
+    @apply w-full resize-none rounded-lg border border-white/60 bg-canvas/50 px-3 py-2 text-sm leading-relaxed outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20;
+  }
+  .dark .edit-area {
+    @apply border-white/10 bg-canvas/30;
+  }
+
+  /* ── Голос: ореол и эквалайзер реагируют на громкость (--level 0..1) ── */
+  .voice-btn {
+    @apply relative;
+  }
+  .voice-btn--on {
+    @apply text-rose-500;
+  }
+  .voice-halo {
+    @apply pointer-events-none absolute inset-0 rounded-xl;
+    background: radial-gradient(circle, rgb(244 63 94 / 0.45), transparent 68%);
+    transform: scale(calc(1 + var(--level, 0) * 1.5));
+    opacity: calc(0.25 + var(--level, 0) * 0.7);
+    transition: transform 90ms linear, opacity 90ms linear;
+  }
+  .voice-bars {
+    @apply relative flex h-4 items-end gap-[3px];
+  }
+  .voice-bar {
+    @apply w-[3px] rounded-full bg-current;
+    height: calc(3px + var(--level, 0) * var(--mul, 1) * 13px);
+    transition: height 90ms linear;
+  }
+  .voice-bar:nth-child(1) {
+    --mul: 0.55;
+  }
+  .voice-bar:nth-child(2) {
+    --mul: 1;
+  }
+  .voice-bar:nth-child(3) {
+    --mul: 0.75;
+  }
+  .voice-bar:nth-child(4) {
+    --mul: 0.45;
+  }
+
+  /* ── Стриминг: markdown рисуется сразу, курсор в конце последнего блока ── */
+  .streaming-md > :last-child::after {
+    content: '';
+    @apply ml-0.5 inline-block h-[1em] w-[3px] rounded-full bg-accent align-text-bottom;
+    animation: caretBlink 1s steps(1, end) infinite;
+  }
+
   /* Кастомные чекбоксы и радиокнопки (акцент темы) */
   input[type='checkbox'],
   input[type='radio'] {
@@ -432,24 +503,7 @@
     }
   }
 
-  /* Стриминг текста: мягко проявляются только новые символы (см. AnimatedText.vue) */
-  .animated-char {
-    animation: charReveal 260ms ease-out both;
-  }
-  @keyframes charReveal {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  /* Курсор в конце стрима */
-  .stream-caret {
-    @apply ml-0.5 inline-block h-4 w-[3px] rounded-full bg-accent align-middle;
-    animation: caretBlink 1s steps(1, end) infinite;
-  }
+  /* Курсор в конце стрима (используется в .streaming-md) */
   @keyframes caretBlink {
     0%,
     100% {
@@ -460,23 +514,67 @@
     }
   }
 
-  /* «Герой размышляет»: пульсирующая сфера с расходящейся волной */
+  /* «Герой размышляет»: иконка светится и левитирует (без пульсации).
+     Живая анимация — вращающийся ореол + мерцающие блики. */
+  .thinking-indicator {
+    @apply inline-flex items-center gap-2;
+  }
   .thinking-orb {
-    @apply relative grid h-6 w-6 shrink-0 place-items-center rounded-full text-accent;
-    background: radial-gradient(circle at 30% 30%, rgb(var(--accent) / 0.35), rgb(var(--accent) / 0.08) 70%);
-    animation: pulseSoft 1.8s ease-in-out infinite;
+    @apply relative grid h-6 w-6 shrink-0 place-items-center;
+    animation: thinkingLevitate 3.4s ease-in-out infinite;
   }
-  .thinking-orb::after {
-    content: '';
-    @apply absolute inset-0 rounded-full;
-    animation: thinkingRipple 1.8s ease-out infinite;
+  .thinking-halo {
+    @apply pointer-events-none absolute inset-0 rounded-full;
+    background: conic-gradient(from 0deg, rgb(var(--accent) / 0.55), rgb(var(--accent-2) / 0.15), rgb(var(--accent) / 0.55));
+    filter: blur(7px);
+    animation: thinkingSpin 4.5s linear infinite;
   }
-  @keyframes thinkingRipple {
-    0% {
-      box-shadow: 0 0 0 0 rgb(var(--accent) / 0.35);
-    }
+  .thinking-svg {
+    @apply relative h-5 w-5;
+    filter: drop-shadow(0 0 5px rgb(var(--accent) / 0.65));
+  }
+  .thinking-glint {
+    fill: rgb(var(--accent-2));
+    animation: thinkingTwinkle 2.2s ease-in-out infinite;
+  }
+  .thinking-glint--b {
+    animation-delay: 0.7s;
+  }
+  .thinking-glint--c {
+    animation-delay: 1.4s;
+  }
+  .thinking-label {
+    @apply text-xs text-muted;
+  }
+  .thinking-indicator--sm .thinking-orb {
+    @apply h-4 w-4;
+  }
+  .thinking-indicator--sm .thinking-svg {
+    @apply h-3.5 w-3.5;
+  }
+  @keyframes thinkingLevitate {
+    0%,
     100% {
-      box-shadow: 0 0 0 10px rgb(var(--accent) / 0);
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-4px);
+    }
+  }
+  @keyframes thinkingSpin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes thinkingTwinkle {
+    0%,
+    100% {
+      opacity: 0.2;
+      transform: scale(0.7);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.15);
     }
   }
 
@@ -496,7 +594,7 @@
     @apply text-sm leading-relaxed;
   }
   .prose-chat p {
-    @apply my-2 whitespace-pre-wrap;
+    @apply my-2;
   }
   .prose-chat h1,
   .prose-chat h2,
@@ -530,6 +628,23 @@
   }
   .prose-chat a {
     @apply text-accent underline underline-offset-2;
+  }
+  .prose-chat table {
+    @apply my-3 w-full border-collapse text-sm;
+  }
+  .prose-chat th,
+  .prose-chat td {
+    @apply border border-edge/60 px-2 py-1 text-left align-top;
+  }
+  .prose-chat th {
+    @apply bg-edge/30 font-semibold;
+  }
+  .prose-chat hr {
+    @apply my-3 border-edge/60;
+  }
+  /* Длинные формулы не должны ломать ширину пузыря. */
+  .prose-chat .katex-display {
+    @apply my-2 overflow-x-auto overflow-y-hidden py-0.5;
   }
 }
 
