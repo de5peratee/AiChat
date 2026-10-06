@@ -1,7 +1,7 @@
 # TICKET-088 — БД: индексы, partial-unique, constraints
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, миграции применены, тесты/analyse зелёные)
 Sprint: 25
 Depends: —
 Skills: laravel-specialist
@@ -30,3 +30,13 @@ Estimate: M
 
 ## Risk
 Средний: данные в проде; partial-unique добавлять после проверки дублей.
+
+## Итог выполнения
+- Дата: 2026-10-06.
+- chat: индексы `moderations(chat_id)`, `moderations(action)`, `reports(status)`, `messages(parent_id)`,
+  `messages(superseded_by)`, `location_events(message_id)`, `memory_embeddings(chat_id)`.
+- ai: partial unique `uniq_llm_providers_default` (ровно один дефолт) + дедупликация + тест.
+- auth: partial unique `uniq_user_personas_default` + дедупликация; observer снимает прежний default
+  ДО insert (иначе unique violation).
+- world: `CHECK (chats_count >= 0)` + clamp.
+- Миграции применены в dev; тесты auth 31/ai 49/chat 102/world 88, `composer analyse` 4/4 OK.

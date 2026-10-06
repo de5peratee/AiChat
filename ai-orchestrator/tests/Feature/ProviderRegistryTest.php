@@ -9,6 +9,7 @@ use App\Llm\LlmProviderFactory;
 use App\Llm\OpenAiProvider;
 use App\Llm\ProviderRegistry;
 use App\Models\LlmProvider as LlmProviderRecord;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -299,6 +300,14 @@ final class ProviderRegistryTest extends TestCase
             'provider' => 'removed-provider',
         ])->assertOk()
             ->assertJsonPath('data.provider', 'fake');
+    }
+
+    public function test_only_one_default_provider_is_allowed_by_db(): void
+    {
+        $this->provider(['slug' => 'p-default', 'is_default' => true]);
+
+        $this->expectException(QueryException::class);
+        $this->provider(['slug' => 'p-second', 'is_default' => true]);
     }
 
     public function test_update_with_null_fields_preserves_values(): void

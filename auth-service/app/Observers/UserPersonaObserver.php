@@ -23,19 +23,16 @@ final class UserPersonaObserver
         if (! $hasAny) {
             $persona->is_default = true;
         }
-    }
-
-    public function created(UserPersona $persona): void
-    {
+        // Снимаем прежний default ДО INSERT — иначе нарушится partial unique (TICKET-088).
         if ($persona->is_default) {
-            $this->resetOthers($persona);
+            $this->clearDefaults((int) $persona->user_id);
         }
     }
 
     public function updating(UserPersona $persona): void
     {
         if ($persona->isDirty('is_default') && $persona->is_default) {
-            $this->resetOthers($persona);
+            $this->clearDefaults((int) $persona->user_id, (int) $persona->id);
         }
     }
 
@@ -50,11 +47,12 @@ final class UserPersonaObserver
         }
     }
 
-    private function resetOthers(UserPersona $persona): void
+    private function clearDefaults(int $userId, ?int $exceptId = null): void
     {
-        UserPersona::where('user_id', $persona->user_id)
-            ->where('id', '!=', $persona->id)
-            ->where('is_default', true)
-            ->update(['is_default' => false]);
+        $query = UserPersona::where('user_id', $userId)->where('is_default', true);
+        if ($exceptId !== null) {
+            $query->where('id', '!=', $exceptId);
+        }
+        $query->update(['is_default' => false]);
     }
 }

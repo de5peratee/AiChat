@@ -172,7 +172,7 @@
 - [ ] TICKET-087 — frontend: тесты SSE/realtime/markdown — `tickets/frontend/TICKET-087.md`
 
 ## Sprint 25 — Database → `tickets/backend/`
-- [ ] TICKET-088 — индексы, partial-unique, constraints — `tickets/backend/TICKET-088.md`
+- [x] TICKET-088 — индексы, partial-unique, constraints — `tickets/backend/TICKET-088.md`
 
 ## Sprint 26 — Performance → `tickets/backend/`
 - [ ] TICKET-089 — admin: N+1 — `tickets/backend/TICKET-089.md`
