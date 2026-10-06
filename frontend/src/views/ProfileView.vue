@@ -47,6 +47,22 @@ async function saveProfile(): Promise<void> {
     saving.value = false;
   }
 }
+
+async function onAvatarChange(url: string | null): Promise<void> {
+  avatarUrl.value = url ?? '';
+  const trimmed = name.value.trim();
+  if (trimmed.length < 2) return;
+  saving.value = true;
+  try {
+    await auth.updateProfile({ name: trimmed, avatar_url: url });
+    // Тост про успешную загрузку уже показал MediaUploader; здесь — только про удаление.
+    if (url === null) ui.toast('Аватар удалён', 'success');
+  } catch (error) {
+    ui.toast(apiErrorMessage(error), 'error');
+  } finally {
+    saving.value = false;
+  }
+}
 </script>
 
 <template>
@@ -61,7 +77,13 @@ async function saveProfile(): Promise<void> {
           <h2 class="truncate text-lg font-semibold">{{ auth.user?.name }}</h2>
           <p class="flex items-center gap-1 truncate text-sm text-muted"><AtSign class="h-3.5 w-3.5" />{{ auth.user?.email }}</p>
         </div>
-        <MediaUploader v-model="avatarUrl" upload-url="/media" label="Загрузить аватар" round />
+        <MediaUploader
+          :model-value="avatarUrl || null"
+          upload-url="/media"
+          label="Загрузить аватар"
+          round
+          @update:model-value="onAvatarChange"
+        />
 
         <div class="mt-4 space-y-3">
           <label class="block text-sm">Имя

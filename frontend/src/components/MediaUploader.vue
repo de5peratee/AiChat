@@ -48,9 +48,9 @@ async function onFile(event: Event): Promise<void> {
     const form = new FormData();
     form.append('file', file);
     if (props.kind) form.append('kind', props.kind);
-    const { data } = await api.post<{ data: { url: string } }>(props.uploadUrl, form, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
+    // Content-Type НЕ ставим вручную: браузер сам добавит boundary,
+    // иначе Laravel не увидит файл и вернёт 422.
+    const { data } = await api.post<{ data: { url: string } }>(props.uploadUrl, form);
     emit('update:modelValue', data.data.url);
     ui.toast('Фото загружено', 'success');
   } catch (err) {
