@@ -194,7 +194,14 @@
 
 ## Техдолг
 
-Реестр осознанно отложенного: `tickets/TECH_DEBT.md` (TD-001 — доменные статусы через backed-enum вместо мапперов).
+Реестр осознанно отложенного: `tickets/TECH_DEBT.md` (TD-001…TD-004).
+
+## Production-hardening (спринты 21–30) — итог
+- DONE: 073–079 (критические дефекты), 082, 083 (архитектура), 084 (Larastan+strict_types), 088 (БД),
+  091, 092 (security/reliability), 093 (CI), 094 (observability), 095 (cleanup, частично), 096 (AI_PROJECT_GUIDE.md).
+- ОТЛОЖЕНО (backlog): 080 (единый ChatAuthorization + доменные исключения), 081 (ai FormRequest/Service/Resource),
+  085 (frontend строгие типы), 086/087 (расширенные тестовые сюиты SSE/realtime/media).
+- Качество на конец: backend 353 теста, frontend 42; smoke 72/72; `composer analyse` 7/7; pint 7/7; CI добавлен.
 
 ## BLOCKED
 _Пусто (chat-share из 009 реализован в 010)._
