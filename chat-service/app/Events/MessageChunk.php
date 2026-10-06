@@ -29,7 +29,7 @@ final class MessageChunk implements ShouldBroadcast
         return 'message.chunk';
     }
 
-    /** Отдельная очередь вещания: Horizon supervisor `broadcasts` (TICKET-018). */
+    /** Отдельная очередь вещания: Horizon supervisor `broadcasts`. */
     public function broadcastQueue(): string
     {
         return 'broadcasts';

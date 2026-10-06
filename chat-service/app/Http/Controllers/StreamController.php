@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * SSE-стриминг ответа (TICKET-012): чанки job'а (015) читаются из StreamChannel
+ * SSE-стриминг ответа: чанки job'а (015) читаются из StreamChannel
  * блокирующим pop'ом и уходят клиенту по мере генерации (первый токен <3с).
  */
 final class StreamController extends Controller

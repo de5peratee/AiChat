@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 /**
- * Таблица проксирования Gateway → микросервисы (TICKET-002).
+ * Таблица проксирования Gateway → микросервисы.
  * $path — путь БЕЗ префикса api/ (например v1/worlds/7).
  */
 final class DownstreamRouter
@@ -49,7 +49,7 @@ final class DownstreamRouter
 
         $service = $map[$resource] ?? null;
 
-        // /admin/* маршрутизируется по под-ресурсу: usage — ai, reports — chat (TICKET-023)
+        // /admin/* маршрутизируется по под-ресурсу: usage — ai, reports — chat
         if ($resource === 'admin') {
             $service = match ($segments[2] ?? '') {
                 'usage' => 'ai',

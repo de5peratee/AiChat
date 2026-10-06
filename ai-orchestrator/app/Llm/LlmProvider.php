@@ -7,7 +7,7 @@ namespace App\Llm;
 use Generator;
 
 /**
- * Провайдер LLM (TICKET-014). Новый провайдер = новый класс + строка в фабрике,
+ * Провайдер LLM. Новый провайдер = новый класс + строка в фабрике,
  * job'ы и сервисы не меняются (см. tickets/ai-engineer/README.md).
  */
 interface LlmProvider

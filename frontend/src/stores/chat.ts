@@ -65,7 +65,7 @@ export const useChatStore = defineStore('chat', () => {
       chatsError.value = false;
       chatsErrorMessage.value = '';
     } catch (error) {
-      // TICKET-038: фоновый сбой (realtime/стриминг) не должен «обнулять» уже
+      // фоновый сбой (realtime/стриминг) не должен «обнулять» уже
       // загруженный список — показываем ошибку только когда показывать нечего.
       if (!chats.value.length) {
         chatsError.value = true;
@@ -86,7 +86,7 @@ export const useChatStore = defineStore('chat', () => {
     }
   }
 
-  /** Каталог включённых провайдеров для селектора (TICKET-027/035). */
+  /** Каталог включённых провайдеров для селектора. */
   async function loadProviders(): Promise<void> {
     try {
       const { data } = await api.get<{ data: AiProvider[] }>('/ai/providers');
@@ -96,7 +96,7 @@ export const useChatStore = defineStore('chat', () => {
     }
   }
 
-  /** Настройки чата: название, провайдер, модель, стратегия контекста (TICKET-035/046). */
+  /** Настройки чата: название, провайдер, модель, стратегия контекста. */
   async function updateChatSettings(payload: {
     title?: string;
     provider?: string | null;
@@ -116,7 +116,7 @@ export const useChatStore = defineStore('chat', () => {
     }
   }
 
-  /** Создание чата с применением модели по умолчанию из настроек (TICKET-046). */
+  /** Создание чата с применением модели по умолчанию из настроек. */
   async function createChat(payload: {
     world_id: number;
     persona_id?: number | null;
@@ -172,7 +172,7 @@ export const useChatStore = defineStore('chat', () => {
     if (current.value) await loadMessages(current.value.id);
   }
 
-  /** Отправка с optimistic-UI и очередью во время стрима (TICKET-020). */
+  /** Отправка с optimistic-UI и очередью во время стрима. */
   async function sendMessage(content: string): Promise<void> {
     if (!current.value || content.trim() === '') return;
     const payload: PendingMessage = { content: content.trim(), clientMessageId: crypto.randomUUID() };

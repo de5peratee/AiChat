@@ -21,7 +21,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Асинхронный форк чата от сообщения (TICKET-028): идемпотентен по операции,
+ * Асинхронный форк чата от сообщения: идемпотентен по операции,
  * статус наблюдаем через message_operations + событие message.operation.updated.
  */
 final class ForkMessageOperation implements ShouldQueue

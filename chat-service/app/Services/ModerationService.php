@@ -9,7 +9,7 @@ use App\Models\Moderation;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Pre-check модерации (TICKET-023): keyword-лист по категориям + опциональный LLM.
+ * Pre-check модерации: keyword-лист по категориям + опциональный LLM.
  * Решение никогда не кидает исключений наружу — только allow/warn/block + запись в журнал.
  */
 final class ModerationService

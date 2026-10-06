@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 /**
- * Права пользователя по плану (TICKET-031): единая матрица приходит из auth-service
+ * Права пользователя по плану: единая матрица приходит из auth-service
  * в payload внутреннего users-эндпоинта; при недоступности — консервативный free.
  */
 final class Entitlements

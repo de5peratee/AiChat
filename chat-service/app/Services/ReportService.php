@@ -8,7 +8,7 @@ use App\Models\Report;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Жалобы (TICKET-023): единая таблица в chat-service, скрытие world/persona —
+ * Жалобы: единая таблица в chat-service, скрытие world/persona —
  * через internal-вызов world-service (кэш не нужен: редко).
  */
 final class ReportService

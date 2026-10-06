@@ -57,7 +57,7 @@ api.interceptors.response.use(
   async (error: AxiosError) => {
     if (error.response?.status === 401) unauthorizedHandler?.();
 
-    // TICKET-038: единичный ретрай для идемпотентных GET при сетевом сбое/5xx,
+    // единичный ретрай для идемпотентных GET при сетевом сбое/5xx,
     // чтобы мимолётный блип не превращался в «ничего не загрузилось».
     const config = error.config as RetriableConfig | undefined;
     const status = error.response?.status;

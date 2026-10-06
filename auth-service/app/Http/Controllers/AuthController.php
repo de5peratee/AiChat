@@ -50,7 +50,7 @@ final class AuthController extends Controller
         return response()->json(['data' => ['user' => new UserResource($request->user())]]);
     }
 
-    /** Матрица прав текущего плана (TICKET-031): единый источник для фронта и сервисов. */
+    /** Матрица прав текущего плана: единый источник для фронта и сервисов. */
     public function entitlements(Request $request): JsonResponse
     {
         $user = $request->user();

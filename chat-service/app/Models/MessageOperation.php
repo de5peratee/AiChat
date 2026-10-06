@@ -7,7 +7,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Операция над сообщением (TICKET-028): queued → running → done|failed.
+ * Операция над сообщением: queued → running → done|failed.
  * Хранит идемпотентный operation_id, результат и причину ошибки.
  */
 final class MessageOperation extends Model

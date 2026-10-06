@@ -11,7 +11,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Клиент internal admin-API реестра провайдеров ai-orchestrator (TICKET-025).
+ * Клиент internal admin-API реестра провайдеров ai-orchestrator.
  * Токены шифруются ключом ai-orchestrator и через admin-service не проходят в открытом виде на чтение.
  */
 final class ProviderAdminClient

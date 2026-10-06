@@ -38,7 +38,7 @@ function setup() {
   return { vm, received, app };
 }
 
-describe('useVoiceInput (TICKET-036)', () => {
+describe('useVoiceInput', () => {
   it('стартует распознавание и отдаёт interim+final текст', () => {
     const { vm, received, app } = setup();
 

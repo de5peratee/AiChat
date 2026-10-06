@@ -15,7 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
-/** Ручной переход и таймлайн локаций (TICKET-016). */
+/** Ручной переход и таймлайн локаций. */
 final class ChatLocationController extends Controller
 {
     public function __construct(private readonly WorldClient $worlds) {}

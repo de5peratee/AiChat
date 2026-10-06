@@ -54,7 +54,7 @@ final class WorldAdminController extends Controller
             : "Мир «{$record->title}» убран из избранного");
     }
 
-    /** Удаление мира (TICKET-034): force — вместе с чатами, через world-service. */
+    /** Удаление мира: force — вместе с чатами, через world-service. */
     public function destroy(Request $request, int $world): RedirectResponse
     {
         $this->requireSuperAdmin($request);

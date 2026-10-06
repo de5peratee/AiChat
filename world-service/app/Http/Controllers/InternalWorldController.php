@@ -119,7 +119,7 @@ final class InternalWorldController extends Controller
         return response()->json(['data' => ['chats_count' => $world->chats_count]]);
     }
 
-    /** Скрытие/возврат мира по жалобам (TICKET-023). */
+    /** Скрытие/возврат мира по жалобам. */
     public function setHidden(Request $request, World $world): JsonResponse
     {
         $validated = $request->validate(['hidden' => ['required', 'boolean']]);
@@ -128,7 +128,7 @@ final class InternalWorldController extends Controller
         return response()->json(['data' => ['id' => $world->id, 'is_hidden' => $world->is_hidden]]);
     }
 
-    /** Скрытие/возврат персоны по жалобам (TICKET-023). */
+    /** Скрытие/возврат персоны по жалобам. */
     public function setPersonaHidden(Request $request, Persona $persona): JsonResponse
     {
         $validated = $request->validate(['hidden' => ['required', 'boolean']]);
@@ -137,7 +137,7 @@ final class InternalWorldController extends Controller
         return response()->json(['data' => ['id' => $persona->id, 'is_hidden' => $persona->is_hidden]]);
     }
 
-    /** Удаление мира из админки (TICKET-034): force — вместе с чатами. */
+    /** Удаление мира из админки: force — вместе с чатами. */
     public function destroy(World $world, WorldDeleter $deleter): JsonResponse
     {
         $deletedChats = $deleter->deleteChats((int) $world->id);

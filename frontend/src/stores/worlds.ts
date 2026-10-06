@@ -42,7 +42,7 @@ export const useWorldsStore = defineStore('worlds', () => {
       error.value = false;
       errorMessage.value = '';
     } catch (err) {
-      // TICKET-038: не теряем уже загруженные миры из-за разового сбоя.
+      // не теряем уже загруженные миры из-за разового сбоя.
       if (!items.value.length) {
         error.value = true;
         errorMessage.value = apiErrorMessage(err);
@@ -99,7 +99,7 @@ export const useWorldsStore = defineStore('worlds', () => {
     await loadTemplates();
   }
 
-  /** Превью рендера шаблона (TICKET-037): мир/персона/локация + бюджет токенов. */
+  /** Превью рендера шаблона: мир/персона/локация + бюджет токенов. */
   async function previewTemplate(
     id: number,
     payload: { world_id: number; persona_id?: number | null; location_id?: number | null },

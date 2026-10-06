@@ -16,7 +16,7 @@ export const GENRE_OPTIONS: Array<Option<WorldGenre>> = [
   { value: 'custom', label: 'Другое' },
 ];
 
-/** Тон задаётся селектом, а не свободным вводом (TICKET-040). */
+/** Тон задаётся селектом, а не свободным вводом. */
 export const TONE_OPTIONS: Array<Option<string>> = [
   { value: 'epic', label: 'Эпичный' },
   { value: 'dark', label: 'Тёмный' },

@@ -8,7 +8,7 @@ use App\Llm\ProviderRegistry;
 use Illuminate\Http\JsonResponse;
 
 /**
- * Список доступных (включённых) провайдеров для сервисов и фронта (TICKET-027).
+ * Список доступных (включённых) провайдеров для сервисов и фронта.
  * Секретов нет: только slug/name/модели/дефолт.
  */
 final class InternalProviderController extends Controller

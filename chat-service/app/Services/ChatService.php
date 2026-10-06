@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Бизнес-логика чатов (TICKET-010). Контроллеры — только валидация + вызов.
+ * Бизнес-логика чатов. Контроллеры — только валидация + вызов.
  */
 final class ChatService
 {
@@ -59,7 +59,7 @@ final class ChatService
         $location = $world['start_location'] ?? null;
 
         $snapshot = ChatSnapshotBuilder::build($template, $world, $persona, $location);
-        // Выбранная пользователем модель по умолчанию (TICKET-046) перекрывает шаблон.
+        // Выбранная пользователем модель по умолчанию перекрывает шаблон.
         if (! empty($data['model'])) {
             $snapshot['params']['model'] = (string) $data['model'];
         }
@@ -112,7 +112,7 @@ final class ChatService
     }
 
     /**
-     * Настройки контекста хранятся в chat.settings.context (TICKET-030):
+     * Настройки контекста хранятся в chat.settings.context:
      * частичное обновление слоёв/лимитов, null — сброс к дефолтам.
      *
      * @param  array<string, mixed>  $data
@@ -136,7 +136,7 @@ final class ChatService
     }
 
     /**
-     * Выбор провайдера хранится в chat.settings.provider (TICKET-027).
+     * Выбор провайдера хранится в chat.settings.provider.
      * Недоступный (выключенный/неизвестный) провайдер не принимается — 422.
      *
      * @param  array<string, mixed>  $data

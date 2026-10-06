@@ -13,7 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
-/** Память чата: ручное саммари и пины-факты (TICKET-017). */
+/** Память чата: ручное саммари и пины-факты. */
 final class ChatMemoryController extends Controller
 {
     public function __construct(private readonly Entitlements $entitlements) {}

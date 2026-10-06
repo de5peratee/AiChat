@@ -14,7 +14,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Internal admin-API реестра LLM-провайдеров (TICKET-025).
+ * Internal admin-API реестра LLM-провайдеров.
  * Вызывается только из admin-service с X-Internal-Token; секреты не возвращаются.
  */
 final class InternalAdminProviderController extends Controller

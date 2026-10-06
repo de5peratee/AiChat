@@ -77,7 +77,7 @@ final class AppServiceProvider extends ServiceProvider
         // Сброс кэшей мира (chat-service + публичный каталог) после правок мира
         WorldRecord::observe(WorldCacheObserver::class);
 
-        // TICKET-002: общий API-лимит 60/мин (ключ — юзер, иначе IP), честный 429 с Retry-After.
+        // общий API-лимит 60/мин (ключ — юзер, иначе IP), честный 429 с Retry-After.
         RateLimiter::for('api', function (Request $request): Limit {
             /** @var array{id: int}|null $user */
             $user = $request->attributes->get('gateway_user');

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Удаление мира (TICKET-034): при наличии чатов — 409, с force — чистим чаты
+ * Удаление мира: при наличии чатов — 409, с force — чистим чаты
  * через chat-service (soft-delete), затем soft-delete мира и его шар.
  */
 final class WorldDeleter

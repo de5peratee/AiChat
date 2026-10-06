@@ -75,7 +75,7 @@ final class WorldController extends Controller
         return response()->json(['data' => new WorldResource($world)], 201);
     }
 
-    /** Free-лимит миров (TICKET-031): Pro — без ограничений. */
+    /** Free-лимит миров: Pro — без ограничений. */
     private function assertWorldLimit(ServiceIdentity $identity): void
     {
         $limit = config('worlds.free_limit');

@@ -11,7 +11,7 @@ use Throwable;
 
 /**
  * Обёртка над провайдером: ретраи с backoff, фолбэк-модель, circuit-breaker,
- * лог каждого вызова в ai_requests (TICKET-014).
+ * лог каждого вызова в ai_requests.
  */
 final class LlmService
 {
@@ -25,7 +25,7 @@ final class LlmService
     ) {}
 
     /**
-     * Выбор провайдера на конкретный вызов (TICKET-027): неизвестный/выключенный
+     * Выбор провайдера на конкретный вызов: неизвестный/выключенный
      * slug молча заменяется дефолтным — чат пользователя не ломается.
      */
     public function withProvider(?string $slug): static

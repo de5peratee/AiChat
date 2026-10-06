@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isValidTag, normalizeTag } from '@/lib/worldOptions';
 
-describe('worldOptions: нормализация тегов (TICKET-040)', () => {
+describe('worldOptions: нормализация тегов', () => {
   it('приводит ввод к kebab-регистру', () => {
     expect(normalizeTag('  Dark Fantasy ')).toBe('dark-fantasy');
     expect(normalizeTag('Enemies_to_Lovers')).toBe('enemies-to-lovers');

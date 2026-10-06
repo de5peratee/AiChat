@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 final class ProxyController extends Controller
 {
     /**
-     * SSE-прокси без буферизации (TICKET-012): долгий таймаут, потоковая передача чанков.
+     * SSE-прокси без буферизации: долгий таймаут, потоковая передача чанков.
      */
     public function streamProxy(Request $request): Response
     {

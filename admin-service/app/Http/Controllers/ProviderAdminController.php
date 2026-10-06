@@ -13,8 +13,8 @@ use Illuminate\Validation\Rule;
 use Throwable;
 
 /**
- * Управление реестром AI-провайдеров из бекофиса (TICKET-026).
- * Действия транслируются в internal API ai-orchestrator (TICKET-025) — секреты не хранятся в admin_db.
+ * Управление реестром AI-провайдеров из бекофиса.
+ * Действия транслируются в internal API ai-orchestrator — секреты не хранятся в admin_db.
  */
 final class ProviderAdminController extends Controller
 {

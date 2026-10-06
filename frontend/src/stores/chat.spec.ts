@@ -43,7 +43,7 @@ function userMessage(id: number, clientId: string, content: string) {
   };
 }
 
-describe('chat store: очередь отправки во время стрима (TICKET-020)', () => {
+describe('chat store: очередь отправки во время стрима', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     vi.clearAllMocks();
@@ -101,7 +101,7 @@ describe('chat store: очередь отправки во время стрим
   });
 });
 
-describe('chat store: асинхронные операции (TICKET-029)', () => {
+describe('chat store: асинхронные операции', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     vi.clearAllMocks();
@@ -162,7 +162,7 @@ describe('chat store: асинхронные операции (TICKET-029)', () 
   });
 });
 
-describe('chat store: надёжность списка (TICKET-033)', () => {
+describe('chat store: надёжность списка', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     vi.clearAllMocks();
@@ -201,7 +201,7 @@ describe('chat store: надёжность списка (TICKET-033)', () => {
   });
 });
 
-describe('chat store: настройки чата и провайдеры (TICKET-035)', () => {  beforeEach(() => {
+describe('chat store: настройки чата и провайдеры', () => {  beforeEach(() => {
     setActivePinia(createPinia());
     vi.clearAllMocks();
   });
@@ -233,7 +233,7 @@ describe('chat store: настройки чата и провайдеры (TICKE
   });
 });
 
-describe('chat store: устойчивость к фоновым сбоям (TICKET-038)', () => {
+describe('chat store: устойчивость к фоновым сбоям', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     vi.clearAllMocks();

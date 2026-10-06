@@ -8,7 +8,7 @@ use App\Models\Moderation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** Админ-лента flagged-сообщений (TICKET-023). */
+/** Админ-лента flagged-сообщений. */
 final class ModerationAdminController extends Controller
 {
     public function index(Request $request): JsonResponse

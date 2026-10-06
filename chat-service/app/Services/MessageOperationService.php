@@ -9,7 +9,7 @@ use App\Models\MessageOperation;
 use Illuminate\Support\Str;
 
 /**
- * Жизненный цикл асинхронных операций над сообщениями (TICKET-028).
+ * Жизненный цикл асинхронных операций над сообщениями.
  * start() идемпотентен по operation_id: повторный запрос не плодит операции.
  */
 final class MessageOperationService

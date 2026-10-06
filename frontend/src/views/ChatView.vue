@@ -39,7 +39,7 @@ const chatId = computed(() => Number(route.params.id));
 const visibleMessages = computed(() => chat.messages.filter((m) => m.role !== 'system'));
 const persona = computed(() => worlds.personas.find((p) => p.id === chat.current?.persona_id) ?? null);
 const contextTokens = computed(() => {
-  // Серверная оценка сборки (TICKET-030/032) с локальным фолбэком
+  // Серверная оценка сборки с локальным фолбэком
   if (chat.current?.context_estimate) return chat.current.context_estimate.tokens;
   const messagesTokens = chat.messages.reduce((sum, m) => sum + Math.ceil(m.content.length / 4), 0);
   const systemTokens = Math.ceil((chat.current?.prompt_snapshot?.rendered_system.length ?? 0) / 4);

@@ -98,6 +98,25 @@
 - [x] TICKET-045 — Палитры с собственным тёмным фоном + выбор модели только из доступных — `tickets/frontend/TICKET-045.md` (DONE 2026-10-06, vitest 37)
 - [x] TICKET-046 — Выбор модели ИИ только в настройках и мини-панели чата — `tickets/frontend/TICKET-046.md` (DONE 2026-10-06, chat 95, vitest 37, smoke 65)
 
+## Sprint 10 — Prod-чистота, контракты, гарантии → `tickets/release-qa/` + `tickets/backend/`
+- [x] TICKET-047 — Prod-чистота: убрать лишние комментарии/демо-мусор — `tickets/release-qa/TICKET-047.md` (DONE 2026-10-06, vitest 37)
+- [ ] TICKET-048 — Аудит контрактов API/WS/SSE — `tickets/backend/TICKET-048.md`
+- [ ] TICKET-049 — Гарантированность jobs/очередей — `tickets/backend/TICKET-049.md`
+
+## Sprint 11 — Провайдеры realtime + конструктор + селекты → `tickets/backend/` + `tickets/frontend/`
+- [ ] TICKET-050 — Провайдер off → мгновенный перевод на дефолт + фронт — `tickets/backend/TICKET-050.md`
+- [ ] TICKET-051 — Конструктор мира: генерация всего — `tickets/frontend/TICKET-051.md`
+- [ ] TICKET-052 — Селекты в едином дизайне UiSelect — `tickets/frontend/TICKET-052.md`
+
+## Sprint 12 — Медиа S3 + профиль + админка → `tickets/devops/` + `tickets/backend/` + `tickets/frontend/`
+- [ ] TICKET-053 — MinIO S3 включён по умолчанию — `tickets/devops/TICKET-053.md`
+- [ ] TICKET-054 — Загрузка фото: профиль/миры/персоны/локации — `tickets/backend/TICKET-054.md`
+- [ ] TICKET-055 — Профиль + фото на фронте — `tickets/frontend/TICKET-055.md`
+- [ ] TICKET-056 — Админка: удобнее и гибче — `tickets/backend/TICKET-056.md`
+
+## Sprint 13 — Гарантия
+- [ ] TICKET-057 — Финальная проверка всего функционала — `tickets/release-qa/TICKET-057.md`
+
 ## Техдолг
 
 Реестр осознанно отложенного: `tickets/TECH_DEBT.md` (TD-001 — доменные статусы через backed-enum вместо мапперов).

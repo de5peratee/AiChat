@@ -6,7 +6,7 @@ namespace App\Services;
 
 use App\Models\World;
 
-/** Сборка system_prompt из полей мира (TICKET-005). MVP: всегда пересобирать при PATCH. */
+/** Сборка system_prompt из полей мира. MVP: всегда пересобирать при PATCH. */
 final class WorldService
 {
     public static function buildSystemPrompt(World $world): string

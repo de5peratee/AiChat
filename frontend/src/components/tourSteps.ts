@@ -11,7 +11,7 @@ export interface TourStep {
  * ведут прямо в него; иначе показывается шаг-подсказка про создание чата.
  *
  * Шаги визарда используют query-параметр `step`, чтобы нужная секция гарантированно
- * была в DOM при подсветке (TICKET-041): визард открывает соответствующий шаг.
+ * была в DOM при подсветке: визард открывает соответствующий шаг.
  */
 export function buildTourSteps(chatId: number | null): TourStep[] {
   const chatPath = chatId ? `/chat/${chatId}` : null;

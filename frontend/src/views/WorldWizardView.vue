@@ -29,7 +29,7 @@ const generating = ref(false);
 const saving = ref(false);
 const errors = reactive<{ title?: string; description?: string }>({});
 
-// Туториал (TICKET-041) ведёт по шагам визарда через query-параметр.
+// Туториал ведёт по шагам визарда через query-параметр.
 watch(
   () => route.query.step,
   () => {
@@ -41,21 +41,26 @@ const draft = reactive({
   title: '',
   tagline: '',
   genre: 'fantasy' as WorldGenre,
-  tags: ['cozy-mystery', 'enemies-to-lovers'] as string[],
+  tags: [] as string[],
   tone: 'epic',
   description: '',
   rules: '',
   visibility: 'private' as 'private' | 'public' | 'unlisted',
   nsfw: false,
-  personaName: 'Хранитель огня',
-  personaTagline: 'Тот, кто ждал тебя у таверны',
-  personaPersonality: 'Говорит негромко, замечает детали, держит слово.',
-  personaStyle: 'Короткие фразы, тёплая ирония.',
-  personaPitch: 'Я сижу у очага и помню всех, кто входил. Твой ход — рассказать, зачем ты здесь…',
-  greeting1: 'Туман над таверной. Я поднимаю взгляд: «Ты пришёл, {{user}}?»',
-  greeting2: 'Огонь трещит. «Ещё один странник. Или судьба?»',
-  location1: 'Таверна «Якорь»',
-  location2: 'Тёмный лес',
+  personaName: '',
+  personaTagline: '',
+  personaPersonality: '',
+  personaStyle: '',
+  personaPitch: '',
+  greeting1: '',
+  greeting2: '',
+  location1: '',
+  location2: '',
+  location1Description: '',
+  location2Description: '',
+  loreTitle: '',
+  loreContent: '',
+  loreKeywords: '',
 });
 
 const genreLabel = computed(() => GENRE_OPTIONS.find((item) => item.value === draft.genre)?.label ?? draft.genre);
@@ -148,31 +153,38 @@ async function finish(): Promise<void> {
       nsfw: draft.nsfw,
     });
 
+    const personaName = draft.personaName.trim() || 'Безымянный';
     const persona = await worlds.createPersona(world.id, {
-      name: draft.personaName,
-      tagline: draft.personaTagline,
-      personality: draft.personaPersonality,
-      speaking_style: draft.personaStyle,
-      description: draft.personaPitch,
-      greetings: [draft.greeting1, draft.greeting2],
+      name: personaName,
+      tagline: draft.personaTagline.trim() || null,
+      personality: draft.personaPersonality.trim() || 'Характер не задан.',
+      speaking_style: draft.personaStyle.trim() || null,
+      description: draft.personaPitch.trim() || null,
+      greetings: [draft.greeting1.trim(), draft.greeting2.trim()].filter((g) => g.length > 0),
     });
 
-    await worlds.createLocation(world.id, {
-      name: draft.location1,
-      description: 'Тёплый свет, запах дыма и эля; у очага всегда найдётся место страннику.',
-      is_start: true,
-    });
-    await worlds.createLocation(world.id, {
-      name: draft.location2,
-      description: 'Стволы смыкаются над тропой, туман пахнет хвоей и железом.',
-      entry_condition: 'Показывать, если герой ушёл с дороги.',
-    });
-    await worlds.createLore(world.id, {
-      title: 'Законы мира',
-      content: 'Магия требует произнесённых слов; ложь, сказанная трижды, становится правдой.',
-      keywords: ['магия', 'закон'],
-      always_on: true,
-    });
+    if (draft.location1.trim()) {
+      await worlds.createLocation(world.id, {
+        name: draft.location1.trim(),
+        description: draft.location1Description.trim() || 'Описание появится позже.',
+        is_start: true,
+      });
+    }
+    if (draft.location2.trim()) {
+      await worlds.createLocation(world.id, {
+        name: draft.location2.trim(),
+        description: draft.location2Description.trim() || 'Описание появится позже.',
+        entry_condition: 'Показывать, когда герой туда попадёт.',
+      });
+    }
+    if (draft.loreContent.trim()) {
+      await worlds.createLore(world.id, {
+        title: draft.loreTitle.trim() || 'Заметки мира',
+        content: draft.loreContent.trim(),
+        keywords: draft.loreKeywords.split(',').map((k) => k.trim()).filter(Boolean),
+        always_on: true,
+      });
+    }
 
     const created = await chat.createChat({ world_id: world.id, persona_id: persona.id });
     await router.push({ name: 'chat', params: { id: created.id } });
@@ -300,11 +312,26 @@ async function finish(): Promise<void> {
             <h3 class="font-semibold">Локации</h3>
             <label class="block text-sm">
               <span class="flex items-center gap-1.5">Стартовая локация <InfoHint text="Где начинается история — герой появится здесь." /></span>
-              <input v-model="draft.location1" class="input mt-1" />
+              <input v-model="draft.location1" class="input mt-1" placeholder="Таверна у канала" />
+              <textarea v-model="draft.location1Description" class="input mt-1 min-h-16" placeholder="2–4 предложения: свет, запахи, звуки…" />
             </label>
             <label class="block text-sm">
               <span class="flex items-center gap-1.5">Вторая локация <InfoHint text="Дополнительная сцена, куда может переместиться герой." /></span>
-              <input v-model="draft.location2" class="input mt-1" />
+              <input v-model="draft.location2" class="input mt-1" placeholder="Тёмный лес" />
+              <textarea v-model="draft.location2Description" class="input mt-1 min-h-16" placeholder="Атмосфера места…" />
+            </label>
+          </div>
+
+          <div class="card space-y-4 p-4">
+            <h3 class="font-semibold">Факт мира (лор)</h3>
+            <label class="block text-sm">Заголовок
+              <input v-model="draft.loreTitle" class="input mt-1" placeholder="Законы мира" />
+            </label>
+            <label class="block text-sm">Содержание
+              <textarea v-model="draft.loreContent" class="input mt-1 min-h-16" placeholder="Магия требует произнесённых слов…" />
+            </label>
+            <label class="block text-sm">Ключевые слова (через запятую)
+              <input v-model="draft.loreKeywords" class="input mt-1" placeholder="магия, закон" />
             </label>
           </div>
 

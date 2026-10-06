@@ -9,7 +9,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Сборка definition + avatar-upload (TICKET-006).
+ * Сборка definition + avatar-upload.
  * Порядок важен: identity → personality → voice → rules → backstory → relationships
  * (модель внимательнее к началу — front-load, гайд C.AI Definition).
  * Плейсхолдеры {{char}}/{{user}} сохраняются как есть — резолвит сборщик 015.

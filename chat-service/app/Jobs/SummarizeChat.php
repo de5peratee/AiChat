@@ -15,7 +15,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Память (TICKET-017): сжимает старые сообщения в «хронику»,
+ * Память: сжимает старые сообщения в «хронику»,
  * двигает summary_upto и предлагает до 3 AI-пинов (юзер подтверждает/удаляет).
  */
 final class SummarizeChat implements ShouldQueue

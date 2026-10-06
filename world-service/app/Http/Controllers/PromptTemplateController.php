@@ -76,7 +76,7 @@ final class PromptTemplateController extends Controller
         return response()->json(null, 204);
     }
 
-    /** Кастомные промпты — только Pro (TICKET-031). */
+    /** Кастомные промпты — только Pro. */
     private function assertPro(?ServiceIdentity $identity): void
     {
         if (($identity?->plan ?? 'free') !== 'pro') {

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\PersonalAccessToken;
 
 /**
- * Вся бизнес-логика auth (TICKET-003). Контроллеры только вызывают и отдают Resource.
+ * Вся бизнес-логика auth. Контроллеры только вызывают и отдают Resource.
  */
 final class AuthService
 {

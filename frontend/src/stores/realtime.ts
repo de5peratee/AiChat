@@ -5,7 +5,7 @@ import { storedToken } from '@/api/client';
 import { useChatStore } from '@/stores/chat';
 
 /**
- * Realtime-подписки (TICKET-018/020): события Reverb → Pinia.
+ * Realtime-подписки: события Reverb → Pinia.
  * Реконнект — Echo сам; после разрыва ChatView делает ресинк (см. README §Reconnect).
  */
 export const useRealtimeStore = defineStore('realtime', () => {

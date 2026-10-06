@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Авторизация приватных WebSocket-каналов для Reverb (TICKET-018).
+ * Авторизация приватных WebSocket-каналов для Reverb.
  * Проверка доступа — через chat-service/world-service (кэш 30с, fail-closed),
  * ответ — pusher-формат подписи (клиент Reverb/Pusher).
  */

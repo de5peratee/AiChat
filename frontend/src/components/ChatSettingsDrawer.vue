@@ -33,7 +33,7 @@ watch(
     title.value = props.chat.title;
     provider.value = props.chat.provider ?? '';
     const context = (props.chat as Chat & { settings?: { context?: Record<string, unknown> } }).settings?.context ?? {};
-    recentLimit.value = Number(context.recent_limit ?? store.current?.context_estimate ? recentLimit.value : recentLimit.value);
+    recentLimit.value = Number(context.recent_limit ?? 15);
     summaryEnabled.value = context.summary_enabled !== false;
     loreEnabled.value = context.lore_enabled !== false;
     pinsEnabled.value = context.pins_enabled !== false;

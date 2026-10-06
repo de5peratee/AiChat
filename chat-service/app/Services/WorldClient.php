@@ -105,13 +105,13 @@ final class WorldClient
         }
     }
 
-    /** Скрытие мира по жалобам (TICKET-023). */
+    /** Скрытие мира по жалобам. */
     public function setWorldHidden(int $worldId, bool $hidden): bool
     {
         return $this->postOk("/api/v1/internal/worlds/{$worldId}/hidden", ['hidden' => $hidden], "world:{$worldId}");
     }
 
-    /** Скрытие персоны по жалобам (TICKET-023). */
+    /** Скрытие персоны по жалобам. */
     public function setPersonaHidden(int $personaId, bool $hidden): bool
     {
         return $this->postOk("/api/v1/internal/personas/{$personaId}/hidden", ['hidden' => $hidden], "persona:{$personaId}");

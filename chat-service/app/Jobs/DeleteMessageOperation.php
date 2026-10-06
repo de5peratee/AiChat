@@ -17,7 +17,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Асинхронное удаление сообщения (TICKET-028): supersede последующих + soft-delete,
+ * Асинхронное удаление сообщения: supersede последующих + soft-delete,
  * статус наблюдаем через message_operations.
  */
 final class DeleteMessageOperation implements ShouldQueue

@@ -135,7 +135,7 @@ export const useUiStore = defineStore('ui', () => {
     toasts.value = toasts.value.filter((t) => t.id !== id);
   }
 
-  /** NSFW-gate (TICKET-023): после подтверждения автоматически повторяем действие. */
+  /** NSFW-gate: после подтверждения автоматически повторяем действие. */
   function openAgeGate(retry: () => Promise<void>): void {
     ageGateRetry = retry;
     ageGateOpen.value = true;

@@ -25,7 +25,7 @@ final class MessagePolicy
         return $this->isParticipant($identity, $message->chat);
     }
 
-    /** Хук модерации: pre-check перед постановкой генерации (TICKET-023). */
+    /** Хук модерации: pre-check перед постановкой генерации. */
     public function send(?ServiceIdentity $identity, Chat $chat): bool
     {
         return $this->isParticipant($identity, $chat);

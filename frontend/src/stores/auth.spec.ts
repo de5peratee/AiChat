@@ -75,7 +75,7 @@ describe('auth store: обновление профиля (PATCH /me)', () => {
   });
 });
 
-describe('auth store: entitlements (TICKET-032)', () => {
+describe('auth store: entitlements', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     vi.clearAllMocks();

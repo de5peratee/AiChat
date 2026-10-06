@@ -7,7 +7,7 @@ namespace App\Exceptions;
 use Illuminate\Http\JsonResponse;
 use RuntimeException;
 
-/** NSFW-мир без подтверждённого возраста (TICKET-023). */
+/** NSFW-мир без подтверждённого возраста. */
 final class AgeConfirmationRequiredException extends RuntimeException
 {
     public function __construct()

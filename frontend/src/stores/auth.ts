@@ -53,7 +53,7 @@ export const useAuthStore = defineStore('auth', () => {
     if (token.value) storeSession(token.value, data.data.user);
   }
 
-  /** Матрица прав плана (TICKET-032): источник — auth-service. */
+  /** Матрица прав плана: источник — auth-service. */
   async function loadEntitlements(): Promise<void> {
     const { data } = await api.get<{ data: Entitlements }>('/me/entitlements');
     entitlements.value = data.data;

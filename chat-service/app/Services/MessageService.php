@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Отправка/правка/оценка сообщений (TICKET-011).
+ * Отправка/правка/оценка сообщений.
  * Идемпотентность — UNIQUE(client_message_id) + firstOrCreate.
  */
 final class MessageService
@@ -39,7 +39,7 @@ final class MessageService
             return ['message' => $existing, 'created' => false];
         }
 
-        // Pre-check модерации: block — 422 без записи сообщения и без job'а (TICKET-023)
+        // Pre-check модерации: block — 422 без записи сообщения и без job'а
         $verdict = $this->moderation->check($data['content']);
         if ($verdict['action'] === 'block') {
             $this->moderation->record((int) $chat->id, null, $verdict);

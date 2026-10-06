@@ -8,7 +8,7 @@ use App\Models\Message;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
-/** Клиент кредитов ai-orchestrator (TICKET-023): списание 1/сообщение, не блокирует чат. */
+/** Клиент кредитов ai-orchestrator: списание 1/сообщение, не блокирует чат. */
 final class CreditsClient
 {
     public function spendMessage(int $userId, Message $message): void

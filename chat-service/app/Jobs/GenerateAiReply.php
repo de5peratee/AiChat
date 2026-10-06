@@ -25,7 +25,7 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Главный job генерации ответа (TICKET-015):
+ * Главный job генерации ответа:
  * контекст → стрим LLM → чанки в StreamChannel + broadcast → сохранение ассистента →
  * триггеры DetectLocation (016) и SummarizeChat (017).
  *
@@ -227,7 +227,7 @@ final class GenerateAiReply implements ShouldQueue
     }
 
     /**
-     * Провайдер чата (TICKET-027): если выбранный в бекофисе выключили —
+     * Провайдер чата: если выбранный в бекофисе выключили —
      * сбрасываем на дефолт (ai-orchestrator сам подставит дефолт при null).
      */
     private function resolveProvider(Chat $chat): ?string

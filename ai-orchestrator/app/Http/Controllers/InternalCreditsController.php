@@ -8,7 +8,7 @@ use App\Services\CreditsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** Внутренние кредиты (TICKET-023): вызов из chat-service при отправке сообщения. */
+/** Внутренние кредиты: вызов из chat-service при отправке сообщения. */
 final class InternalCreditsController extends Controller
 {
     public function __construct(private readonly CreditsService $credits) {}

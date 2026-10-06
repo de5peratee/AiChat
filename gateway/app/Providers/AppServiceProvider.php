@@ -16,7 +16,7 @@ final class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // TICKET-002/038: общий API-лимит. Аутентифицированный пользователь делает много
+        // общий API-лимит. Аутентифицированный пользователь делает много
         // фоновых запросов (стриминг, polling операций, realtime-обновления), поэтому лимит
         // щедрый (300/мин); анонимный IP — 60/мин. Честный 429 с Retry-After.
         RateLimiter::for('api', function (Request $request): Limit {

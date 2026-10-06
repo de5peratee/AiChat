@@ -7,7 +7,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * LLM-провайдер реестра (TICKET-025). Токен шифруется cast'ом `encrypted`
+ * LLM-провайдер реестра. Токен шифруется cast'ом `encrypted`
  * (ключом ai-orchestrator) и никогда не покидает сервис в открытом виде.
  *
  * @property int $id

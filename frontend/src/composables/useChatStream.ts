@@ -12,7 +12,7 @@ export interface StreamHandle {
 }
 
 /**
- * SSE-чтение через fetch+ReadableStream (TICKET-020): EventSource не умеет
+ * SSE-чтение через fetch+ReadableStream: EventSource не умеет
  * Authorization-заголовок, а токен в URL не кладём (не течёт в историю/логи).
  * При обрыве — onError, стор добирает состояние polling'ом.
  */

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Llm;
 
 /**
- * Парсер JSON-ответа локационного классификатора (TICKET-016/014).
+ * Парсер JSON-ответа локационного классификатора.
  * Ответ модели — недоверенный ввод: неизвестный id → null + reason, без исключений.
  */
 final class LocationClassifierParser

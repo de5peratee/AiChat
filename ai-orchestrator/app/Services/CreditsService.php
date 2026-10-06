@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Кредиты (TICKET-023): стартовый баланс из конфига, списание в транзакции
+ * Кредиты: стартовый баланс из конфига, списание в транзакции
  * с блокировкой строки (SELECT ... FOR UPDATE), журнал с balance_after.
  * При нехватке — не блокируем (MVP), пишем лог overdraft_mvp (TODO v2-block).
  */

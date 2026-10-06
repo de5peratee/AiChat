@@ -1,22 +1,22 @@
-# Шаблон новой строфы compose для нового микросервиса (TICKET-001).
+# Шаблон новой строфы compose для нового микросервиса .
 # Скопируй блок целиком в infra/docker-compose.yml, замени <service> и <port>.
 # Правило: новый сервис за час копипастом, а не за неделю правками в 5 местах.
 #
-#  my-service:
-#    build: { context: ../my-service, dockerfile: ../infra/php/Dockerfile }
-#    container_name: ai-chat-my-service
-#    restart: unless-stopped
-#    expose: ["8000"]                       # наружу НЕ торчит; ходим через gateway
-#    ports: ["${MY_SERVICE_PORT:-8086}:8000"] # только если нужен прямой доступ в dev
-#    env_file: [../my-service/.env]
-#    depends_on:
-#      postgres: { condition: service_healthy }
-#      redis: { condition: service_healthy }
-#    healthcheck:
-#      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
-#      interval: 10s
-#      timeout: 3s
-#      retries: 10
-#    networks: [app]
+# my-service:
+# build: { context: ../my-service, dockerfile: ../infra/php/Dockerfile }
+# container_name: ai-chat-my-service
+# restart: unless-stopped
+# expose: ["8000"] # наружу НЕ торчит; ходим через gateway
+# ports: ["${MY_SERVICE_PORT:-8086}:8000"] # только если нужен прямой доступ в dev
+# env_file: [../my-service/.env]
+# depends_on:
+# postgres: { condition: service_healthy }
+# redis: { condition: service_healthy }
+# healthcheck:
+# test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+# interval: 10s
+# timeout: 3s
+# retries: 10
+# networks: [app]
 #
 # Плюс: строка в Makefile (shell-my-service) + .env.example в папке сервиса.

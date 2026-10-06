@@ -9,7 +9,7 @@ use App\Services\UsageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** Дневной лимит Free (обе стороны) — для честного счётчика в UI (TICKET-020/023). */
+/** Дневной лимит Free (обе стороны) — для честного счётчика в UI. */
 final class UsageController extends Controller
 {
     public function __construct(private readonly UsageService $usage) {}

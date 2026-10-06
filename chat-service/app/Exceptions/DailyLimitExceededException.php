@@ -7,7 +7,7 @@ namespace App\Exceptions;
 use Illuminate\Http\JsonResponse;
 use RuntimeException;
 
-/** Честный 429 при исчерпании дневного лимита Free — ДО генерации (TICKET-023). */
+/** Честный 429 при исчерпании дневного лимита Free — ДО генерации. */
 final class DailyLimitExceededException extends RuntimeException
 {
     public function __construct(public readonly int $retryAfter)

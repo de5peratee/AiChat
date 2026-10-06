@@ -37,7 +37,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 };
 
 /**
- * Голосовой ввод (TICKET-036): Web Speech API, ru-RU, interim-текст.
+ * Голосовой ввод: Web Speech API, ru-RU, interim-текст.
  * Не поддерживается (Firefox/Safari без флага) — supported=false, кнопка не активна.
  */
 export function useVoiceInput(onText: (transcript: string, final: boolean) => void) {

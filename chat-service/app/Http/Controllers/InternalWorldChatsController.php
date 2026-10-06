@@ -7,7 +7,7 @@ namespace App\Http\Controllers;
 use App\Models\Chat;
 use Illuminate\Http\JsonResponse;
 
-/** Internal: чаты мира для guard'а удаления мира (TICKET-034). */
+/** Internal: чаты мира для guard'а удаления мира. */
 final class InternalWorldChatsController extends Controller
 {
     public function count(int $world): JsonResponse

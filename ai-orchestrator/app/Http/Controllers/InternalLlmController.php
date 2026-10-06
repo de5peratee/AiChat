@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 /**
- * Единый интерфейс к LLM для сервисов монорепо (TICKET-014).
+ * Единый интерфейс к LLM для сервисов монорепо.
  * Все ручки защищены X-Internal-Token, каждый вызов логируется в ai_requests
  * (это делает LlmService — job'ы «не знают», какой провайдер под капотом).
  */

@@ -10,7 +10,7 @@ use App\Exceptions\DailyLimitExceededException;
 use App\Models\Chat;
 
 /**
- * Ворота перед созданием чата/отправкой сообщения (TICKET-023):
+ * Ворота перед созданием чата/отправкой сообщения:
  * NSFW-возраст и дневной лимит — дешёвый отказ до любой дорогой работы.
  */
 final class SendGateService

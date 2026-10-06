@@ -23,7 +23,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Управление диалогом (TICKET-013): regenerate, auto-rename, pin/archive,
+ * Управление диалогом: regenerate, auto-rename, pin/archive,
  * поиск, export/import, fork-from-message.
  */
 final class ChatManageController extends Controller

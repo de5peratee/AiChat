@@ -7,7 +7,7 @@ namespace App\Services;
 use App\Models\Message;
 
 /**
- * Дневной лимит Free-плана (TICKET-023): считаются ОБЕ стороны (как SpicyChat),
+ * Дневной лимит Free-плана: считаются ОБЕ стороны (как SpicyChat),
  * проверка ДО генерации — честный 429 с Retry-After, без обрыва ответа mid-sentence.
  */
 final class UsageService

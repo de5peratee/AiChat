@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
-/** Жалобы на контент + админ-модерация (TICKET-023). */
+/** Жалобы на контент + админ-модерация. */
 final class ReportController extends Controller
 {
     public function __construct(private readonly ReportService $reports) {}

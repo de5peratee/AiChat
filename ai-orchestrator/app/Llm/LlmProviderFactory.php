@@ -8,7 +8,7 @@ use App\Models\LlmProvider as LlmProviderRecord;
 use InvalidArgumentException;
 
 /**
- * Выбор провайдера: сначала рантайм-реестр (TICKET-025), если он пуст — env AI_PROVIDER (TICKET-014).
+ * Выбор провайдера: сначала рантайм-реестр, если он пуст — env AI_PROVIDER.
  * Новый драйвер = класс + строка в DRIVERS фабрики, job'ы и сервисы не меняются.
  */
 final class LlmProviderFactory

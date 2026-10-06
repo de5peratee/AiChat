@@ -11,7 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
-/** Статус асинхронных операций чата (TICKET-028): polling-фолбэк к WS-событию. */
+/** Статус асинхронных операций чата: polling-фолбэк к WS-событию. */
 final class ChatOperationController extends Controller
 {
     public function index(Request $request, Chat $chat): JsonResponse

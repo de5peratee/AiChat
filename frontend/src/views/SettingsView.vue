@@ -68,7 +68,7 @@ function tabFromQuery(): SectionId {
 
 const active = ref<SectionId>(tabFromQuery());
 
-// Туториал (TICKET-041) открывает нужный раздел через ?tab=...
+// Туториал открывает нужный раздел через ?tab=...
 watch(
   () => route.query.tab,
   () => {

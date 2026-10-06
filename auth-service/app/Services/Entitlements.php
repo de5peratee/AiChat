@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-/** Матрица прав пользователя по плану (TICKET-031). */
+/** Матрица прав пользователя по плану. */
 final class Entitlements
 {
     /** @return array<string, mixed> */

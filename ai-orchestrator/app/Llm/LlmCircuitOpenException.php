@@ -6,7 +6,7 @@ namespace App\Llm;
 
 use RuntimeException;
 
-/** Circuit-breaker открыт: провайдер лежит, не долбим API (TICKET-014). */
+/** Circuit-breaker открыт: провайдер лежит, не долбим API. */
 final class LlmCircuitOpenException extends RuntimeException
 {
     public function __construct()
