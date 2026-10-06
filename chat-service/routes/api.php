@@ -9,6 +9,7 @@ use App\Http\Controllers\ChatMemoryController;
 use App\Http\Controllers\ChatOperationController;
 use App\Http\Controllers\ChatShareController;
 use App\Http\Controllers\InternalChatController;
+use App\Http\Controllers\InternalProviderResetController;
 use App\Http\Controllers\InternalUserCacheController;
 use App\Http\Controllers\InternalWorldCacheController;
 use App\Http\Controllers\InternalWorldChatsController;
@@ -28,6 +29,7 @@ Route::prefix('v1')->group(function (): void {
         Route::delete('/worlds/{world}/cache', [InternalWorldCacheController::class, 'forget']);
         Route::get('/worlds/{world}/chats-count', [InternalWorldChatsController::class, 'count']);
         Route::delete('/worlds/{world}/chats', [InternalWorldChatsController::class, 'destroy']);
+        Route::post('/providers/reset', [InternalProviderResetController::class, 'reset']);
     });
 
     // Публичная read-only лента диалога — без авторизации

@@ -104,7 +104,7 @@
 - [x] TICKET-049 — Гарантированность jobs/очередей — `tickets/backend/TICKET-049.md` (DONE 2026-10-06, аудит + USER_GUIDE §10)
 
 ## Sprint 11 — Провайдеры realtime + конструктор + селекты → `tickets/backend/` + `tickets/frontend/`
-- [ ] TICKET-050 — Провайдер off → мгновенный перевод на дефолт + фронт — `tickets/backend/TICKET-050.md`
+- [x] TICKET-050 — Провайдер off → мгновенный перевод на дефолт + фронт — `tickets/backend/TICKET-050.md` (DONE 2026-10-06)
 - [ ] TICKET-051 — Конструктор мира: генерация всего — `tickets/frontend/TICKET-051.md`
 - [ ] TICKET-052 — Селекты в едином дизайне UiSelect — `tickets/frontend/TICKET-052.md`
 

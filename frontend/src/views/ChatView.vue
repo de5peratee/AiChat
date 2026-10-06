@@ -222,6 +222,15 @@ async function togglePinChat(): Promise<void> {
         </div>
 
         <div
+          v-if="chat.current?.provider_reset"
+          class="flex items-start gap-2 border-b border-amber-400/40 bg-amber-400/10 px-4 py-2 text-sm"
+          role="status"
+        >
+          <span class="flex-1">Провайдер отключён — переключили на базовый. История сохранена.</span>
+          <button class="text-xs text-accent" @click="chat.current && (chat.current.provider_reset = false)">Понятно</button>
+        </div>
+
+        <div
           v-if="showWelcomeBack"
           class="flex items-start gap-2 border-b border-accent/30 bg-accent/10 px-4 py-2 text-sm"
           role="status"

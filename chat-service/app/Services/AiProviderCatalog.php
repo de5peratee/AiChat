@@ -11,17 +11,20 @@ use Throwable;
 
 /**
  * Каталог доступных LLM-провайдеров: читается из ai-orchestrator
- * и кешируется 60 c. Выключенный в бекофисе провайдер здесь отсутствует,
+ * и кешируется 30 c для быстрого подхвата выключения в бекофисе.
+ * Выключенный провайдер здесь отсутствует,
  * поэтому выбор пользователя автоматически сбрасывается на дефолтный.
  */
 final class AiProviderCatalog
 {
     private const CACHE_KEY = 'ai:providers';
 
+    private const CACHE_TTL = 30;
+
     /** @return array<int, array<string, mixed>> */
     public function catalog(): array
     {
-        return Cache::remember(self::CACHE_KEY, 60, function (): array {
+        return Cache::remember(self::CACHE_KEY, self::CACHE_TTL, function (): array {
             try {
                 $response = Http::withHeaders(['X-Internal-Token' => (string) config('services.internal_secret')])
                     ->timeout(3)

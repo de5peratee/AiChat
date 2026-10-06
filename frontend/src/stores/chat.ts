@@ -139,8 +139,15 @@ export const useChatStore = defineStore('chat', () => {
     stopStream();
     messagesError.value = false;
     try {
-      const { data } = await api.get<{ data: Chat }>(`/chats/${id}`);
+      const [{ data }] = await Promise.all([
+        api.get<{ data: Chat }>(`/chats/${id}`),
+        loadProviders(),
+      ]);
       current.value = data.data;
+      if (data.data.provider_reset) {
+        const effective = data.data.provider ?? providers.value.find((p) => p.is_default)?.slug ?? 'базовый';
+        ui.toast(`Провайдер отключён — переключили на ${effective}`, 'error');
+      }
     } catch (error) {
       messagesError.value = true;
       messagesErrorMessage.value = apiErrorMessage(error);

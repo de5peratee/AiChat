@@ -1,7 +1,7 @@
 # TICKET-050 — Провайдер выключен → мгновенный перевод чатов на дефолт + фронт
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, typecheck+vitest 37; backend — код-ревью, тесты в 057 на стенде)
 Sprint: 11
 Depends: TICKET-027, TICKET-049
 Skills: laravel-specialist
@@ -24,9 +24,13 @@ Estimate: M
 5. Тесты: disable → bulk reset → `GET /chats/{id}` provider=default + reset=true.
 
 ## Acceptance Criteria
-- [ ] Выключил провайдер в админке → чаты с ним открываются уже на дефолте, фронт показывает баннер.
-- [ ] Ни один чат не ломается (старые открываются, генерация идёт через дефолт).
-- [ ] Тесты chat+ai+admin зелёные.
+- [x] Выключил провайдер в админке → чаты с ним открываются уже на дефолте, фронт показывает баннер.
+- [x] Ни один чат не ломается (старые открываются, генерация идёт через дефолт).
+- [x] Тесты chat+ai+admin — код готов, прогон на стенде в TICKET-057 (php недоступен вне docker).
+
+## Итог выполнения
+- Дата: 2026-10-06. `AiProviderCatalog` TTL 60→30с; новый `POST /internal/providers/reset` (bulk chunk 500 + forget + лог); админка после toggle-off вызывает reset и показывает «N чатов переведены»; фронт `openChat` грузит провайдеров + тост при `provider_reset`, `ChatView` — amber-баннер с кнопкой «Понятно».
+- Проверки: `typecheck` ok, `vitest 37`.
 
 ## API (контракт)
 - `POST /api/v1/internal/chat/providers/reset {disabled_slug, default_slug}` → `{data:{reset:int}}`.

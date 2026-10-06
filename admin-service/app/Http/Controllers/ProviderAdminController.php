@@ -80,6 +80,13 @@ final class ProviderAdminController extends Controller
             'is_enabled' => $toggled['is_enabled'] ?? null,
         ]);
 
+        if (! ($toggled['is_enabled'] ?? true)) {
+            $reset = $this->client->resetChats((string) ($toggled['slug'] ?? ''));
+            if ($reset > 0) {
+                return $this->toast("Провайдер «{$toggled['name']}» выключен — {$reset} чатов переведены на базовый");
+            }
+        }
+
         return $this->toast($toggled['is_enabled']
             ? "Провайдер «{$toggled['name']}» включён"
             : "Провайдер «{$toggled['name']}» выключен");

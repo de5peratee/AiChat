@@ -60,6 +60,25 @@ final class ProviderAdminClient
         $this->data($this->request()->post($this->url('/api/v1/internal/admin/providers/cache/clear')));
     }
 
+    public function resetChats(string $disabledSlug, ?string $defaultSlug = null): int
+    {
+        try {
+            $response = Http::withHeaders(['X-Internal-Token' => (string) config('services.internal_secret')])
+                ->timeout(10)
+                ->acceptJson()
+                ->post(
+                    rtrim((string) config('services.chat_url'), '/').'/api/v1/internal/providers/reset',
+                    ['disabled_slug' => $disabledSlug, 'default_slug' => $defaultSlug]
+                );
+            if ($response->successful()) {
+                return (int) $response->json('data.reset', 0);
+            }
+        } catch (Throwable) {
+        }
+
+        return 0;
+    }
+
     private function request(int $timeout = 5): PendingRequest
     {
         return Http::withHeaders(['X-Internal-Token' => (string) config('services.internal_secret')])
