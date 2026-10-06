@@ -95,7 +95,7 @@ function swipe(direction: -1 | 1): void {
         <ThinkingIndicator
           v-if="streamingText === ''"
           size="sm"
-          :label="message.status === 'partial' ? 'продолжаю…' : 'перегенерирую…'"
+          :label="message.status === 'partial' ? 'продолжаю…' : 'записываю…'"
         />
         <StreamingMarkdown v-else-if="streamingText !== undefined && streamingText !== null" :text="streamingText" />
         <MarkdownContent v-else :content="content" />
