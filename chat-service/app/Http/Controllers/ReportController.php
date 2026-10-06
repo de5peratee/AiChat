@@ -109,7 +109,9 @@ final class ReportController extends Controller
 
     private function requireAdmin(Request $request): void
     {
-        if ($request->header('X-User-Is-Admin') !== '1') {
+        /** @var ServiceIdentity|null $identity */
+        $identity = $request->attributes->get('identity');
+        if ($identity === null || ! $identity->isAdmin) {
             abort(403);
         }
     }

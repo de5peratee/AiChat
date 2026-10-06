@@ -149,7 +149,7 @@
 - [x] TICKET-072 — Повтор при ошибке и анимированная генерация — `tickets/frontend/TICKET-072.md` (DONE 2026-10-06, vitest 42)
 
 ## Sprint 21 — Production hardening: критические дефекты → `tickets/backend/` + `tickets/ai-engineer/` + `tickets/devops/`
-- [ ] TICKET-073 — Админ-доступ по identity (не по заголовку) — `tickets/backend/TICKET-073.md`
+- [x] TICKET-073 — Админ-доступ по identity (не по заголовку) — `tickets/backend/TICKET-073.md`
 - [x] TICKET-074 — admin: сброс пароля хэшируется — `tickets/backend/TICKET-074.md`
 - [x] TICKET-075 — world: IDOR preview + скрытые сущности в шаринге — `tickets/backend/TICKET-075.md`
 - [x] TICKET-076 — Медиа: расширение из MIME — `tickets/backend/TICKET-076.md`

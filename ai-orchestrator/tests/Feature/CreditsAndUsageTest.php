@@ -53,8 +53,13 @@ final class CreditsAndUsageTest extends TestCase
 
     public function test_admin_usage_requires_admin(): void
     {
+        $internal = ['X-Internal-Token' => 'test-internal-secret'];
+
+        // Без внутреннего токена — в обход gateway не пройти.
         $this->getJson('/api/v1/admin/usage')->assertForbidden();
-        $this->withHeaders(['X-User-Is-Admin' => '0'])->getJson('/api/v1/admin/usage')->assertForbidden();
+
+        // С токеном, но без админ-флага — 403.
+        $this->withHeaders($internal + ['X-User-Is-Admin' => '0'])->getJson('/api/v1/admin/usage')->assertForbidden();
     }
 
     public function test_admin_usage_aggregates_days_purposes_and_top_users(): void
@@ -64,7 +69,10 @@ final class CreditsAndUsageTest extends TestCase
         CreditsLedger::create(['user_id' => 2, 'delta' => -3, 'reason' => 'message', 'balance_after' => 997, 'created_at' => now()]);
         CreditsLedger::create(['user_id' => 1, 'delta' => -1, 'reason' => 'message', 'balance_after' => 999, 'created_at' => now()]);
 
-        $response = $this->withHeaders(['X-User-Is-Admin' => '1'])->getJson('/api/v1/admin/usage');
+        $response = $this->withHeaders([
+            'X-Internal-Token' => 'test-internal-secret',
+            'X-User-Is-Admin' => '1',
+        ])->getJson('/api/v1/admin/usage');
 
         $response->assertOk()
             ->assertJsonPath('data.top_users.0.user_id', 2)

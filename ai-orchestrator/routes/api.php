@@ -38,6 +38,7 @@ Route::prefix('v1')->group(function (): void {
         });
     });
 
-    // Админ-аналитика (X-User-Is-Admin проверяет контроллер; auth — на gateway)
-    Route::get('/admin/usage', [AdminUsageController::class, 'usage']);
+    // Админ-аналитика: X-User-Is-Admin выставляет gateway; internal.token не даёт
+    // обратиться напрямую в обход gateway (TICKET-073).
+    Route::get('/admin/usage', [AdminUsageController::class, 'usage'])->middleware('internal.token');
 });

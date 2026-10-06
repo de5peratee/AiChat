@@ -112,7 +112,7 @@ services:
     container_name: ai-chat-auth
     restart: unless-stopped
     expose: ["8000"]
-    ports: ["${AUTH_PORT:-8081}:8000"]
+    ports: ["127.0.0.1:${AUTH_PORT:-8081}:8000"]
     env_file: [../auth-service/.env]
     volumes: [../auth-service:/var/www/html]
     depends_on:
@@ -130,7 +130,7 @@ services:
     container_name: ai-chat-world
     restart: unless-stopped
     expose: ["8000"]
-    ports: ["${WORLD_PORT:-8082}:8000"]
+    ports: ["127.0.0.1:${WORLD_PORT:-8082}:8000"]
     env_file: [../world-service/.env]
     volumes: [../world-service:/var/www/html]
     depends_on:
@@ -148,7 +148,7 @@ services:
     container_name: ai-chat-chat
     restart: unless-stopped
     expose: ["8000"]
-    ports: ["${CHAT_PORT:-8083}:8000"]
+    ports: ["127.0.0.1:${CHAT_PORT:-8083}:8000"]
     env_file: [../chat-service/.env]
     volumes: [../chat-service:/var/www/html]
     depends_on:
@@ -166,7 +166,7 @@ services:
     container_name: ai-chat-ai
     restart: unless-stopped
     expose: ["8000"]
-    ports: ["${AI_PORT:-8084}:8000"]
+    ports: ["127.0.0.1:${AI_PORT:-8084}:8000"]
     env_file: [../ai-orchestrator/.env]
     volumes: [../ai-orchestrator:/var/www/html]
     depends_on:
@@ -184,7 +184,7 @@ services:
     container_name: ai-chat-realtime
     restart: unless-stopped
     # 8000 — /health (artisan serve), 8085 — сам Reverb WS-сервер (TICKET-018)
-    ports: ["${REVERB_HEALTH_PORT:-8095}:8000", "${REVERB_PORT:-8085}:8085"]
+    ports: ["127.0.0.1:${REVERB_HEALTH_PORT:-8095}:8000", "${REVERB_PORT:-8085}:8085"]
     env_file: [../realtime-service/.env]
     volumes: [../realtime-service:/var/www/html]
     command: sh -c "composer install --no-interaction --prefer-dist && (php artisan serve --host=0.0.0.0 --port=8000 &) && php artisan reverb:start --host=0.0.0.0 --port=8085"
@@ -203,7 +203,7 @@ services:
     container_name: ai-chat-admin
     restart: unless-stopped
     expose: ["8000"]
-    ports: ["${ADMIN_PORT:-8086}:8000"]
+    ports: ["127.0.0.1:${ADMIN_PORT:-8086}:8000"]
     env_file: [../admin-service/.env]
     volumes: [../admin-service:/var/www/html]
     depends_on:

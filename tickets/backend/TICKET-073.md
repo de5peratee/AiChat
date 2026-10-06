@@ -1,7 +1,7 @@
 # TICKET-073 — Админ-доступ по identity, не по подделываемому заголовку
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, chat/ai tests green, compose ок)
 Sprint: 21
 Depends: —
 Skills: clean-code, laravel-specialist
@@ -39,3 +39,10 @@ docker compose exec ai-orchestrator php artisan test
 
 ## Risk
 Низкий: логика доступа уже централизована в gateway; меняется источник правды внутри сервиса.
+
+## Итог выполнения
+- Дата: 2026-10-06.
+- chat `ReportController`/`ModerationAdminController` проверяют `ServiceIdentity::isAdmin` (не сырой заголовок).
+- ai-orchestrator `/admin/usage` переведён под `internal.token` (в обход gateway не пройти); тесты обновлены.
+- `infra/docker-compose.yml`: auth/world/chat/ai/admin привязаны к `127.0.0.1` (наружу — gateway, фронт, Reverb).
+- Проверки: chat `ModerationAndReportsTest` 11 passed, ai 46 passed, `docker compose config -q` ok.

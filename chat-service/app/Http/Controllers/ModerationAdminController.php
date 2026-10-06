@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Auth\ServiceIdentity;
 use App\Models\Moderation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,7 +14,9 @@ final class ModerationAdminController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        if ($request->header('X-User-Is-Admin') !== '1') {
+        /** @var ServiceIdentity|null $identity */
+        $identity = $request->attributes->get('identity');
+        if ($identity === null || ! $identity->isAdmin) {
             abort(403);
         }
         $validated = $request->validate([
