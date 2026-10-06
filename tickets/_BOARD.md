@@ -184,7 +184,7 @@
 
 ## Sprint 28 — Observability & infra → `tickets/devops/` + `tickets/release-qa/`
 - [x] TICKET-093 — CI/CD pipeline — `tickets/devops/TICKET-093.md`
-- [ ] TICKET-094 — логи, schedule, пустые catch — `tickets/release-qa/TICKET-094.md`
+- [x] TICKET-094 — логи, schedule, пустые catch — `tickets/release-qa/TICKET-094.md`
 
 ## Sprint 29 — Cleanup → `tickets/release-qa/`
 - [ ] TICKET-095 — мёртвый код/зависимости/конфиги — `tickets/release-qa/TICKET-095.md`

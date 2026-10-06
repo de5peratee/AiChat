@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Liveness + неблокирующая проверка связности downstream (таймаут 2с).
@@ -27,8 +28,9 @@ final class HealthController extends Controller
             try {
                 $response = Http::timeout(2)->get($url);
                 $status[$name] = $response->ok() ? 'ok' : 'unreachable';
-            } catch (\Throwable) {
+            } catch (\Throwable $e) {
                 $status[$name] = 'unreachable';
+                Log::debug('gateway.health_unreachable', ['service' => $name, 'error' => $e->getMessage()]);
             }
         }
 

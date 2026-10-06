@@ -26,11 +26,16 @@ final class InternalProviderResetController extends Controller
 
         $reset = 0;
         Chat::whereNotNull('settings')
-            ->chunkById(500, function ($chats) use ($disabled, &$reset): void {
+            ->chunkById(500, function ($chats) use ($disabled, $default, &$reset): void {
                 foreach ($chats as $chat) {
                     $settings = is_array($chat->settings) ? $chat->settings : [];
                     if (($settings['provider'] ?? null) === $disabled) {
-                        unset($settings['provider']);
+                        // Выключенный провайдер переводим на актуальный дефолт (TICKET-050).
+                        if ($default !== null && $default !== '') {
+                            $settings['provider'] = $default;
+                        } else {
+                            unset($settings['provider']);
+                        }
                         $chat->settings = $settings;
                         $chat->save();
                         $reset++;

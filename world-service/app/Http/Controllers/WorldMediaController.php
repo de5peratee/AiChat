@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -68,7 +69,8 @@ final class WorldMediaController extends Controller
             if (str_starts_with($url, 'http')) {
                 return $url;
             }
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            Log::debug('world.media_url_fallback', ['disk' => $disk, 'path' => $path, 'error' => $e->getMessage()]);
         }
 
         return rtrim((string) config('app.url', ''), '/').'/storage/'.$path;

@@ -37,7 +37,7 @@ parameters:
 			path: app/Http/Controllers/InternalProviderResetController.php
 
 		-
-			message: '#^Property App\\Models\\Chat\:\:\$settings \(string\|null\) does not accept array\.$#'
+			message: '#^Property App\\Models\\Chat\:\:\$settings \(string\|null\) does not accept array\<string, mixed\>\.$#'
 			identifier: assign.propertyType
 			count: 1
 			path: app/Http/Controllers/InternalProviderResetController.php

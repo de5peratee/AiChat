@@ -191,6 +191,23 @@ final class ProviderSelectionTest extends TestCase
             ->assertJsonValidationErrors('provider');
     }
 
+    public function test_internal_provider_reset_moves_chats_to_default(): void
+    {
+        $this->fakeSources($this->catalog());
+        $chat = $this->chat(['provider' => 'disabled-provider']);
+
+        $this->withHeaders(['X-Internal-Token' => 'test-internal-secret'])
+            ->postJson('/api/v1/internal/providers/reset', [
+                'disabled_slug' => 'disabled-provider',
+                'default_slug' => 'fake',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.reset', 1)
+            ->assertJsonPath('data.default', 'fake');
+
+        $this->assertSame('fake', $chat->fresh()->settings['provider']);
+    }
+
     public function test_catalog_falls_back_to_empty_when_ai_service_unavailable(): void
     {
         Http::fake(['*' => Http::response('down', 500)]);

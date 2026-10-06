@@ -1,7 +1,7 @@
 # TICKET-094 — Наблюдаемость: структурированные логи и schedule
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, schedule + логи + provider reset; тесты/analyse зелёные)
 Sprint: 28
 Depends: TICKET-079
 Skills: laravel-specialist
@@ -30,3 +30,11 @@ Estimate: S
 
 ## Risk
 Низкий.
+
+## Итог выполнения
+- Дата: 2026-10-06.
+- chat: `Schedule::command('horizon:snapshot')->everyFiveMinutes()` (метрики Horizon).
+- `InternalProviderResetController` применяет `default_slug` (переводит чаты на дефолт) + тест.
+- Пустые `catch` заменены логированием: auth/world media URL fallback, gateway `/health/deep`.
+- gateway request_id в лог-контексте уже добавлен в TICKET-079.
+- Проверки: chat 102/auth 31/gateway 27/world 88 passed, `composer analyse` 4/4 OK, pint PASS.
