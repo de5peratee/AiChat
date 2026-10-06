@@ -1,10 +1,9 @@
-<script setup lang="ts">
-import { computed } from 'vue';
+<script lang="ts">
 import MarkdownIt from 'markdown-it';
 import DOMPurify from 'dompurify';
 
-const props = defineProps<{ content: string }>();
-
+// Синглтоны уровня модуля: MarkdownIt и DOMPurify-hook создаются один раз на приложение,
+// а не на каждый экземпляр компонента (иначе число глобальных hook'ов растёт O(n)).
 const md = new MarkdownIt({ html: false, linkify: true, breaks: true });
 
 DOMPurify.addHook('afterSanitizeAttributes', (node) => {
@@ -13,6 +12,12 @@ DOMPurify.addHook('afterSanitizeAttributes', (node) => {
     node.setAttribute('rel', 'noopener noreferrer');
   }
 });
+</script>
+
+<script setup lang="ts">
+import { computed } from 'vue';
+
+const props = defineProps<{ content: string }>();
 
 const rendered = computed(() => DOMPurify.sanitize(md.render(props.content), { ADD_ATTR: ['target', 'rel'] }));
 </script>

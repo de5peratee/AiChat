@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Brain, Sparkles, X } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import type { MemoryPin } from '@/api/types';
 
 const props = defineProps<{
@@ -21,6 +21,11 @@ const emit = defineEmits<{
 const newPin = ref('');
 const summaryDraft = ref(props.summary ?? '');
 const editingSummary = ref(false);
+
+// Саммари подгружается асинхронно после открытия — синхронизируем черновик, если не редактируем.
+watch(() => props.summary, (value) => {
+  if (!editingSummary.value) summaryDraft.value = value ?? '';
+});
 
 function addPin(): void {
   if (props.pins.length >= pinsLimit()) return;

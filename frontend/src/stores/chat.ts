@@ -102,11 +102,15 @@ export const useChatStore = defineStore('chat', () => {
     }
   }
 
-  /** Настройки чата: название, провайдер, модель, стратегия контекста. */
+  /** Настройки чата: название, провайдер, модель, стратегия контекста, параметры генерации. */
   async function updateChatSettings(payload: {
     title?: string;
     provider?: string | null;
     model?: string | null;
+    prompt_template_id?: number | null;
+    temperature?: number;
+    top_p?: number;
+    max_tokens?: number;
     context?: Record<string, unknown>;
   }): Promise<void> {
     if (!current.value) return;
@@ -610,6 +614,11 @@ export const useChatStore = defineStore('chat', () => {
     }
   }
 
+  /** Обновление саммари из realtime-события (без прямого ковыряния state). */
+  function setSummary(text: string): void {
+    summary.value = text;
+  }
+
   function patchMessage(updated: ChatMessage): void {
     const index = messages.value.findIndex((m) => m.id === updated.id);
     if (index !== -1) messages.value[index] = updated;
@@ -621,7 +630,7 @@ export const useChatStore = defineStore('chat', () => {
     loadChats, searchChats, openChat, loadMessages, sendMessage, retrySend, stopGeneration, regenerate, editMessage, rateMessage, unrateMessage, deleteMessage, forkMessage,
     loadVariants, selectVariant, displayedVariant, exportChat, importChat, shareChat,
     moveToLocation, loadLocationHistory, loadPins, addPin, deletePin, loadSummary, updateSummary,
-    applyRealtimeCompletion, applyLocationChange, stopStream, finishStream, togglePin, deleteChat,
+    applyRealtimeCompletion, applyLocationChange, setSummary, stopStream, finishStream, togglePin, deleteChat,
     operations, activeOperations, failedOperations, applyOperationUpdate, retryOperation, clearOperationTimers,
     retryChats, loadMoreChats, retryMessages, loadProviders, updateChatSettings, createChat,
   };

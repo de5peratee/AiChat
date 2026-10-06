@@ -16,9 +16,9 @@ import { useChatStore } from '@/stores/chat';
 import { useWorldsStore } from '@/stores/worlds';
 import { useRealtimeStore } from '@/stores/realtime';
 import { useUiStore } from '@/stores/ui';
-import { api, apiErrorMessage } from '@/api/client';
+import { apiErrorMessage } from '@/api/client';
 import { friendlyGenerationError } from '@/lib/llmErrors';
-import type { Chat, ChatMessage as ChatMessageType, MessageVariant } from '@/api/types';
+import type { ChatMessage as ChatMessageType, MessageVariant } from '@/api/types';
 
 const route = useRoute();
 const router = useRouter();
@@ -157,11 +157,9 @@ async function ensureVariants(message: ChatMessageType): Promise<void> {
 async function updateChat(payload: Record<string, unknown>): Promise<void> {
   if (!chat.current) return;
   try {
-    const { data } = await api.patch<{ data: Chat }>(`/chats/${chat.current.id}`, payload);
-    chat.current = data.data;
-    ui.toast('Настройки применены.', 'success');
-  } catch (error) {
-    ui.toast(apiErrorMessage(error), 'error');
+    await chat.updateChatSettings(payload as Parameters<typeof chat.updateChatSettings>[0]);
+  } catch {
+    // store уже показал ошибку
   }
 }
 

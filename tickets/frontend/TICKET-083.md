@@ -1,7 +1,7 @@
 # TICKET-083 — frontend: жизненный цикл realtime, владение состоянием, singleton markdown
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, typecheck/lint/42 теста зелёные)
 Sprint: 22
 Depends: —
 Skills: clean-code
@@ -33,3 +33,14 @@ Estimate: M
 
 ## Risk
 Низкий.
+
+## Итог выполнения
+- Дата: 2026-10-06.
+- `MarkdownContent`: `MarkdownIt` и DOMPurify-hook — синглтоны уровня модуля (не O(n) хуков).
+- `realtime`: смена чата делает `leave` старого канала и `unbind` прежнего resync; `setSummary` вместо
+  прямого ковыряния state; `disconnect()` вызывается при выходе (dynamic import из `auth.clear`).
+- `auth.clear()` сбрасывает `entitlements`/`loading` и закрывает realtime.
+- `RightPanel`/`MemoryDrawer` синхронизируют локальные поля через `watch`.
+- `ChatView.updateChat` делегирует в `chat.updateChatSettings` (единый путь + обновление списка).
+- Проверки: `npm run typecheck && npm run lint && npm test` (42 passed).
+- Follow-up: полный сброс chat/worlds-сторов при logout (data-bleed между сессиями) — см. TICKET-095.

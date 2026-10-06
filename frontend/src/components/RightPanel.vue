@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import UiSelect from '@/components/UiSelect.vue';
 import { ArrowRight, Brain, Trees } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import type { Chat, Location, LocationEvent, Persona, PromptTemplate, World } from '@/api/types';
 
 const props = defineProps<{
@@ -33,6 +33,14 @@ const templateOptions = computed(() => [
     label: `${template.name}${template.is_system ? ' · системный' : ''}`,
   })),
 ]);
+
+// Панель переиспользуется при переходе между чатами — синхронизируем локальные поля с чатом.
+watch(() => props.chat, (chat) => {
+  selectedTemplate.value = (chat?.prompt_snapshot?.source?.template_id as number) ?? null;
+  temperature.value = Number(chat?.prompt_snapshot?.params?.temperature ?? 0.8);
+  topP.value = Number(chat?.prompt_snapshot?.params?.top_p ?? 1);
+  maxTokens.value = Number(chat?.prompt_snapshot?.params?.max_tokens ?? 1024);
+});
 
 function onTemplateSelect(value: string): void {
   selectedTemplate.value = value ? Number(value) : null;

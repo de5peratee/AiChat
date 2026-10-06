@@ -106,7 +106,11 @@ export const useAuthStore = defineStore('auth', () => {
     token.value = null;
     user.value = null;
     personas.value = [];
+    entitlements.value = null;
+    loading.value = false;
     clearSession();
+    // Закрываем realtime-соединение предыдущего пользователя (dynamic import — без циклической зависимости).
+    void import('@/stores/realtime').then(({ useRealtimeStore }) => useRealtimeStore().disconnect());
   }
 
   return {

@@ -12,17 +12,26 @@ export const useRealtimeStore = defineStore('realtime', () => {
   const connected = ref(false);
   let echo: EchoClient | null = null;
   let channel: ReturnType<EchoClient['private']> | null = null;
+  let resync: (() => void) | null = null;
+
+  type PusherConnection = {
+    bind: (event: string, cb: () => void) => void;
+    unbind: (event: string, cb: () => void) => void;
+  };
+
+  function connection(): PusherConnection | null {
+    return echo ? (echo.connector.pusher.connection as unknown as PusherConnection) : null;
+  }
 
   function connect(): void {
     if (echo) return;
     const token = storedToken();
     if (!token) return;
     echo = createEcho(token);
-    const pusher = echo.connector.pusher as { connection: { bind: (event: string, cb: () => void) => void } };
-    pusher.connection.bind('connected', () => {
+    connection()?.bind('connected', () => {
       connected.value = true;
     });
-    pusher.connection.bind('disconnected', () => {
+    connection()?.bind('disconnected', () => {
       connected.value = false;
     });
   }
@@ -31,6 +40,16 @@ export const useRealtimeStore = defineStore('realtime', () => {
     connect();
     if (!echo) return;
     const chat = useChatStore();
+
+    // Смена чата: снимаем прежнюю подписку и хендлер ресинка, иначе они накапливаются.
+    if (channel) {
+      echo.leave(channel.name);
+      channel = null;
+    }
+    if (resync) {
+      connection()?.unbind('connected', resync);
+      resync = null;
+    }
 
     channel = echo.private(`chat.${chatId}`);
     channel
@@ -42,13 +61,14 @@ export const useRealtimeStore = defineStore('realtime', () => {
         void chat.loadLocationHistory();
       })
       .listen('.chat.summarized', (payload: { summary: string }) => {
-        chat.summary = payload.summary;
+        chat.setSummary(payload.summary);
       })
       .listen('.message.operation.updated', (payload: import('@/api/types').MessageOperation) => {
         chat.applyOperationUpdate(payload);
       });
 
-    echo.connector.pusher.connection.bind('connected', onResync);
+    resync = onResync;
+    connection()?.bind('connected', resync);
   }
 
   function unsubscribe(): void {
@@ -56,6 +76,10 @@ export const useRealtimeStore = defineStore('realtime', () => {
       echo.leave(channel.name);
     }
     channel = null;
+    if (resync) {
+      connection()?.unbind('connected', resync);
+    }
+    resync = null;
   }
 
   function disconnect(): void {
