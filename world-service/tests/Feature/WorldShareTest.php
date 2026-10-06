@@ -79,6 +79,28 @@ final class WorldShareTest extends TestCase
         $this->assertStringNotContainsString('owner_id', $json);
     }
 
+    public function test_hidden_world_share_returns_404(): void
+    {
+        $world = World::factory()->public()->create(['is_hidden' => true]);
+        $share = WorldShare::factory()->for($world)->create();
+
+        $this->getJson("/api/v1/s/{$share->share_token}")->assertNotFound();
+    }
+
+    public function test_hidden_persona_absent_from_public_share(): void
+    {
+        $world = World::factory()->public()->create(['owner_id' => 2]);
+        $visible = Persona::factory()->for($world)->create(['is_hidden' => false]);
+        $hidden = Persona::factory()->for($world)->create(['is_hidden' => true]);
+        $share = WorldShare::factory()->for($world)->create();
+
+        $response = $this->getJson("/api/v1/s/{$share->share_token}")->assertOk();
+        $ids = array_map(static fn (array $p): int => (int) $p['id'], (array) $response->json('data.personas'));
+
+        $this->assertContains($visible->id, $ids);
+        $this->assertNotContains($hidden->id, $ids);
+    }
+
     public function test_expired_share_returns_410(): void
     {
         $world = World::factory()->public()->create();

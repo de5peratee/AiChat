@@ -16,6 +16,7 @@ use App\Models\World;
 use App\Services\PromptPreviewService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 final class PromptTemplateController extends Controller
@@ -95,6 +96,7 @@ final class PromptTemplateController extends Controller
 
         $data = $request->validated();
         $world = World::findOrFail($data['world_id']);
+        Gate::forUser($identity)->authorize('view', $world);
 
         $persona = null;
         if (! empty($data['persona_id'])) {
@@ -102,6 +104,7 @@ final class PromptTemplateController extends Controller
             if ($persona->world_id !== $world->id) {
                 throw ValidationException::withMessages(['persona_id' => ['Персона из другого мира.']]);
             }
+            Gate::forUser($identity)->authorize('view', $persona);
         }
 
         $location = null;

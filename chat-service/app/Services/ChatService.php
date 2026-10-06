@@ -90,12 +90,10 @@ final class ChatService
             || array_key_exists('top_p', $data)
             || array_key_exists('max_tokens', $data);
 
-        if (array_key_exists('provider', $data)) {
-            $data = $this->applyProvider($chat, $data);
-        }
-
-        if (array_key_exists('context', $data)) {
-            $data = $this->applyContext($chat, $data);
+        if (array_key_exists('settings', $data)
+            || array_key_exists('provider', $data)
+            || array_key_exists('context', $data)) {
+            $data = $this->mergeSettings($chat, $data);
         }
 
         $chat->fill(collect($data)->only(['title', 'settings', 'prompt_template_id', 'is_pinned', 'is_archived'])->all());
@@ -116,60 +114,59 @@ final class ChatService
     }
 
     /**
-     * Настройки контекста хранятся в chat.settings.context:
-     * частичное обновление слоёв/лимитов, null — сброс к дефолтам.
+     * settings — единственный источник: provider (валидируется + Pro) и context (слои/лимиты).
+     * Произвольные ключи отбрасываются (защита от mass-assignment). Значения можно прислать
+     * как top-level (provider/context), так и внутри settings.
      *
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
-    private function applyContext(Chat $chat, array $data): array
+    private function mergeSettings(Chat $chat, array $data): array
     {
-        $settings = (array) ($chat->settings ?? []);
-        $context = $data['context'];
-
-        if ($context === null || $context === []) {
-            unset($settings['context']);
-        } else {
-            $settings['context'] = array_merge((array) ($settings['context'] ?? []), $context);
+        $raw = [];
+        if (array_key_exists('settings', $data)) {
+            $raw = is_array($data['settings']) ? $data['settings'] : [];
+            unset($data['settings']);
         }
 
-        $data['settings'] = $settings;
+        $settings = (array) ($chat->settings ?? []);
+
+        if (array_key_exists('provider', $data) || array_key_exists('provider', $raw)) {
+            $provider = array_key_exists('provider', $data) ? $data['provider'] : $raw['provider'];
+
+            if ($provider !== null && ! $this->providers->isEnabled($provider)) {
+                throw ValidationException::withMessages(['provider' => ['Провайдер недоступен.']]);
+            }
+
+            if ($provider !== null
+                && ! $this->entitlements->allowsAllProviders((int) $chat->user_id)
+                && $provider !== $this->providers->defaultSlug()) {
+                throw ValidationException::withMessages(['provider' => ['Смена провайдера доступна на Pro.']]);
+            }
+
+            if ($provider === null) {
+                unset($settings['provider']);
+            } else {
+                $settings['provider'] = (string) $provider;
+            }
+        }
+        unset($data['provider']);
+
+        if (array_key_exists('context', $data) || array_key_exists('context', $raw)) {
+            $context = array_key_exists('context', $data) ? $data['context'] : $raw['context'];
+
+            if ($context === null || $context === []) {
+                unset($settings['context']);
+            } else {
+                $context = array_intersect_key((array) $context, (array) config('context'));
+                if ($context !== []) {
+                    $settings['context'] = array_merge((array) ($settings['context'] ?? []), $context);
+                }
+            }
+        }
         unset($data['context']);
 
-        return $data;
-    }
-
-    /**
-     * Выбор провайдера хранится в chat.settings.provider.
-     * Недоступный (выключенный/неизвестный) провайдер не принимается — 422.
-     *
-     * @param  array<string, mixed>  $data
-     * @return array<string, mixed>
-     */
-    private function applyProvider(Chat $chat, array $data): array
-    {
-        $provider = $data['provider'];
-
-        if ($provider !== null && ! $this->providers->isEnabled($provider)) {
-            throw ValidationException::withMessages(['provider' => ['Провайдер недоступен.']]);
-        }
-
-        if ($provider !== null
-            && ! $this->entitlements->allowsAllProviders((int) $chat->user_id)
-            && $provider !== $this->providers->defaultSlug()) {
-            throw ValidationException::withMessages(['provider' => ['Смена провайдера доступна на Pro.']]);
-        }
-
-        $settings = (array) ($chat->settings ?? []);
-
-        if ($provider === null) {
-            unset($settings['provider']);
-        } else {
-            $settings['provider'] = $provider;
-        }
-
         $data['settings'] = $settings;
-        unset($data['provider']);
 
         return $data;
     }

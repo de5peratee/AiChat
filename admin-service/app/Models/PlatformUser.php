@@ -26,7 +26,7 @@ final class PlatformUser extends Model
 
     protected function casts(): array
     {
-        return ['age_confirmed' => 'boolean', 'is_admin' => 'boolean', 'created_at' => 'immutable_datetime'];
+        return ['age_confirmed' => 'boolean', 'is_admin' => 'boolean', 'created_at' => 'immutable_datetime', 'password' => 'hashed'];
     }
 
     /** @return HasMany<UserPersonaRecord, $this> */

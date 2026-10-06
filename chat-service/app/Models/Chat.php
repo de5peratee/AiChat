@@ -41,6 +41,32 @@ final class Chat extends Model
         return array_merge($defaults, array_intersect_key($overrides, $defaults));
     }
 
+    /**
+     * Оставляет только известные ключи settings (provider/context) — для внешних данных (импорт),
+     * чтобы произвольный JSON не превращался в mass-assignment.
+     *
+     * @param  array<string, mixed>|null  $raw
+     * @return array<string, mixed>
+     */
+    public static function sanitizeSettings(?array $raw): array
+    {
+        $raw ??= [];
+        $clean = [];
+
+        if (array_key_exists('provider', $raw)) {
+            $clean['provider'] = $raw['provider'] === null ? null : (string) $raw['provider'];
+        }
+
+        if (isset($raw['context']) && is_array($raw['context'])) {
+            $context = array_intersect_key($raw['context'], (array) config('context'));
+            if ($context !== []) {
+                $clean['context'] = $context;
+            }
+        }
+
+        return $clean;
+    }
+
     protected function casts(): array
     {
         return [

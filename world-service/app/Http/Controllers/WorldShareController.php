@@ -57,15 +57,18 @@ final class WorldShareController extends Controller
     public function show(string $token): JsonResponse
     {
         $share = WorldShare::where('share_token', $token)->with('world')->first();
-        if ($share === null) {
+        if ($share === null || $share->world === null) {
             abort(404);
         }
         if ($share->isExpired()) {
             abort(410, 'Ссылка истекла.');
         }
+        if ($share->world->is_hidden) {
+            abort(404);
+        }
 
         $world = $share->world->load([
-            'personas' => fn ($q) => $q->latest('id'),
+            'personas' => fn ($q) => $q->where('is_hidden', false)->latest('id'),
             'locations' => fn ($q) => $q->orderBy('sort_order')->orderBy('id'),
         ]);
 

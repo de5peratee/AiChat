@@ -162,6 +162,35 @@ final class ProviderSelectionTest extends TestCase
             ->assertJsonPath('data.provider_reset', false);
     }
 
+    public function test_arbitrary_settings_keys_are_ignored(): void
+    {
+        $this->fakeSources($this->catalog());
+        $chat = $this->chat(['provider' => 'openrouter']);
+
+        $this->withHeaders(['X-User-Id' => '2'])
+            ->patchJson("/api/v1/chats/{$chat->id}", [
+                'settings' => ['evil' => 'x', 'context' => ['max_context_tokens' => 5000, 'bogus' => 1]],
+            ])
+            ->assertOk();
+
+        $settings = $chat->fresh()->settings;
+        $this->assertArrayNotHasKey('evil', $settings);
+        $this->assertSame(5000, $settings['context']['max_context_tokens']);
+        $this->assertArrayNotHasKey('bogus', $settings['context']);
+        $this->assertSame('openrouter', $settings['provider']);
+    }
+
+    public function test_provider_inside_settings_is_still_validated(): void
+    {
+        $this->fakeSources($this->catalog());
+        $chat = $this->chat();
+
+        $this->withHeaders(['X-User-Id' => '2'])
+            ->patchJson("/api/v1/chats/{$chat->id}", ['settings' => ['provider' => 'removed']])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('provider');
+    }
+
     public function test_catalog_falls_back_to_empty_when_ai_service_unavailable(): void
     {
         Http::fake(['*' => Http::response('down', 500)]);

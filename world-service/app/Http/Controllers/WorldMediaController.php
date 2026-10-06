@@ -56,7 +56,7 @@ final class WorldMediaController extends Controller
 
         /** @var UploadedFile $file */
         $file = $validated['file'];
-        $ext = $file->getClientOriginalExtension() ?: 'jpg';
+        $ext = $this->safeExtension($file);
         $path = sprintf('%s/%s.%s', $prefix, (string) Str::uuid(), $ext);
 
         $disk = (string) config('filesystems.default', 'local');
@@ -72,6 +72,13 @@ final class WorldMediaController extends Controller
         }
 
         return rtrim((string) config('app.url', ''), '/').'/storage/'.$path;
+    }
+
+    private function safeExtension(UploadedFile $file): string
+    {
+        $ext = strtolower((string) $file->guessExtension());
+
+        return in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true) ? $ext : 'jpg';
     }
 
     private function ensureBelongs(int $worldId, int $actualWorldId): void

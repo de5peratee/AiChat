@@ -215,7 +215,7 @@ final class ChatManageController extends Controller
                 'title' => (string) $payload['chat']['title'],
                 'prompt_snapshot' => (array) ($payload['chat']['prompt_snapshot'] ?? []),
                 'summary' => $payload['chat']['summary'] ?? null,
-                'settings' => $payload['chat']['settings'] ?? null,
+                'settings' => Chat::sanitizeSettings(is_array($payload['chat']['settings'] ?? null) ? $payload['chat']['settings'] : null),
                 'last_message_at' => now(),
             ]);
 

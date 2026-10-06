@@ -76,6 +76,14 @@ final class MessageService
             throw ValidationException::withMessages(['message' => ['Редактировать можно только свои сообщения.']]);
         }
 
+        // Модерация правит так же, как отправку: нельзя обойти pre-check редактированием.
+        $verdict = $this->moderation->check($data['content']);
+        if ($verdict['action'] === 'block') {
+            $this->moderation->record((int) $chat->id, (int) $message->id, $verdict);
+
+            throw ValidationException::withMessages(['content' => ['Сообщение отклонено модерацией.']]);
+        }
+
         // Старое и всё, что после него — superseded (ветка пересоздаётся)
         Message::forChat($chat->id)
             ->where('id', '>=', $message->id)
@@ -89,6 +97,10 @@ final class MessageService
             'status' => 'done',
             'parent_id' => $message->parent_id,
         ]);
+
+        if ($verdict['action'] === 'warn') {
+            $this->moderation->record((int) $chat->id, $new->id, $verdict);
+        }
 
         $chat->update(['last_message_at' => now()]);
         GenerateAiReply::dispatch($chat->id, $new->id);

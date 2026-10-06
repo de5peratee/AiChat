@@ -40,29 +40,35 @@ final class AuthIntrospect
     {
         $cacheKey = 'auth:token:'.hash('sha256', $token);
 
+        // Негативный результат кэшируем коротко (false-сентинел): невалидный токен/недоступный
+        // auth-service не должен бить исходящим вызовом на каждом запросе.
+        $cached = Cache::get($cacheKey);
+        if ($cached === false) {
+            return null;
+        }
+        if (is_array($cached)) {
+            return $cached;
+        }
+
         try {
-            return Cache::remember($cacheKey, 30, function () use ($token): ?array {
-                $response = Http::withHeaders([
-                    'Authorization' => 'Bearer '.$token,
-                    'X-Internal-Token' => (string) config('services.internal_secret'),
-                    'X-Request-Id' => (string) request()->header('X-Request-Id', ''),
-                ])->timeout(5)->get(config('services.auth_url').'/api/v1/internal/me');
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer '.$token,
+                'X-Internal-Token' => (string) config('services.internal_secret'),
+                'X-Request-Id' => (string) request()->header('X-Request-Id', ''),
+            ])->timeout(5)->get(config('services.auth_url').'/api/v1/internal/me');
 
-                if (! $response->successful()) {
-                    return null;
-                }
-
-                $user = $response->json('data.user');
-                if (! is_array($user) || ! isset($user['id'])) {
-                    return null;
-                }
-
-                return [
+            $user = $response->successful() ? $response->json('data.user') : null;
+            $resolved = is_array($user) && isset($user['id'])
+                ? [
                     'id' => (int) $user['id'],
                     'is_admin' => (bool) ($user['is_admin'] ?? false),
                     'plan' => (string) ($user['plan'] ?? 'free'),
-                ];
-            });
+                ]
+                : null;
+
+            Cache::put($cacheKey, $resolved ?? false, $resolved === null ? 3 : 30);
+
+            return $resolved;
         } catch (\Throwable $e) {
             Log::warning('gateway.introspect_failed', ['error' => $e->getMessage()]);
 

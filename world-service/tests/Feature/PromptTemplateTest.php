@@ -161,6 +161,28 @@ final class PromptTemplateTest extends TestCase
         )->assertNotFound();
     }
 
+    public function test_preview_foreign_private_world_forbidden(): void
+    {
+        $template = PromptTemplate::factory()->system()->create();
+        $foreign = World::factory()->create(['owner_id' => 5, 'visibility' => 'private']);
+
+        $this->withHeaders($this->asUser(2))->postJson(
+            "/api/v1/prompt-templates/{$template->id}/preview",
+            ['world_id' => $foreign->id]
+        )->assertForbidden();
+    }
+
+    public function test_preview_hidden_public_world_forbidden(): void
+    {
+        $template = PromptTemplate::factory()->system()->create();
+        $hidden = World::factory()->public()->create(['owner_id' => 5, 'is_hidden' => true]);
+
+        $this->withHeaders($this->asUser(2))->postJson(
+            "/api/v1/prompt-templates/{$template->id}/preview",
+            ['world_id' => $hidden->id]
+        )->assertForbidden();
+    }
+
     public function test_preview_persona_from_another_world_returns_422(): void
     {
         $template = PromptTemplate::factory()->system()->create();

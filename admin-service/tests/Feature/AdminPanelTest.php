@@ -302,6 +302,36 @@ final class AdminPanelTest extends TestCase
         }
     }
 
+    public function test_password_reset_stores_hash_not_plaintext(): void
+    {
+        $this->seed();
+        $admin = AdminUser::where('email', 'admin@demo.local')->firstOrFail();
+
+        $user = PlatformUser::query()->forceCreate([
+            'name' => 'Пароль Юзер', 'email' => 'pass+'.uniqid().'@demo.local', 'password' => 'x',
+            'plan' => 'free', 'age_confirmed' => false, 'is_admin' => false,
+        ]);
+
+        try {
+            $this->actingAs($admin, 'moonshine')
+                ->post("/admin-manage/users/{$user->getKey()}/password")
+                ->assertRedirect()
+                ->assertSessionHas('toast');
+
+            $message = (string) (session('toast')['message'] ?? '');
+            preg_match('/#\d+: (\S+) —/u', $message, $matches);
+            $plain = $matches[1] ?? '';
+
+            $hash = (string) PlatformUser::query()->whereKey($user->getKey())->value('password');
+
+            $this->assertNotEmpty($plain, 'Временный пароль должен быть показан в тосте.');
+            $this->assertNotSame($plain, $hash, 'Пароль не должен храниться в открытом виде.');
+            $this->assertTrue(Hash::check($plain, $hash), 'Сохранённый хэш должен соответствовать показанному паролю.');
+        } finally {
+            $user->delete();
+        }
+    }
+
     public function test_credits_topup_adds_balance_and_ledger(): void
     {
         $this->seed();

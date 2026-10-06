@@ -22,7 +22,7 @@ final class MediaController extends Controller
         /** @var UploadedFile $file */
         $file = $validated['file'];
         $user = $request->user();
-        $ext = $file->getClientOriginalExtension() ?: 'jpg';
+        $ext = $this->safeExtension($file);
         $kind = $validated['kind'] ?? 'avatar';
         $prefix = $kind === 'avatar' ? sprintf('avatars/%d', (int) $user->id) : sprintf('covers/%s/%d', $kind, (int) $user->id);
         $path = sprintf('%s/%s.%s', $prefix, (string) Str::uuid(), $ext);
@@ -33,6 +33,13 @@ final class MediaController extends Controller
         $url = $this->publicUrl($disk, $path);
 
         return response()->json(['data' => ['url' => $url, 'path' => $path]], 201);
+    }
+
+    private function safeExtension(UploadedFile $file): string
+    {
+        $ext = strtolower((string) $file->guessExtension());
+
+        return in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true) ? $ext : 'jpg';
     }
 
     private function publicUrl(string $disk, string $path): string

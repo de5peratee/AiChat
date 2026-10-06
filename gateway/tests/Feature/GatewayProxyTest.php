@@ -35,6 +35,18 @@ final class GatewayProxyTest extends TestCase
         $this->withToken('bad-token')->getJson('/api/v1/worlds')->assertUnauthorized();
     }
 
+    public function test_invalid_token_is_negatively_cached_between_requests(): void
+    {
+        Http::fake([
+            'http://auth-service:8000/api/v1/internal/me' => Http::response(['message' => 'Unauthenticated.'], 401),
+        ]);
+
+        $this->withToken('bad-token')->getJson('/api/v1/worlds')->assertUnauthorized();
+        $this->withToken('bad-token')->getJson('/api/v1/worlds')->assertUnauthorized();
+
+        Http::assertSentCount(1);
+    }
+
     public function test_public_register_proxies_without_introspect(): void
     {
         Http::fake([

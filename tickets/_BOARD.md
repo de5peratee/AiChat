@@ -148,6 +148,50 @@
 ## Sprint 20 — Отказоустойчивый и живой чат
 - [x] TICKET-072 — Повтор при ошибке и анимированная генерация — `tickets/frontend/TICKET-072.md` (DONE 2026-10-06, vitest 42)
 
+## Sprint 21 — Production hardening: критические дефекты → `tickets/backend/` + `tickets/ai-engineer/` + `tickets/devops/`
+- [ ] TICKET-073 — Админ-доступ по identity (не по заголовку) — `tickets/backend/TICKET-073.md`
+- [x] TICKET-074 — admin: сброс пароля хэшируется — `tickets/backend/TICKET-074.md`
+- [x] TICKET-075 — world: IDOR preview + скрытые сущности в шаринге — `tickets/backend/TICKET-075.md`
+- [x] TICKET-076 — Медиа: расширение из MIME — `tickets/backend/TICKET-076.md`
+- [x] TICKET-077 — chat: модерация edit + settings allowlist + лимит — `tickets/backend/TICKET-077.md`
+- [ ] TICKET-078 — ai: null-поля, overflow, SSRF — `tickets/ai-engineer/TICKET-078.md`
+- [x] TICKET-079 — gateway: request_id, негативный кэш, throttle — `tickets/devops/TICKET-079.md`
+
+## Sprint 22 — Architecture → `tickets/backend/` + `tickets/ai-engineer/` + `tickets/frontend/`
+- [ ] TICKET-080 — chat: ChatAuthorization + доменные исключения — `tickets/backend/TICKET-080.md`
+- [ ] TICKET-081 — ai: FormRequest+Service+Resource — `tickets/ai-engineer/TICKET-081.md`
+- [ ] TICKET-082 — world: декомпозиция + атомарный счётчик + slug — `tickets/backend/TICKET-082.md`
+- [ ] TICKET-083 — frontend: realtime lifecycle + состояние + markdown singleton — `tickets/frontend/TICKET-083.md`
+
+## Sprint 23 — Strict typing & static analysis → `tickets/devops/` + `tickets/frontend/`
+- [ ] TICKET-084 — Larastan + declare(strict_types) — `tickets/devops/TICKET-084.md`
+- [ ] TICKET-085 — frontend: строгие типы вместо кастов — `tickets/frontend/TICKET-085.md`
+
+## Sprint 24 — Tests → `tickets/release-qa/` + `tickets/frontend/`
+- [ ] TICKET-086 — тесты на закрытые дефекты — `tickets/release-qa/TICKET-086.md`
+- [ ] TICKET-087 — frontend: тесты SSE/realtime/markdown — `tickets/frontend/TICKET-087.md`
+
+## Sprint 25 — Database → `tickets/backend/`
+- [ ] TICKET-088 — индексы, partial-unique, constraints — `tickets/backend/TICKET-088.md`
+
+## Sprint 26 — Performance → `tickets/backend/`
+- [ ] TICKET-089 — admin: N+1 — `tickets/backend/TICKET-089.md`
+- [ ] TICKET-090 — world/chat: кэш каталога и внешние вызовы — `tickets/backend/TICKET-090.md`
+
+## Sprint 27 — Security & reliability → `tickets/backend/`
+- [ ] TICKET-091 — rate limiting + CORS — `tickets/backend/TICKET-091.md`
+- [ ] TICKET-092 — broadcasting config, таймауты LLM, идемпотентность — `tickets/backend/TICKET-092.md`
+
+## Sprint 28 — Observability & infra → `tickets/devops/` + `tickets/release-qa/`
+- [ ] TICKET-093 — CI/CD pipeline — `tickets/devops/TICKET-093.md`
+- [ ] TICKET-094 — логи, schedule, пустые catch — `tickets/release-qa/TICKET-094.md`
+
+## Sprint 29 — Cleanup → `tickets/release-qa/`
+- [ ] TICKET-095 — мёртвый код/зависимости/конфиги — `tickets/release-qa/TICKET-095.md`
+
+## Sprint 30 — Documentation → `tickets/release-qa/`
+- [ ] TICKET-096 — AI_PROJECT_GUIDE.md — `tickets/release-qa/TICKET-096.md`
+
 ## Техдолг
 
 Реестр осознанно отложенного: `tickets/TECH_DEBT.md` (TD-001 — доменные статусы через backed-enum вместо мапперов).

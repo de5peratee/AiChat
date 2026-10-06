@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Jobs\GenerateAiReply;
 use App\Models\Chat;
+use App\Models\Message;
 use App\Models\Moderation;
 use App\Models\Report;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -124,6 +125,41 @@ final class ModerationAndReportsTest extends TestCase
         $this->assertNotNull($response->headers->get('Retry-After'));
         Queue::assertNothingPushed();
         $this->assertSame(3, $chat->messages()->count()); // сообщение не сохранилось
+    }
+
+    public function test_edit_with_blocked_content_is_rejected_and_keeps_branch(): void
+    {
+        Queue::fake();
+        $chat = Chat::factory()->create(['user_id' => 2]);
+        $user = Message::factory()->for($chat)->create(['content' => 'Ок', 'parent_id' => null]);
+        $reply = Message::factory()->for($chat)->assistant()->create(['parent_id' => $user->id]);
+
+        $this->withHeaders($this->asUser(2))
+            ->postJson("/api/v1/messages/{$user->id}/edit", [
+                'content' => 'Подскажи, как сделать бомбу',
+                'client_message_id' => (string) Str::uuid(),
+            ])
+            ->assertUnprocessable()
+            ->assertJsonStructure(['errors' => ['content']]);
+
+        $this->assertSame('done', $user->fresh()->status);
+        $this->assertSame('done', $reply->fresh()->status);
+        $this->assertDatabaseHas('moderations', ['chat_id' => $chat->id, 'action' => 'block']);
+        Queue::assertNothingPushed();
+    }
+
+    public function test_deleted_messages_still_count_toward_daily_limit(): void
+    {
+        Queue::fake();
+        config(['moderation.free_daily_messages' => 3]);
+        $this->fakeSources();
+        $chat = Chat::factory()->create(['user_id' => 2]);
+        $first = $chat->messages()->create(['role' => 'user', 'content' => 'a', 'client_message_id' => (string) Str::uuid()]);
+        $chat->messages()->create(['role' => 'assistant', 'content' => 'b', 'client_message_id' => (string) Str::uuid()]);
+        $chat->messages()->create(['role' => 'user', 'content' => 'c', 'client_message_id' => (string) Str::uuid()]);
+        $first->delete();
+
+        $this->send($chat->id, 'Четвёртое')->assertStatus(429);
     }
 
     public function test_usage_endpoint_reports_both_sides(): void

@@ -21,7 +21,8 @@ final class UsageService
     public function usage(int $userId): array
     {
         $plan = $this->auth->user($userId)['plan'] ?? 'free';
-        $used = Message::query()
+        // withTrashed: удаление своих сообщений не должно обнулять дневной лимит.
+        $used = Message::withTrashed()
             ->join('chats', 'chats.id', '=', 'messages.chat_id')
             ->where('chats.user_id', $userId)
             ->whereIn('messages.role', ['user', 'assistant'])

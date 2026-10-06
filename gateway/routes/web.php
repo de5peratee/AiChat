@@ -15,4 +15,4 @@ Route::get('/health', function () {
 // OpenAPI-документация (TICKET-002): UI на /docs, JSON-спека на /docs/api.json.
 Scramble::registerUiRoute('docs');
 
-Route::get('/health/deep', [HealthController::class, 'deep']);
+Route::get('/health/deep', [HealthController::class, 'deep'])->middleware('throttle:api');
