@@ -33,7 +33,7 @@ Route::prefix('v1')->group(function (): void {
     });
 
     // Публичная read-only лента диалога — без авторизации
-    Route::get('/shared/chats/{token}', [ChatShareController::class, 'show']);
+    Route::get('/shared/chats/{token}', [ChatShareController::class, 'show'])->middleware('throttle:60,1');
 
     // Чаты пользователя
     Route::get('/chats', [ChatController::class, 'index']);
@@ -41,7 +41,7 @@ Route::prefix('v1')->group(function (): void {
 
     // Статические сегменты — до {chat}, иначе model binding съест 'search'/'import'
     Route::get('/chats/search', [ChatManageController::class, 'search']);
-    Route::post('/chats/import', [ChatManageController::class, 'import']);
+    Route::post('/chats/import', [ChatManageController::class, 'import'])->middleware('throttle:10,1');
     Route::get('/chats/usage', [UsageController::class, 'show']);
 
     Route::get('/chats/{chat}', [ChatController::class, 'show']);
@@ -49,12 +49,12 @@ Route::prefix('v1')->group(function (): void {
     Route::delete('/chats/{chat}', [ChatController::class, 'destroy']);
 
     // Управление диалогом (TICKET-013)
-    Route::post('/chats/{chat}/rename-auto', [ChatManageController::class, 'renameAuto']);
+    Route::post('/chats/{chat}/rename-auto', [ChatManageController::class, 'renameAuto'])->middleware('throttle:20,1');
     Route::post('/chats/{chat}/pin', [ChatManageController::class, 'togglePin']);
     Route::post('/chats/{chat}/archive', [ChatManageController::class, 'toggleArchive']);
     Route::get('/chats/{chat}/export', [ChatManageController::class, 'export']);
-    Route::post('/messages/{message}/regenerate', [ChatManageController::class, 'regenerate']);
-    Route::post('/messages/{message}/fork', [ChatManageController::class, 'forkFromMessage']);
+    Route::post('/messages/{message}/regenerate', [ChatManageController::class, 'regenerate'])->middleware('throttle:20,1');
+    Route::post('/messages/{message}/fork', [ChatManageController::class, 'forkFromMessage'])->middleware('throttle:20,1');
 
     // Жалобы и админ-модерация (TICKET-023)
     Route::post('/reports', [ReportController::class, 'store']);

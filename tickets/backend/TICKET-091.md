@@ -1,7 +1,7 @@
 # TICKET-091 — Rate limiting и CORS для публичных ручек
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, тесты/analyse/pint зелёные)
 Sprint: 27
 Depends: —
 Skills: laravel-specialist
@@ -28,3 +28,10 @@ Estimate: S
 
 ## Risk
 Низкий.
+
+## Итог выполнения
+- Дата: 2026-10-06.
+- auth: `POST /register` throttle 10/мин; personas-группа 60/мин; internal batch 120/мин.
+- chat: `shared/chats/{token}` 60/мин; import 10/мин; rename-auto/regenerate/fork 20/мин.
+- auth-service: добавлен строгий `config/cors.php` (единая политика с gateway).
+- Проверки: auth 31/chat 102 passed, `composer analyse` 2/2 OK, pint PASS.

@@ -179,7 +179,7 @@
 - [ ] TICKET-090 — world/chat: кэш каталога и внешние вызовы — `tickets/backend/TICKET-090.md`
 
 ## Sprint 27 — Security & reliability → `tickets/backend/`
-- [ ] TICKET-091 — rate limiting + CORS — `tickets/backend/TICKET-091.md`
+- [x] TICKET-091 — rate limiting + CORS — `tickets/backend/TICKET-091.md`
 - [ ] TICKET-092 — broadcasting config, таймауты LLM, идемпотентность — `tickets/backend/TICKET-092.md`
 
 ## Sprint 28 — Observability & infra → `tickets/devops/` + `tickets/release-qa/`
