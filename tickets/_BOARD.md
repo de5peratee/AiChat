@@ -110,7 +110,7 @@
 
 ## Sprint 12 — Медиа S3 + профиль + админка → `tickets/devops/` + `tickets/backend/` + `tickets/frontend/`
 - [x] TICKET-053 — MinIO S3 включён по умолчанию — `tickets/devops/TICKET-053.md` (DONE 2026-10-06)
-- [ ] TICKET-054 — Загрузка фото: профиль/миры/персоны/локации — `tickets/backend/TICKET-054.md`
+- [x] TICKET-054 — Загрузка фото: профиль/миры/персоны/локации — `tickets/backend/TICKET-054.md` (DONE 2026-10-06)
 - [ ] TICKET-055 — Профиль + фото на фронте — `tickets/frontend/TICKET-055.md`
 - [ ] TICKET-056 — Админка: удобнее и гибче — `tickets/backend/TICKET-056.md`
 

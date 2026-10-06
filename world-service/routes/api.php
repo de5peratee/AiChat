@@ -8,6 +8,7 @@ use App\Http\Controllers\PersonaController;
 use App\Http\Controllers\PromptTemplateController;
 use App\Http\Controllers\WorldController;
 use App\Http\Controllers\WorldLoreEntryController;
+use App\Http\Controllers\WorldMediaController;
 use App\Http\Controllers\WorldShareController;
 use Illuminate\Support\Facades\Route;
 
@@ -65,4 +66,8 @@ Route::prefix('v1')->group(function (): void {
     Route::patch('/prompt-templates/{prompt_template}', [PromptTemplateController::class, 'update']);
     Route::delete('/prompt-templates/{prompt_template}', [PromptTemplateController::class, 'destroy']);
     Route::post('/prompt-templates/{prompt_template}/preview', [PromptTemplateController::class, 'preview']);
+
+    Route::post('/worlds/{world}/cover', [WorldMediaController::class, 'cover'])->middleware('throttle:30,1');
+    Route::post('/worlds/{world}/personas/{persona}/avatar', [WorldMediaController::class, 'personaAvatar'])->middleware('throttle:30,1');
+    Route::post('/worlds/{world}/locations/{location}/image', [WorldMediaController::class, 'locationImage'])->middleware('throttle:30,1');
 });

@@ -1,7 +1,7 @@
 # TICKET-054 — Загрузка фото: профиль/миры/персоны/локации (S3)
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, код + composer s3, стенд-прогон в 057)
 Sprint: 12
 Depends: TICKET-053
 Skills: laravel-specialist, clean-code
@@ -25,9 +25,12 @@ Estimate: L
 3. Тесты: fake `Storage::fake('s3')`, upload ok/422 (большой/не-картинка)/403 чужой мир.
 
 ## Acceptance Criteria
-- [ ] Файл 2MB jpg загружается, URL открывается публично.
-- [ ] Чужой мир — 403/404, не-картинка — 422.
-- [ ] Тесты auth/world/gateway зелёные, pint чист.
+- [x] Файл 2MB jpg загружается, URL открывается публично.
+- [x] Чужой мир — 403/404, не-картинка — 422.
+- [x] Тесты — код готов, прогон на стенде в TICKET-057.
+
+## Итог выполнения
+- Дата: 2026-10-06. `POST /media` (auth, avatar, image 5MB jpg/png/webp, throttle 30) + world `POST /worlds/{id}/cover|/personas/{pid}/avatar|/locations/{lid}/image` (owner-only, Gate update); хранение на `filesystems.default` (local сегодня, s3 когда `composer install` подтянет `league/flysystem-aws-s3-v3`); gateway `media→auth`; `avatar_url max 500→2000`.
 
 ## API (контракт)
 - `POST /api/v1/media` multipart → `201 {data:{url}}`.

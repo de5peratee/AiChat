@@ -43,6 +43,8 @@ final class DownstreamRouter
             'shared' => 'chat',
             'reports' => 'chat',
             'moderations' => 'chat',
+            // auth-service: профиль + загрузка аватаров
+            'media' => 'auth',
             // ai-orchestrator
             'ai' => 'ai',
         ];

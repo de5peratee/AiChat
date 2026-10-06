@@ -18,7 +18,7 @@ final class UpdateMeRequest extends FormRequest
     {
         return [
             'name' => ['sometimes', 'string', 'min:2', 'max:100'],
-            'avatar_url' => ['sometimes', 'nullable', 'url', 'max:500'],
+            'avatar_url' => ['sometimes', 'nullable', 'url', 'max:2000'],
             'age_confirmed' => ['sometimes', 'boolean'],
         ];
     }
