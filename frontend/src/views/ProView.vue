@@ -55,7 +55,7 @@ const comparison = computed(() => [
 ]);
 
 function upgrade(): void {
-  ui.toast('Оплата появится в следующем релизе — Pro уже можно включить вручную в админке.', 'info');
+  ui.toast('Онлайн-оплата скоро появится.', 'info');
 }
 </script>
 

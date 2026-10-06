@@ -66,7 +66,7 @@ onMounted(async () => {
 async function fork(): Promise<void> {
   try {
     const copy = await worlds.fork(worldId.value);
-    ui.toast('Копия создана — она приватная.', 'success');
+    ui.toast('Создана приватная копия.', 'success');
     await router.push({ name: 'world-detail', params: { id: copy.id } });
   } catch (error) {
     ui.toast(apiErrorMessage(error), 'error');
@@ -249,7 +249,7 @@ async function confirmRemove(): Promise<void> {
 
     <ModalDialog :open="deleteOpen" title="Удалить мир?" @close="deleteOpen = false">
       <p v-if="deleteChatsCount > 0" class="text-sm text-rose-400">
-        В мире {{ deleteChatsCount }} чатов — они будут удалены вместе с миром (soft delete).
+        В мире {{ deleteChatsCount }} чатов — они удалятся вместе с ним.
       </p>
       <p v-else class="text-sm text-muted">
         Мир будет удалён вместе с персонажами, локациями и лором.

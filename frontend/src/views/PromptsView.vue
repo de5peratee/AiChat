@@ -209,7 +209,7 @@ async function runPreview(): Promise<void> {
         <EmptyState
           v-if="!ownTemplates.length"
           title="Своих шаблонов нет"
-          description="Создайте шаблон или дублируйте системный — и подключайте его к чату."
+          description="Создайте шаблон или возьмите системный."
           :icon="Wand2"
         />
         <div v-for="template in ownTemplates" :key="template.id" class="card flex items-start gap-3 p-3">
@@ -258,7 +258,7 @@ async function runPreview(): Promise<void> {
         <div class="block text-sm">
           <span class="flex items-center gap-1.5">
             Системный промпт
-            <InfoHint text="Базовые инструкции для модели. Вставляйте плейсхолдеры кликом — они подставят данные мира и чата." />
+            <InfoHint text="Базовые инструкции для модели. Плейсхолдеры подставят данные мира и чата." />
           </span>
           <div class="mt-1.5 flex flex-wrap gap-1">
             <button

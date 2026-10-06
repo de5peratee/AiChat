@@ -110,7 +110,7 @@ async function saveProfile(): Promise<void> {
   saving.value = true;
   try {
     await auth.updateProfile({ name: trimmed });
-    ui.toast('Профиль сохранён', 'success');
+    ui.toast('Профиль обновлён', 'success');
   } catch (error) {
     ui.toast(apiErrorMessage(error), 'error');
   } finally {
@@ -127,7 +127,7 @@ async function addPersona(): Promise<void> {
     await auth.createPersona(newPersonaName.value.trim(), newPersonaDetails.value.trim());
     newPersonaName.value = '';
     newPersonaDetails.value = '';
-    ui.toast('Персона добавлена — она подставится в новые чаты.', 'success');
+    ui.toast('Персона добавлена.', 'success');
   } catch (error) {
     ui.toast(apiErrorMessage(error), 'error');
   }

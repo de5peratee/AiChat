@@ -166,7 +166,7 @@ function planLabel(): string {
               @retry="chat.retryChats()"
             />
 
-            <p v-else-if="!chat.chats.length" class="px-1 text-xs text-muted">Начните первый диалог — он появится здесь.</p>
+            <p v-else-if="!chat.chats.length" class="px-1 text-xs text-muted">Пока нет чатов.</p>
 
             <template v-else>
               <div v-if="pinnedChats.length" class="mb-1 space-y-0.5 rounded-xl bg-accent/5 p-1">
@@ -322,7 +322,7 @@ function planLabel(): string {
 
     <ModalDialog :open="newChatOpen" title="В каком мире начать?" @close="newChatOpen = false">
       <p v-if="!worlds.items.length" class="text-sm text-muted">
-        Сначала создайте мир — это займёт минуту.
+        Сначала создайте мир.
       </p>
       <div class="max-h-72 space-y-1 overflow-y-auto">
         <button

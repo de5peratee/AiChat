@@ -101,7 +101,7 @@ async function confirmDelete(): Promise<void> {
       <EmptyState
         v-else-if="!worlds.items.length"
         title="Здесь пока пусто"
-        description="Создайте первый мир — задайте жанр, лор и персонажа. Конструктор займёт минуту."
+        description="Создайте первый мир: жанр, лор, персонаж."
         :icon="Telescope"
       >
         <RouterLink to="/worlds/new" class="btn-primary"><Plus class="h-4 w-4" /> Создать мир</RouterLink>
@@ -125,7 +125,7 @@ async function confirmDelete(): Promise<void> {
 
     <ModalDialog :open="deleteTarget !== null" title="Удалить мир?" @close="deleteTarget = null">
       <p v-if="deleteChatsCount > 0" class="text-sm text-rose-400">
-        В мире {{ deleteChatsCount }} чатов — они будут удалены вместе с миром.
+        В мире {{ deleteChatsCount }} чатов — они удалятся вместе с ним.
       </p>
       <p v-else class="text-sm text-muted">Мир будет удалён вместе с персонажами, локациями и лором.</p>
       <div class="mt-4 flex justify-end gap-2">

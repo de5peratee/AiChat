@@ -136,7 +136,7 @@ async function updateChat(payload: Record<string, unknown>): Promise<void> {
   try {
     const { data } = await api.patch<{ data: Chat }>(`/chats/${chat.current.id}`, payload);
     chat.current = data.data;
-    ui.toast('Настройки ответа обновлены для следующих сообщений.', 'success');
+    ui.toast('Настройки применены.', 'success');
   } catch (error) {
     ui.toast(apiErrorMessage(error), 'error');
   }

@@ -129,7 +129,7 @@ async function generateLore(): Promise<void> {
     });
     draft.description = data.data.text;
     errors.description = undefined;
-    ui.toast('Лор сгенерирован — отредактируйте под себя.', 'success');
+    ui.toast('Лор сгенерирован.', 'success');
   } catch (error) {
     ui.toast(apiErrorMessage(error), 'error');
   } finally {
@@ -186,7 +186,7 @@ async function generateField(field: 'rules' | 'personality' | 'pitch' | 'greetin
       draft.loreContent = text;
       if (!draft.loreTitle) draft.loreTitle = 'Заметки мира';
     }
-    ui.toast('Сгенерировано — отредактируйте под себя.', 'success');
+    ui.toast('Сгенерировано.', 'success');
   } catch (error) {
     ui.toast(apiErrorMessage(error), 'error');
   } finally {
@@ -196,7 +196,7 @@ async function generateField(field: 'rules' | 'personality' | 'pitch' | 'greetin
 
 async function finish(): Promise<void> {
   if (tokenZone.value === 'over') {
-    ui.toast('Слишком жирная персона: память посыпется. Сократите definition до 1500 токенов.', 'error');
+    ui.toast('Сократите персону до 1500 токенов.', 'error');
     return;
   }
   saving.value = true;

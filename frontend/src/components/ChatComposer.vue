@@ -21,7 +21,7 @@ const voice = useVoiceInput((transcript, final) => {
 
 function toggleVoice(): void {
   if (!voice.supported.value) {
-    ui.toast('Голосовой ввод не поддерживается этим браузером (нужен Chrome/Edge).', 'info');
+    ui.toast('Голосовой ввод доступен в Chrome и Edge.', 'info');
     return;
   }
   if (!voice.listening.value) {

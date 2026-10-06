@@ -58,7 +58,7 @@ async function fork(): Promise<void> {
   }
   try {
     const { data } = await api.post<{ data: { id: number } }>(`/worlds/${world.value.id}/fork`);
-    ui.toast('Мир склонирован — он в вашей коллекции.', 'success');
+    ui.toast('Мир склонирован.', 'success');
     await router.push({ name: 'world-detail', params: { id: data.data.id } });
   } catch (error) {
     ui.toast(apiErrorMessage(error), 'error');
