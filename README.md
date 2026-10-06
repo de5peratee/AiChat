@@ -130,7 +130,7 @@ make test        # тесты auth-service
 make migrate     # миграции всех сервисов
 make seed        # демо-сиды auth
 make shell-auth  # шелл в auth-service
-docker compose -f infra/docker-compose.yml --profile media up -d minio  # S3 (нужен к Sprint 1)
+docker compose -f infra/docker-compose.yml up -d s3  # S3Mock (S3 API, бакет covers сам)
 ```
 
 ## Конфигурация
@@ -191,8 +191,10 @@ WebSocket (Reverb) рвётся — это нормально. После пер
 
 - Laravel 12 вместо 11 из спеки: ветка 11.x EOL, Composer блокирует её установку
   security-advisories (PKSA-*). API/очереди/Reverb-совместимы, PHP 8.3 соблюдён.
-- MinIO за профилем `media`: registry Docker Hub 05.10.2026 не отдаёт образ `minio/minio`;
-  аватары/обложки пока на локальном `public`-диске (`AVATAR_DISK`).
+- S3-хранилище — Adobe S3Mock (образ `adobe/s3mock`, тянется с Docker Hub; MinIO registry
+  не отдаёт образы): бакет `covers`, path-style, данные на volume `s3data`. Без S3 (или при
+  `FILESYSTEM_DISK=local`) загрузки идут на локальный `public`-диск — контракт `POST /media`
+  и URL не меняются.
 - Job'ы генерации — в chat-service (см. выше), а не в ai-orchestrator: сохраняет
   изоляцию БД и не требует кросс-сервисного шаринга классов job'ов.
 - WS end-to-end (коннект с токеном участника) — в TICKET-018: каналы/события готовы,

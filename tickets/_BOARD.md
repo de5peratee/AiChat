@@ -117,6 +117,10 @@
 ## Sprint 13 — Гарантия
 - [x] TICKET-057 — Финальная проверка всего функционала — `tickets/release-qa/TICKET-057.md` (DONE 2026-10-06, backend 326 + vitest 40 + smoke 72/72)
 
+## Sprint 14 — Загрузка аватара + S3 везде
+- [x] TICKET-058 — Загрузка аватара: boundary + автосохранение — `tickets/frontend/TICKET-058.md` (DONE 2026-10-06, vitest 40)
+- [x] TICKET-059 — S3 везде: S3Mock + сквозная проверка — `tickets/devops/TICKET-059.md` (DONE 2026-10-06, S3 E2E identical)
+
 ## Техдолг
 
 Реестр осознанно отложенного: `tickets/TECH_DEBT.md` (TD-001 — доменные статусы через backed-enum вместо мапперов).

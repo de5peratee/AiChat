@@ -18,7 +18,7 @@ final class WorldMediaController extends Controller
 {
     public function cover(Request $request, World $world): JsonResponse
     {
-        Gate::forUser($request->attributes->get('identity'))->authorize('update', $world);
+        $this->authorizeManage($request, $world);
         $url = $this->store($request, sprintf('covers/worlds/%d', $world->id));
         $world->cover_image_url = $url;
         $world->save();
@@ -28,7 +28,7 @@ final class WorldMediaController extends Controller
 
     public function personaAvatar(Request $request, World $world, Persona $persona): JsonResponse
     {
-        Gate::forUser($request->attributes->get('identity'))->authorize('update', $world);
+        $this->authorizeManage($request, $world);
         $this->ensureBelongs($world->id, (int) $persona->world_id);
         $url = $this->store($request, sprintf('covers/personas/%d', $persona->id));
         $persona->avatar_url = $url;
@@ -39,7 +39,7 @@ final class WorldMediaController extends Controller
 
     public function locationImage(Request $request, World $world, Location $location): JsonResponse
     {
-        Gate::forUser($request->attributes->get('identity'))->authorize('update', $world);
+        $this->authorizeManage($request, $world);
         $this->ensureBelongs($world->id, (int) $location->world_id);
         $url = $this->store($request, sprintf('covers/locations/%d', $location->id));
         $location->image_url = $url;
@@ -77,5 +77,13 @@ final class WorldMediaController extends Controller
     private function ensureBelongs(int $worldId, int $actualWorldId): void
     {
         abort_unless($worldId === $actualWorldId, 404);
+    }
+
+    private function authorizeManage(Request $request, World $world): void
+    {
+        $identity = $request->attributes->get('identity');
+        if ($identity === null || Gate::forUser($identity)->denies('manage', $world)) {
+            abort(403);
+        }
     }
 }
