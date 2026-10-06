@@ -1,0 +1,115 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PublicUserResource\:\:\$avatar_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PublicUserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PublicUserResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PublicUserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PublicUserResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PublicUserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PublicUserResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PublicUserResource.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$resource$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Http/Resources/PublicUserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserPersonaResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserPersonaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserPersonaResource\:\:\$details\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserPersonaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserPersonaResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserPersonaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserPersonaResource\:\:\$is_default\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserPersonaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserPersonaResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserPersonaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$age_confirmed\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$avatar_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$plan\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$resource$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php

@@ -1,0 +1,349 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\Relation\<\*, \*, \*\>\:\:active\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/ChatController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/ChatManageController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Chat\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/ChatManageController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/ChatMemoryController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/ChatOperationController.php
+
+		-
+			message: '#^Cannot unset offset ''provider'' on array\{\}\.$#'
+			identifier: unset.offset
+			count: 1
+			path: app/Http/Controllers/InternalProviderResetController.php
+
+		-
+			message: '#^Property App\\Models\\Chat\:\:\$settings \(string\|null\) does not accept array\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Http/Controllers/InternalProviderResetController.php
+
+		-
+			message: '#^Property App\\Models\\Message\:\:\$variants_count is not writable\.$#'
+			identifier: assign.propertyReadOnly
+			count: 1
+			path: app/Http/Controllers/MessageController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/ModerationAdminController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Moderation\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/ModerationAdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChatResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChatResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChatResource\:\:\$current_location\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChatResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChatResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChatResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChatResource\:\:\$is_archived\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChatResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChatResource\:\:\$is_pinned\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChatResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChatResource\:\:\$last_message_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChatResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChatResource\:\:\$messages\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChatResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChatResource\:\:\$persona_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChatResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChatResource\:\:\$persona_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChatResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChatResource\:\:\$prompt_snapshot\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChatResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChatResource\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChatResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChatResource\:\:\$wasRecentlyCreated\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChatResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChatResource\:\:\$world_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChatResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChatResource\:\:\$world_title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChatResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\ChatResource\:\:relationLoaded\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/ChatResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChatShareResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChatShareResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChatShareResource\:\:\$expires_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChatShareResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChatShareResource\:\:\$share_token\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/ChatShareResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LocationEventResource\:\:\$confidence\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LocationEventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LocationEventResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LocationEventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LocationEventResource\:\:\$from_location_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LocationEventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LocationEventResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LocationEventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LocationEventResource\:\:\$reason\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LocationEventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LocationEventResource\:\:\$to_location_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LocationEventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LocationEventResource\:\:\$trigger\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LocationEventResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MessageResource\:\:\$chat_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MessageResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MessageResource\:\:\$client_message_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MessageResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MessageResource\:\:\$content\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MessageResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MessageResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MessageResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MessageResource\:\:\$error\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MessageResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MessageResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MessageResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MessageResource\:\:\$model_used\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MessageResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MessageResource\:\:\$parent_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MessageResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MessageResource\:\:\$rating\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MessageResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MessageResource\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MessageResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MessageResource\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/MessageResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\MessageResource\:\:\$variant_index\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MessageResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SharedChatResource\:\:\$messages\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SharedChatResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SharedChatResource\:\:\$persona_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SharedChatResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SharedChatResource\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SharedChatResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SharedChatResource\:\:\$world_title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SharedChatResource.php
+
+		-
+			message: '#^Cannot unset offset ''provider'' on array\{\}\|array\{string\}\.$#'
+			identifier: unset.offset
+			count: 1
+			path: app/Jobs/GenerateAiReply.php
+
+		-
+			message: '#^Method App\\Jobs\\GenerateAiReply\:\:resolveProvider\(\) never returns string so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Jobs/GenerateAiReply.php
+
+		-
+			message: '#^Property App\\Models\\Chat\:\:\$settings \(string\|null\) does not accept list\<string\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Jobs/GenerateAiReply.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/ChatShare.php
+
+		-
+			message: '#^Cannot unset offset ''context'' on array\{\}\|array\{0\?\: string, provider\?\: string\}\.$#'
+			identifier: unset.offset
+			count: 1
+			path: app/Services/ChatService.php
+
+		-
+			message: '#^Cannot unset offset ''provider'' on array\{\}\|array\{string\}\.$#'
+			identifier: unset.offset
+			count: 1
+			path: app/Services/ChatService.php
+
+		-
+			message: '#^Property App\\Models\\Chat\:\:\$prompt_snapshot \(string\) does not accept array\<string, mixed\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/ChatService.php

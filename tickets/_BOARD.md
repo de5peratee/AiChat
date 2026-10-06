@@ -164,7 +164,7 @@
 - [x] TICKET-083 — frontend: realtime lifecycle + состояние + markdown singleton — `tickets/frontend/TICKET-083.md`
 
 ## Sprint 23 — Strict typing & static analysis → `tickets/devops/` + `tickets/frontend/`
-- [ ] TICKET-084 — Larastan + declare(strict_types) — `tickets/devops/TICKET-084.md`
+- [x] TICKET-084 — Larastan + declare(strict_types) — `tickets/devops/TICKET-084.md`
 - [ ] TICKET-085 — frontend: строгие типы вместо кастов — `tickets/frontend/TICKET-085.md`
 
 ## Sprint 24 — Tests → `tickets/release-qa/` + `tickets/frontend/`

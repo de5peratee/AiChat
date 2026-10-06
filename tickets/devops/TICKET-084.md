@@ -1,7 +1,7 @@
 # TICKET-084 — Static analysis (Larastan) и declare(strict_types) во всех сервисах
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, composer analyse зелёный во всех 7 сервисах; baseline зафиксирован)
 Sprint: 23
 Depends: 073–082
 Skills: laravel-specialist, clean-code
@@ -28,3 +28,12 @@ Estimate: L
 
 ## Risk
 Средний: объём правок; baseline ограничивает шум.
+
+## Итог выполнения
+- Дата: 2026-10-06.
+- `larastan/larastan ^3` добавлен в dev-зависимости всех 7 сервисов; `phpstan.neon` (level 5, paths: app).
+- Legacy-ошибки зафиксированы в `phpstan-baseline.neon` (chat 61, admin 194, world 95, auth 20, ai 5, gateway 1;
+  realtime — 0). Команда `composer analyse` зелёная везде.
+- `declare(strict_types=1)` добавлен во все `app/`-файлы (11 файлов: базовые Controller, AppServiceProvider, Horizon).
+- План обнуления baseline: TD-002 в `tickets/TECH_DEBT.md`.
+- Проверки: `composer analyse` (7/7 OK), `pint --test app` (7/7 PASS), тесты 353 passed.

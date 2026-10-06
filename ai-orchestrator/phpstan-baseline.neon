@@ -1,0 +1,25 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property App\\Models\\AiRequest\:\:\$requests\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/AdminUsageController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CreditsLedger\:\:\$spent\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/AdminUsageController.php
+
+		-
+			message: '#^Property App\\Llm\\AnthropicProvider\:\:\$apiKey is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Llm/AnthropicProvider.php
+
+		-
+			message: '#^Variable \$fallbackStart might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: app/Llm/LlmService.php

@@ -7,6 +7,17 @@
 | ID | Область | Приоритет | Статус |
 |----|---------|-----------|--------|
 | TD-001 | admin-service | medium | OPEN |
+| TD-002 | static analysis | medium | OPEN |
+
+## TD-002. PHPStan/Larastan baseline → обнуление
+
+- **Где**: `*/phpstan-baseline.neon` (chat 61, admin 194, world 95, auth 20, ai 5, gateway 1; realtime 0).
+- **Сейчас**: `composer analyse` (level 5) зелёный, но legacy-ошибки подавлены baseline, чтобы CI ловил только новые.
+- **Почему долг**: большинство записей — отсутствие `@property`-аннотаций у Eloquent-моделей и типов
+  у `array`/`mixed` в сервисах; это реальные пробелы типизации, а не ложные срабатывания.
+- **Как закрыть**: добавить `@property`/`@property-read` в модели (или `laravel-ide-helper`),
+  типизировать DTO/сервисы, затем перегенерировать baseline и понижать его до нуля; далее поднять level до 6–8.
+- **Оценка**: по 1–2 сервиса за итерацию.
 
 ## TD-001. Доменные статусы → backed-enum вместо мапперов в страницах
 

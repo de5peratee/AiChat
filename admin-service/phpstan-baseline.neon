@@ -1,0 +1,895 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property App\\Models\\ChatRecord\:\:\$is_archived\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/ChatAdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ChatRecord\:\:\$is_pinned\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/ChatAdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ChatRecord\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Http/Controllers/ChatAdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CreditBalanceRecord\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\CreditBalanceRecord\>\:\:\$balance\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/CreditsAdminController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>balance" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/CreditsAdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PlatformUser\:\:\$age_confirmed\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/PlatformUserAdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PlatformUser\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/PlatformUserAdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PlatformUser\:\:\$password\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/PlatformUserAdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PlatformUser\:\:\$plan\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/PlatformUserAdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ReportRecord\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ReportAdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\WorldRecord\:\:\$is_featured\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/WorldAdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\WorldRecord\:\:\$nsfw\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/WorldAdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\WorldRecord\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 9
+			path: app/Http/Controllers/WorldAdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\WorldRecord\:\:\$visibility\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/WorldAdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CreditsLedgerRecord\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/CreditsLedgerRecord.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\LlmProviderRecord\:\:\$models\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/LlmProviderRecord.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\MessageRecord\:\:\$content\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/ModerationRecord.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ChatRecord\:\:\$is_archived\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/PlatformUser.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ChatRecord\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/PlatformUser.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CreditsLedgerRecord\:\:\$balance_after\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/PlatformUser.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CreditsLedgerRecord\:\:\$delta\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/PlatformUser.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CreditsLedgerRecord\:\:\$reason\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/PlatformUser.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ReportRecord\:\:\$subject_id\.$#'
+			identifier: property.notFound
+			count: 10
+			path: app/Models/ReportRecord.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ReportRecord\:\:\$subject_type\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/ReportRecord.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ChatRecord\:\:\$is_archived\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/WorldRecord.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ChatRecord\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/WorldRecord.php
+
+		-
+			message: '#^Offset ''group'' does not exist on array\{key\: string, label\: string, status\: string, value\: string, detail\: string, ms\: int\|null\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/MoonShine/Components/SystemHealthList.php
+
+		-
+			message: '#^Method App\\MoonShine\\Layouts\\MoonShineLayout\:\:menu\(\) has invalid return type App\\MoonShine\\Layouts\\MoonShine\\MenuManager\\MenuElement\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/MoonShine/Layouts/MoonShineLayout.php
+
+		-
+			message: '#^Method App\\MoonShine\\Layouts\\MoonShineLayout\:\:menu\(\) should return list\<App\\MoonShine\\Layouts\\MoonShine\\MenuManager\\MenuElement\> but returns list\{0\: MoonShine\\MenuManager\\MenuDivider, 1\: MoonShine\\MenuManager\\MenuItem, 2\: MoonShine\\MenuManager\\MenuItem, 3\: MoonShine\\MenuManager\\MenuDivider, 4\: MoonShine\\MenuManager\\MenuItem, 5\: MoonShine\\MenuManager\\MenuItem, 6\: MoonShine\\MenuManager\\MenuDivider, 7\: MoonShine\\MenuManager\\MenuItem, \.\.\.\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/MoonShine/Layouts/MoonShineLayout.php
+
+		-
+			message: '#^Access to property \$created_at on an unknown class App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/MoonShine/Pages/AdminProfilePage.php
+
+		-
+			message: '#^Access to property \$moonshineUserRole on an unknown class App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/MoonShine/Pages/AdminProfilePage.php
+
+		-
+			message: '#^Access to property \$updated_at on an unknown class App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/MoonShine/Pages/AdminProfilePage.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/MoonShine/Pages/AdminProfilePage.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\AiRequestRecord\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/MoonShine/Pages/SystemInfoPage.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\AiRequestRecord\:\:\$model\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/MoonShine/Pages/SystemInfoPage.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\AiRequestRecord\:\:\$provider\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/MoonShine/Pages/SystemInfoPage.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>model" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/MoonShine/Pages/SystemInfoPage.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>provider" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/MoonShine/Pages/SystemInfoPage.php
+
+		-
+			message: '#^Type App\\MoonShine\\Resources\\Activity\\Pages\\ActivityDetailPage in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\AdminActivity, App\\MoonShine\\Resources\\Activity\\Pages\\ActivityIndexPage, null, App\\MoonShine\\Resources\\Activity\\Pages\\ActivityDetailPage\> in PHPDoc tag @extends is not subtype of template type TDetailPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/Activity/ActivityResource.php
+
+		-
+			message: '#^Type App\\MoonShine\\Resources\\Activity\\Pages\\ActivityIndexPage in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\AdminActivity, App\\MoonShine\\Resources\\Activity\\Pages\\ActivityIndexPage, null, App\\MoonShine\\Resources\\Activity\\Pages\\ActivityDetailPage\> in PHPDoc tag @extends is not subtype of template type TIndexPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/Activity/ActivityResource.php
+
+		-
+			message: '#^Type null in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\AdminActivity, App\\MoonShine\\Resources\\Activity\\Pages\\ActivityIndexPage, null, App\\MoonShine\\Resources\\Activity\\Pages\\ActivityDetailPage\> in PHPDoc tag @extends is not subtype of template type TFormPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/Activity/ActivityResource.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(string\)\: MoonShine\\Support\\Enums\\Color given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/Activity/Pages/ActivityDetailPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(string\)\: MoonShine\\Support\\Enums\\Color given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/Activity/Pages/ActivityIndexPage.php
+
+		-
+			message: '#^Type App\\MoonShine\\Resources\\AiProvider\\Pages\\AiProviderDetailPage in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\LlmProviderRecord, App\\MoonShine\\Resources\\AiProvider\\Pages\\AiProviderIndexPage, null, App\\MoonShine\\Resources\\AiProvider\\Pages\\AiProviderDetailPage\> in PHPDoc tag @extends is not subtype of template type TDetailPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/AiProvider/AiProviderResource.php
+
+		-
+			message: '#^Type App\\MoonShine\\Resources\\AiProvider\\Pages\\AiProviderIndexPage in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\LlmProviderRecord, App\\MoonShine\\Resources\\AiProvider\\Pages\\AiProviderIndexPage, null, App\\MoonShine\\Resources\\AiProvider\\Pages\\AiProviderDetailPage\> in PHPDoc tag @extends is not subtype of template type TIndexPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/AiProvider/AiProviderResource.php
+
+		-
+			message: '#^Type null in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\LlmProviderRecord, App\\MoonShine\\Resources\\AiProvider\\Pages\\AiProviderIndexPage, null, App\\MoonShine\\Resources\\AiProvider\\Pages\\AiProviderDetailPage\> in PHPDoc tag @extends is not subtype of template type TFormPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/AiProvider/AiProviderResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\LlmProviderRecord\:\:\$base_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/MoonShine/Resources/AiProvider/Pages/AiProviderDetailPage.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\LlmProviderRecord\:\:\$default_model\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/MoonShine/Resources/AiProvider/Pages/AiProviderDetailPage.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\LlmProviderRecord\:\:\$is_default\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/MoonShine/Resources/AiProvider/Pages/AiProviderDetailPage.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\LlmProviderRecord\:\:\$is_enabled\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/MoonShine/Resources/AiProvider/Pages/AiProviderDetailPage.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\LlmProviderRecord\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/MoonShine/Resources/AiProvider/Pages/AiProviderDetailPage.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\LlmProviderRecord\:\:\$timeout\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/MoonShine/Resources/AiProvider/Pages/AiProviderDetailPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(bool\)\: \(MoonShine\\Support\\Enums\\Color\:\:GRAY\|MoonShine\\Support\\Enums\\Color\:\:INFO\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/AiProvider/Pages/AiProviderDetailPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(bool\)\: \(MoonShine\\Support\\Enums\\Color\:\:GRAY\|MoonShine\\Support\\Enums\\Color\:\:SUCCESS\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/AiProvider/Pages/AiProviderDetailPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(bool\)\: \(MoonShine\\Support\\Enums\\Color\:\:SUCCESS\|MoonShine\\Support\\Enums\\Color\:\:WARNING\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/AiProvider/Pages/AiProviderDetailPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(string\)\: MoonShine\\Support\\Enums\\Color given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/AiProvider/Pages/AiProviderDetailPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(bool\)\: \(MoonShine\\Support\\Enums\\Color\:\:GRAY\|MoonShine\\Support\\Enums\\Color\:\:INFO\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/AiProvider/Pages/AiProviderIndexPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(bool\)\: \(MoonShine\\Support\\Enums\\Color\:\:GRAY\|MoonShine\\Support\\Enums\\Color\:\:SUCCESS\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/AiProvider/Pages/AiProviderIndexPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(bool\)\: \(MoonShine\\Support\\Enums\\Color\:\:SUCCESS\|MoonShine\\Support\\Enums\\Color\:\:WARNING\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/AiProvider/Pages/AiProviderIndexPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(string\)\: MoonShine\\Support\\Enums\\Color given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/AiProvider/Pages/AiProviderIndexPage.php
+
+		-
+			message: '#^Type App\\MoonShine\\Resources\\AiRequest\\Pages\\AiRequestDetailPage in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\AiRequestRecord, App\\MoonShine\\Resources\\AiRequest\\Pages\\AiRequestIndexPage, null, App\\MoonShine\\Resources\\AiRequest\\Pages\\AiRequestDetailPage\> in PHPDoc tag @extends is not subtype of template type TDetailPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/AiRequest/AiRequestResource.php
+
+		-
+			message: '#^Type App\\MoonShine\\Resources\\AiRequest\\Pages\\AiRequestIndexPage in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\AiRequestRecord, App\\MoonShine\\Resources\\AiRequest\\Pages\\AiRequestIndexPage, null, App\\MoonShine\\Resources\\AiRequest\\Pages\\AiRequestDetailPage\> in PHPDoc tag @extends is not subtype of template type TIndexPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/AiRequest/AiRequestResource.php
+
+		-
+			message: '#^Type null in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\AiRequestRecord, App\\MoonShine\\Resources\\AiRequest\\Pages\\AiRequestIndexPage, null, App\\MoonShine\\Resources\\AiRequest\\Pages\\AiRequestDetailPage\> in PHPDoc tag @extends is not subtype of template type TFormPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/AiRequest/AiRequestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\AiRequestRecord\:\:\$chat_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/MoonShine/Resources/AiRequest/Pages/AiRequestDetailPage.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ChatRecord\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/MoonShine/Resources/AiRequest/Pages/AiRequestDetailPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(string\)\: MoonShine\\Support\\Enums\\Color given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/AiRequest/Pages/AiRequestDetailPage.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/MoonShine/Resources/AiRequest/Pages/AiRequestDetailPage.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ChatRecord\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/MoonShine/Resources/AiRequest/Pages/AiRequestIndexPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(string\)\: \(MoonShine\\Support\\Enums\\Color\:\:GRAY\|MoonShine\\Support\\Enums\\Color\:\:PRIMARY\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/AiRequest/Pages/AiRequestIndexPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(string\)\: MoonShine\\Support\\Enums\\Color given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/AiRequest/Pages/AiRequestIndexPage.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/MoonShine/Resources/AiRequest/Pages/AiRequestIndexPage.php
+
+		-
+			message: '#^PHPDoc tag @extends has invalid type MoonShine\\Contracts\\UI\\PageContract\.$#'
+			identifier: class.notFound
+			count: 3
+			path: app/MoonShine/Resources/BaseResource.php
+
+		-
+			message: '#^PHPDoc tag @template TDetailPage for class App\\MoonShine\\Resources\\BaseResource has invalid bound type MoonShine\\Contracts\\UI\\PageContract\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/MoonShine/Resources/BaseResource.php
+
+		-
+			message: '#^PHPDoc tag @template TFormPage for class App\\MoonShine\\Resources\\BaseResource has invalid bound type MoonShine\\Contracts\\UI\\PageContract\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/MoonShine/Resources/BaseResource.php
+
+		-
+			message: '#^PHPDoc tag @template TIndexPage for class App\\MoonShine\\Resources\\BaseResource has invalid bound type MoonShine\\Contracts\\UI\\PageContract\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/MoonShine/Resources/BaseResource.php
+
+		-
+			message: '#^Type MoonShine\\Contracts\\UI\\PageContract in generic type MoonShine\\Laravel\\Resources\\ModelResource\<Illuminate\\Database\\Eloquent\\Model, MoonShine\\Contracts\\UI\\PageContract, MoonShine\\Contracts\\UI\\PageContract, MoonShine\\Contracts\\UI\\PageContract\> in PHPDoc tag @extends is not subtype of template type TDetailPage of MoonShine\\Crud\\Contracts\\Page\\DetailPageContract\|null \= null of class MoonShine\\Laravel\\Resources\\ModelResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/BaseResource.php
+
+		-
+			message: '#^Type MoonShine\\Contracts\\UI\\PageContract in generic type MoonShine\\Laravel\\Resources\\ModelResource\<Illuminate\\Database\\Eloquent\\Model, MoonShine\\Contracts\\UI\\PageContract, MoonShine\\Contracts\\UI\\PageContract, MoonShine\\Contracts\\UI\\PageContract\> in PHPDoc tag @extends is not subtype of template type TFormPage of MoonShine\\Crud\\Contracts\\Page\\FormPageContract\|null \= null of class MoonShine\\Laravel\\Resources\\ModelResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/BaseResource.php
+
+		-
+			message: '#^Type MoonShine\\Contracts\\UI\\PageContract in generic type MoonShine\\Laravel\\Resources\\ModelResource\<Illuminate\\Database\\Eloquent\\Model, MoonShine\\Contracts\\UI\\PageContract, MoonShine\\Contracts\\UI\\PageContract, MoonShine\\Contracts\\UI\\PageContract\> in PHPDoc tag @extends is not subtype of template type TIndexPage of MoonShine\\Crud\\Contracts\\Page\\IndexPageContract\|null \= null of class MoonShine\\Laravel\\Resources\\ModelResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/BaseResource.php
+
+		-
+			message: '#^Type App\\MoonShine\\Resources\\Chat\\Pages\\ChatDetailPage in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\ChatRecord, App\\MoonShine\\Resources\\Chat\\Pages\\ChatIndexPage, null, App\\MoonShine\\Resources\\Chat\\Pages\\ChatDetailPage\> in PHPDoc tag @extends is not subtype of template type TDetailPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/Chat/ChatResource.php
+
+		-
+			message: '#^Type App\\MoonShine\\Resources\\Chat\\Pages\\ChatIndexPage in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\ChatRecord, App\\MoonShine\\Resources\\Chat\\Pages\\ChatIndexPage, null, App\\MoonShine\\Resources\\Chat\\Pages\\ChatDetailPage\> in PHPDoc tag @extends is not subtype of template type TIndexPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/Chat/ChatResource.php
+
+		-
+			message: '#^Type null in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\ChatRecord, App\\MoonShine\\Resources\\Chat\\Pages\\ChatIndexPage, null, App\\MoonShine\\Resources\\Chat\\Pages\\ChatDetailPage\> in PHPDoc tag @extends is not subtype of template type TFormPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/Chat/ChatResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PlatformUser\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/MoonShine/Resources/Chat/Pages/ChatDetailPage.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\WorldRecord\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/MoonShine/Resources/Chat/Pages/ChatDetailPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(bool\)\: \(MoonShine\\Support\\Enums\\Color\:\:GRAY\|MoonShine\\Support\\Enums\\Color\:\:PRIMARY\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/Chat/Pages/ChatDetailPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(bool\)\: \(MoonShine\\Support\\Enums\\Color\:\:GRAY\|MoonShine\\Support\\Enums\\Color\:\:WARNING\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/Chat/Pages/ChatDetailPage.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/MoonShine/Resources/Chat/Pages/ChatDetailPage.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/MoonShine/Resources/Chat/Pages/ChatDetailPage.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PlatformUser\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/MoonShine/Resources/Chat/Pages/ChatIndexPage.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\WorldRecord\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/MoonShine/Resources/Chat/Pages/ChatIndexPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(bool\)\: \(MoonShine\\Support\\Enums\\Color\:\:GRAY\|MoonShine\\Support\\Enums\\Color\:\:PRIMARY\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/Chat/Pages/ChatIndexPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(bool\)\: \(MoonShine\\Support\\Enums\\Color\:\:GRAY\|MoonShine\\Support\\Enums\\Color\:\:WARNING\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/Chat/Pages/ChatIndexPage.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/MoonShine/Resources/Chat/Pages/ChatIndexPage.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/MoonShine/Resources/Chat/Pages/ChatIndexPage.php
+
+		-
+			message: '#^Type App\\MoonShine\\Resources\\CreditsLedger\\Pages\\CreditsLedgerDetailPage in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\CreditsLedgerRecord, App\\MoonShine\\Resources\\CreditsLedger\\Pages\\CreditsLedgerIndexPage, null, App\\MoonShine\\Resources\\CreditsLedger\\Pages\\CreditsLedgerDetailPage\> in PHPDoc tag @extends is not subtype of template type TDetailPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/CreditsLedger/CreditsLedgerResource.php
+
+		-
+			message: '#^Type App\\MoonShine\\Resources\\CreditsLedger\\Pages\\CreditsLedgerIndexPage in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\CreditsLedgerRecord, App\\MoonShine\\Resources\\CreditsLedger\\Pages\\CreditsLedgerIndexPage, null, App\\MoonShine\\Resources\\CreditsLedger\\Pages\\CreditsLedgerDetailPage\> in PHPDoc tag @extends is not subtype of template type TIndexPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/CreditsLedger/CreditsLedgerResource.php
+
+		-
+			message: '#^Type null in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\CreditsLedgerRecord, App\\MoonShine\\Resources\\CreditsLedger\\Pages\\CreditsLedgerIndexPage, null, App\\MoonShine\\Resources\\CreditsLedger\\Pages\\CreditsLedgerDetailPage\> in PHPDoc tag @extends is not subtype of template type TFormPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/CreditsLedger/CreditsLedgerResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CreditsLedgerRecord\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/MoonShine/Resources/CreditsLedger/Pages/CreditsLedgerDetailPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Number\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(int\)\: \(MoonShine\\Support\\Enums\\Color\:\:ERROR\|MoonShine\\Support\\Enums\\Color\:\:SUCCESS\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/CreditsLedger/Pages/CreditsLedgerDetailPage.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/MoonShine/Resources/CreditsLedger/Pages/CreditsLedgerDetailPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Number\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(int\)\: \(MoonShine\\Support\\Enums\\Color\:\:ERROR\|MoonShine\\Support\\Enums\\Color\:\:SUCCESS\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/CreditsLedger/Pages/CreditsLedgerIndexPage.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/MoonShine/Resources/CreditsLedger/Pages/CreditsLedgerIndexPage.php
+
+		-
+			message: '#^Type App\\MoonShine\\Resources\\Moderation\\Pages\\ModerationDetailPage in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\ModerationRecord, App\\MoonShine\\Resources\\Moderation\\Pages\\ModerationIndexPage, null, App\\MoonShine\\Resources\\Moderation\\Pages\\ModerationDetailPage\> in PHPDoc tag @extends is not subtype of template type TDetailPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/Moderation/ModerationResource.php
+
+		-
+			message: '#^Type App\\MoonShine\\Resources\\Moderation\\Pages\\ModerationIndexPage in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\ModerationRecord, App\\MoonShine\\Resources\\Moderation\\Pages\\ModerationIndexPage, null, App\\MoonShine\\Resources\\Moderation\\Pages\\ModerationDetailPage\> in PHPDoc tag @extends is not subtype of template type TIndexPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/Moderation/ModerationResource.php
+
+		-
+			message: '#^Type null in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\ModerationRecord, App\\MoonShine\\Resources\\Moderation\\Pages\\ModerationIndexPage, null, App\\MoonShine\\Resources\\Moderation\\Pages\\ModerationDetailPage\> in PHPDoc tag @extends is not subtype of template type TFormPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/Moderation/ModerationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ModerationRecord\:\:\$chat_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/MoonShine/Resources/Moderation/Pages/ModerationDetailPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(string\)\: MoonShine\\Support\\Enums\\Color given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/MoonShine/Resources/Moderation/Pages/ModerationDetailPage.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/MoonShine/Resources/Moderation/Pages/ModerationDetailPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(string\)\: MoonShine\\Support\\Enums\\Color given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/MoonShine/Resources/Moderation/Pages/ModerationIndexPage.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/MoonShine/Resources/Moderation/Pages/ModerationIndexPage.php
+
+		-
+			message: '#^Type App\\MoonShine\\Resources\\MoonShineUser\\Pages\\MoonShineUserFormPage in generic type App\\MoonShine\\Resources\\BaseResource\<MoonShine\\Laravel\\Models\\MoonshineUser, App\\MoonShine\\Resources\\MoonShineUser\\Pages\\MoonShineUserIndexPage, App\\MoonShine\\Resources\\MoonShineUser\\Pages\\MoonShineUserFormPage, null\> in PHPDoc tag @extends is not subtype of template type TFormPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/MoonShineUser/MoonShineUserResource.php
+
+		-
+			message: '#^Type App\\MoonShine\\Resources\\MoonShineUser\\Pages\\MoonShineUserIndexPage in generic type App\\MoonShine\\Resources\\BaseResource\<MoonShine\\Laravel\\Models\\MoonshineUser, App\\MoonShine\\Resources\\MoonShineUser\\Pages\\MoonShineUserIndexPage, App\\MoonShine\\Resources\\MoonShineUser\\Pages\\MoonShineUserFormPage, null\> in PHPDoc tag @extends is not subtype of template type TIndexPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/MoonShineUser/MoonShineUserResource.php
+
+		-
+			message: '#^Type null in generic type App\\MoonShine\\Resources\\BaseResource\<MoonShine\\Laravel\\Models\\MoonshineUser, App\\MoonShine\\Resources\\MoonShineUser\\Pages\\MoonShineUserIndexPage, App\\MoonShine\\Resources\\MoonShineUser\\Pages\\MoonShineUserFormPage, null\> in PHPDoc tag @extends is not subtype of template type TDetailPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/MoonShineUser/MoonShineUserResource.php
+
+		-
+			message: '#^Type App\\MoonShine\\Resources\\MoonShineUserRole\\Pages\\MoonShineUserRoleFormPage in generic type App\\MoonShine\\Resources\\BaseResource\<MoonShine\\Laravel\\Models\\MoonshineUserRole, App\\MoonShine\\Resources\\MoonShineUserRole\\Pages\\MoonShineUserRoleIndexPage, App\\MoonShine\\Resources\\MoonShineUserRole\\Pages\\MoonShineUserRoleFormPage, null\> in PHPDoc tag @extends is not subtype of template type TFormPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/MoonShineUserRole/MoonShineUserRoleResource.php
+
+		-
+			message: '#^Type App\\MoonShine\\Resources\\MoonShineUserRole\\Pages\\MoonShineUserRoleIndexPage in generic type App\\MoonShine\\Resources\\BaseResource\<MoonShine\\Laravel\\Models\\MoonshineUserRole, App\\MoonShine\\Resources\\MoonShineUserRole\\Pages\\MoonShineUserRoleIndexPage, App\\MoonShine\\Resources\\MoonShineUserRole\\Pages\\MoonShineUserRoleFormPage, null\> in PHPDoc tag @extends is not subtype of template type TIndexPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/MoonShineUserRole/MoonShineUserRoleResource.php
+
+		-
+			message: '#^Type null in generic type App\\MoonShine\\Resources\\BaseResource\<MoonShine\\Laravel\\Models\\MoonshineUserRole, App\\MoonShine\\Resources\\MoonShineUserRole\\Pages\\MoonShineUserRoleIndexPage, App\\MoonShine\\Resources\\MoonShineUserRole\\Pages\\MoonShineUserRoleFormPage, null\> in PHPDoc tag @extends is not subtype of template type TDetailPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/MoonShineUserRole/MoonShineUserRoleResource.php
+
+		-
+			message: '#^Call to method isSuperAdmin\(\) on an unknown class App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/MoonShine/Resources/PlatformUser/Pages/PlatformUserDetailPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(bool\)\: \(MoonShine\\Support\\Enums\\Color\:\:GRAY\|MoonShine\\Support\\Enums\\Color\:\:INFO\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/PlatformUser/Pages/PlatformUserDetailPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(bool\)\: \(MoonShine\\Support\\Enums\\Color\:\:GRAY\|MoonShine\\Support\\Enums\\Color\:\:SUCCESS\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/PlatformUser/Pages/PlatformUserDetailPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(string\)\: \(MoonShine\\Support\\Enums\\Color\:\:GRAY\|MoonShine\\Support\\Enums\\Color\:\:PRIMARY\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/PlatformUser/Pages/PlatformUserDetailPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(bool\)\: \(MoonShine\\Support\\Enums\\Color\:\:GRAY\|MoonShine\\Support\\Enums\\Color\:\:INFO\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/PlatformUser/Pages/PlatformUserIndexPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(bool\)\: \(MoonShine\\Support\\Enums\\Color\:\:GRAY\|MoonShine\\Support\\Enums\\Color\:\:SUCCESS\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/PlatformUser/Pages/PlatformUserIndexPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(string\)\: \(MoonShine\\Support\\Enums\\Color\:\:GRAY\|MoonShine\\Support\\Enums\\Color\:\:PRIMARY\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/PlatformUser/Pages/PlatformUserIndexPage.php
+
+		-
+			message: '#^Type App\\MoonShine\\Resources\\PlatformUser\\Pages\\PlatformUserDetailPage in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\PlatformUser, App\\MoonShine\\Resources\\PlatformUser\\Pages\\PlatformUserIndexPage, null, App\\MoonShine\\Resources\\PlatformUser\\Pages\\PlatformUserDetailPage\> in PHPDoc tag @extends is not subtype of template type TDetailPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/PlatformUser/PlatformUserResource.php
+
+		-
+			message: '#^Type App\\MoonShine\\Resources\\PlatformUser\\Pages\\PlatformUserIndexPage in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\PlatformUser, App\\MoonShine\\Resources\\PlatformUser\\Pages\\PlatformUserIndexPage, null, App\\MoonShine\\Resources\\PlatformUser\\Pages\\PlatformUserDetailPage\> in PHPDoc tag @extends is not subtype of template type TIndexPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/PlatformUser/PlatformUserResource.php
+
+		-
+			message: '#^Type null in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\PlatformUser, App\\MoonShine\\Resources\\PlatformUser\\Pages\\PlatformUserIndexPage, null, App\\MoonShine\\Resources\\PlatformUser\\Pages\\PlatformUserDetailPage\> in PHPDoc tag @extends is not subtype of template type TFormPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/PlatformUser/PlatformUserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ReportRecord\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/MoonShine/Resources/Report/Pages/ReportDetailPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(string\)\: MoonShine\\Support\\Enums\\Color given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/Report/Pages/ReportDetailPage.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/MoonShine/Resources/Report/Pages/ReportDetailPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(string\)\: MoonShine\\Support\\Enums\\Color given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/Report/Pages/ReportIndexPage.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/MoonShine/Resources/Report/Pages/ReportIndexPage.php
+
+		-
+			message: '#^Type App\\MoonShine\\Resources\\Report\\Pages\\ReportDetailPage in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\ReportRecord, App\\MoonShine\\Resources\\Report\\Pages\\ReportIndexPage, null, App\\MoonShine\\Resources\\Report\\Pages\\ReportDetailPage\> in PHPDoc tag @extends is not subtype of template type TDetailPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/Report/ReportResource.php
+
+		-
+			message: '#^Type App\\MoonShine\\Resources\\Report\\Pages\\ReportIndexPage in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\ReportRecord, App\\MoonShine\\Resources\\Report\\Pages\\ReportIndexPage, null, App\\MoonShine\\Resources\\Report\\Pages\\ReportDetailPage\> in PHPDoc tag @extends is not subtype of template type TIndexPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/Report/ReportResource.php
+
+		-
+			message: '#^Type null in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\ReportRecord, App\\MoonShine\\Resources\\Report\\Pages\\ReportIndexPage, null, App\\MoonShine\\Resources\\Report\\Pages\\ReportDetailPage\> in PHPDoc tag @extends is not subtype of template type TFormPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/Report/ReportResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PlatformUser\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/MoonShine/Resources/World/Pages/WorldDetailPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(bool\)\: \(MoonShine\\Support\\Enums\\Color\:\:ERROR\|MoonShine\\Support\\Enums\\Color\:\:GRAY\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/World/Pages/WorldDetailPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(bool\)\: \(MoonShine\\Support\\Enums\\Color\:\:GRAY\|MoonShine\\Support\\Enums\\Color\:\:PRIMARY\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/World/Pages/WorldDetailPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(string\)\: MoonShine\\Support\\Enums\\Color given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/MoonShine/Resources/World/Pages/WorldDetailPage.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/MoonShine/Resources/World/Pages/WorldDetailPage.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PlatformUser\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/MoonShine/Resources/World/Pages/WorldIndexPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(bool\)\: \(MoonShine\\Support\\Enums\\Color\:\:ERROR\|MoonShine\\Support\\Enums\\Color\:\:GRAY\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/World/Pages/WorldIndexPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(bool\)\: \(MoonShine\\Support\\Enums\\Color\:\:GRAY\|MoonShine\\Support\\Enums\\Color\:\:PRIMARY\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/MoonShine/Resources/World/Pages/WorldIndexPage.php
+
+		-
+			message: '#^Parameter \#1 \$color of method MoonShine\\UI\\Fields\\Field\:\:badge\(\) expects \(Closure\(mixed, MoonShine\\UI\\Fields\\Text\)\: string\)\|MoonShine\\Support\\Enums\\Color\|string\|null, Closure\(string\)\: MoonShine\\Support\\Enums\\Color given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/MoonShine/Resources/World/Pages/WorldIndexPage.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/MoonShine/Resources/World/Pages/WorldIndexPage.php
+
+		-
+			message: '#^Type App\\MoonShine\\Resources\\World\\Pages\\WorldDetailPage in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\WorldRecord, App\\MoonShine\\Resources\\World\\Pages\\WorldIndexPage, null, App\\MoonShine\\Resources\\World\\Pages\\WorldDetailPage\> in PHPDoc tag @extends is not subtype of template type TDetailPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/World/WorldResource.php
+
+		-
+			message: '#^Type App\\MoonShine\\Resources\\World\\Pages\\WorldIndexPage in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\WorldRecord, App\\MoonShine\\Resources\\World\\Pages\\WorldIndexPage, null, App\\MoonShine\\Resources\\World\\Pages\\WorldDetailPage\> in PHPDoc tag @extends is not subtype of template type TIndexPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/World/WorldResource.php
+
+		-
+			message: '#^Type null in generic type App\\MoonShine\\Resources\\BaseResource\<App\\Models\\WorldRecord, App\\MoonShine\\Resources\\World\\Pages\\WorldIndexPage, null, App\\MoonShine\\Resources\\World\\Pages\\WorldDetailPage\> in PHPDoc tag @extends is not subtype of template type TFormPage of MoonShine\\Contracts\\UI\\PageContract of class App\\MoonShine\\Resources\\BaseResource\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/MoonShine/Resources/World/WorldResource.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/AdminActivityLogger.php
+
+		-
+			message: '#^Method App\\Services\\ProviderAdminClient\:\:list\(\) should return array\<int, array\<string, mixed\>\> but returns array\<string, mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/ProviderAdminClient.php
+
+		-
+			message: '#^Cannot call method keys\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/SystemHealth.php

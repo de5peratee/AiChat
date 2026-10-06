@@ -1,0 +1,559 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Using nullsafe property access "\?\-\>plan" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/PromptTemplateController.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LocationResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LocationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LocationResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LocationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LocationResource\:\:\$entry_condition\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LocationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LocationResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LocationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LocationResource\:\:\$image_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LocationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LocationResource\:\:\$is_start\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LocationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LocationResource\:\:\$meta\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LocationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LocationResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LocationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LocationResource\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LocationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LocationResource\:\:\$sort_order\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LocationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LocationResource\:\:\$world_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LocationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PersonaResource\:\:\$avatar_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PersonaResource\:\:\$backstory\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PersonaResource\:\:\$behavioral_rules\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PersonaResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PersonaResource\:\:\$definition\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PersonaResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PersonaResource\:\:\$dialogue_examples\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PersonaResource\:\:\$greetings\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PersonaResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PersonaResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PersonaResource\:\:\$personality\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PersonaResource\:\:\$relationships\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PersonaResource\:\:\$speaking_style\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PersonaResource\:\:\$tagline\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PersonaResource\:\:\$tags\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PersonaResource\:\:\$voice_notes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PersonaResource\:\:\$world_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PromptTemplateResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PromptTemplateResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PromptTemplateResource\:\:\$few_shot_examples\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PromptTemplateResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PromptTemplateResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PromptTemplateResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PromptTemplateResource\:\:\$is_system\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PromptTemplateResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PromptTemplateResource\:\:\$max_tokens\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PromptTemplateResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PromptTemplateResource\:\:\$model\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PromptTemplateResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PromptTemplateResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PromptTemplateResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PromptTemplateResource\:\:\$owner_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PromptTemplateResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PromptTemplateResource\:\:\$system_prompt_body\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PromptTemplateResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PromptTemplateResource\:\:\$temperature\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PromptTemplateResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PromptTemplateResource\:\:\$top_p\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PromptTemplateResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SharedWorldResource\:\:\$cover_image_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SharedWorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SharedWorldResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SharedWorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SharedWorldResource\:\:\$genre\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SharedWorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SharedWorldResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SharedWorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SharedWorldResource\:\:\$locations\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SharedWorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SharedWorldResource\:\:\$nsfw\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SharedWorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SharedWorldResource\:\:\$owner_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SharedWorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SharedWorldResource\:\:\$personas\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SharedWorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SharedWorldResource\:\:\$rules\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SharedWorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SharedWorldResource\:\:\$tagline\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SharedWorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SharedWorldResource\:\:\$tags\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SharedWorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SharedWorldResource\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SharedWorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SharedWorldResource\:\:\$tone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SharedWorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldLoreEntryResource\:\:\$always_on\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldLoreEntryResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldLoreEntryResource\:\:\$content\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldLoreEntryResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldLoreEntryResource\:\:\$enabled\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldLoreEntryResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldLoreEntryResource\:\:\$group_label\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldLoreEntryResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldLoreEntryResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldLoreEntryResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldLoreEntryResource\:\:\$keywords\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldLoreEntryResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldLoreEntryResource\:\:\$priority\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldLoreEntryResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldLoreEntryResource\:\:\$probability\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldLoreEntryResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldLoreEntryResource\:\:\$sort_order\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldLoreEntryResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldLoreEntryResource\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldLoreEntryResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldLoreEntryResource\:\:\$world_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldLoreEntryResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldResource\:\:\$chats_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldResource\:\:\$cover_image_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldResource\:\:\$genre\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldResource\:\:\$is_featured\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldResource\:\:\$is_hidden\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldResource\:\:\$nsfw\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldResource\:\:\$owner_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/WorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldResource\:\:\$rules\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldResource\:\:\$system_prompt\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldResource\:\:\$tagline\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldResource\:\:\$tags\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldResource\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldResource\:\:\$tone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldResource\:\:\$visibility\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldShareResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldShareResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldShareResource\:\:\$expires_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldShareResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldShareResource\:\:\$permission\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/WorldShareResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\WorldShareResource\:\:\$share_token\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/WorldShareResource.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/WorldShare.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\WorldLoreEntry\:\:\$keywords\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/LoreInjector.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$keywords$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Services/LoreInjector.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 1
+			path: app/Services/PersonaService.php
+
+		-
+			message: '#^Property App\\Models\\Persona\:\:\$greetings \(string\) does not accept array\<int, string\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/PersonaService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>definition" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/PromptPreviewService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\World\:\:\$tags\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/WorldShareService.php
