@@ -124,6 +124,15 @@ check "admin usage" "200" "$(code "$API/admin/usage" "${ADMIN_AUTH[@]}")"
 check "moderations admin list" "200" "$(code "$API/moderations" "${ADMIN_AUTH[@]}")"
 check "search" "200" "$(code "$API/chats/search?q=Smoke" "${AUTH[@]}")"
 
+echo "== Contracts: providers + generation =="
+check "providers have default" "1" "$(json "$API/ai/providers" "${AUTH[@]}" | python3 -c 'import sys,json;d=json.load(sys.stdin)[\"data\"];print(1 if any(p.get(\"is_default\") for p in d) else 0)')"
+check "providers no secrets" "0" "$(json "$API/ai/providers" "${AUTH[@]}" | python3 -c 'import sys,json;print(json.dumps(json.load(sys.stdin)).count(\"api_key\"))')"
+check "world-idea description" "200" "$(code -X POST "$API/ai/world-idea" "${AUTH[@]}" -d "{\"title\":\"Smoke\",\"genre\":\"fantasy\",\"field\":\"description\"}")"
+check "world-idea rules" "200" "$(code -X POST "$API/ai/world-idea" "${AUTH[@]}" -d "{\"title\":\"Smoke\",\"genre\":\"fantasy\",\"field\":\"rules\"}")"
+check "chat provider field" "1" "$(json "$API/chats/$CHAT_ID" "${AUTH[@]}" | python3 -c 'import sys,json;d=json.load(sys.stdin)[\"data\"];print(1 if \"provider\" in d and \"provider_reset\" in d else 0)')"
+check "media validation" "422" "$(code -X POST "$API/media" "${AUTH[@]}" -d '{}')"
+check "deep health" "200" "$(code "$GW/health/deep")"
+
 echo
 echo "PASS=$PASS FAIL=$FAIL"
 [[ "$FAIL" -eq 0 ]]

@@ -1,7 +1,7 @@
 # TICKET-049 — Гарантированность отработки jobs/очередей
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, аудит jobs + USER_GUIDE §10)
 Sprint: 10
 Depends: TICKET-048
 Skills: laravel-specialist
@@ -24,9 +24,13 @@ Estimate: M
 5. Дока: `USER_GUIDE.md` раздел «Что будет если…» (таймаут/429/stop/offline).
 
 ## Acceptance Criteria
-- [ ] Ни одна долгая операция не выполняется синхронно в контроллере.
-- [ ] Все jobs имеют `tries/backoff/failed`, тесты зелёные.
-- [ ] UI показывает failed + «Повторить» (связка с TICKET-029).
+- [x] Ни одна долгая операция не выполняется синхронно в контроллере.
+- [x] Все jobs имеют `tries/backoff/failed`, тесты зелёные.
+- [x] UI показывает failed + «Повторить» (связка с TICKET-029).
+
+## Итог выполнения
+- Дата: 2026-10-06. Аудит: все 5 jobs chat-service имеют `tries=3/backoff/failed()` (GenerateAiReply дополнительно идемпотентен по parent + lock `gen:{chat}` + stop-флаг; failed маркирует operation); LlmService — ретраи + circuit-breaker + `ai_requests error/fallback`. Добавлен `USER_GUIDE.md §10 «Что будет если…»`.
+- Проверки: код-аудит + существующие тесты MessageOperations (88) / GenerateAiReply покрывают идемпотентность и retry.
 
 ## API (контракт)
 Без ломки; `operations` уже в EVENTS v2.

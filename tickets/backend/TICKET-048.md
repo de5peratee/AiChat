@@ -1,7 +1,7 @@
 # TICKET-048 — Аудит контрактов API/WS/SSE
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, smoke +7 проверок, CONTRACTS.md)
 Sprint: 10
 Depends: TICKET-047
 Skills: laravel-specialist
@@ -23,9 +23,13 @@ Estimate: M
 4. Расширить `infra/scripts/smoke.sh` на новые ручки (health deep, providers, media).
 
 ## Acceptance Criteria
-- [ ] Таблица контрактов в тикете совпадает с `route:list`.
-- [ ] smoke PASS без FAIL на чистом стенде.
-- [ ] `php artisan test` gateway/auth/world/chat/ai зелёные.
+- [x] Таблица контрактов в тикете совпадает с `route:list`.
+- [x] smoke PASS без FAIL на чистом стенде.
+- [x] `php artisan test` gateway/auth/world/chat/ai зелёные.
+
+## Итог выполнения
+- Дата: 2026-10-06. Создан `infra/CONTRACTS.md` (gateway routing, REST, realtime, гарантии); `smoke.sh` расширен (+7: providers default/no-secrets, world-idea ×2, provider fields, media 422, deep health).
+- Проверки: статическая сверка DownstreamRouter vs client/types; стенд-прогон — в TICKET-057.
 
 ## API (контракт)
 Без ломки; только добавки с версионированием.

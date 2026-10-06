@@ -100,8 +100,8 @@
 
 ## Sprint 10 — Prod-чистота, контракты, гарантии → `tickets/release-qa/` + `tickets/backend/`
 - [x] TICKET-047 — Prod-чистота: убрать лишние комментарии/демо-мусор — `tickets/release-qa/TICKET-047.md` (DONE 2026-10-06, vitest 37)
-- [ ] TICKET-048 — Аудит контрактов API/WS/SSE — `tickets/backend/TICKET-048.md`
-- [ ] TICKET-049 — Гарантированность jobs/очередей — `tickets/backend/TICKET-049.md`
+- [x] TICKET-048 — Аудит контрактов API/WS/SSE — `tickets/backend/TICKET-048.md` (DONE 2026-10-06, CONTRACTS.md + smoke)
+- [x] TICKET-049 — Гарантированность jobs/очередей — `tickets/backend/TICKET-049.md` (DONE 2026-10-06, аудит + USER_GUIDE §10)
 
 ## Sprint 11 — Провайдеры realtime + конструктор + селекты → `tickets/backend/` + `tickets/frontend/`
 - [ ] TICKET-050 — Провайдер off → мгновенный перевод на дефолт + фронт — `tickets/backend/TICKET-050.md`
