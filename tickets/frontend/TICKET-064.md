@@ -1,7 +1,7 @@
 # TICKET-064 — Порядок левого меню перетаскиванием
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, typecheck/lint/vitest 45/build)
 Sprint: 15
 Depends: —
 Skills: —
@@ -24,6 +24,12 @@ Estimate: M
 4. Мобильный drawer наследует то же поведение (HTML5 DnD — desktop; на тач — без реордера).
 
 ## Acceptance Criteria
-- [ ] Перетаскивание меняет порядок, после reload порядок тот же.
-- [ ] Закрепы/удаления/новые чаты не ломают порядок.
-- [ ] typecheck/lint/vitest зелёные (+spec порядка).
+- [x] Перетаскивание меняет порядок, после reload порядок тот же.
+- [x] Закрепы/удаления/новые чаты не ломают порядок.
+- [x] typecheck/lint/vitest зелёные (+spec порядка).
+
+## Итог выполнения
+- Дата: 2026-10-06. `lib/sidebarOrder.ts` (`applyOrder` + `reorderIds`, 5 тестов); `ui` store —
+  `sidebarOrder {chats, worlds}` в localStorage (`aichat.sidebarOrder`) + `setChatOrder/setWorldOrder`;
+  сайдбар: чаты и миры `draggable`, drop-подсветка, подсказка в заголовке. Новые элементы
+  дописываются в конец, удалённые игнорируются. `typecheck/lint/vitest 45/build`.
