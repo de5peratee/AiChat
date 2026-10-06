@@ -138,7 +138,10 @@ DO NOT:
 IMPORTANT:
 - strict_types=1 везде; `composer analyse` (larastan) должен быть зелёным — не прятать ошибки новым baseline;
 - новый эндпоинт: FormRequest → Service → Resource + Policy + тест; список из N = константа запросов;
-- money/credits — транзакция + lockForUpdate; идемпотентность по client_message_id/operation_id/ref_id.
+- money/credits — транзакция + lockForUpdate; идемпотентность по client_message_id/operation_id/ref_id;
+- после правок backend-кода перезапускай долгоживущие процессы: `docker compose restart horizon chat-service ai-orchestrator`
+  (воркер/`php artisan serve` держат загруженные классы в памяти — иначе изменения не применятся);
+- провайдер LLM — внутренняя деталь: фронт шлёт только модель, бэкенд выводит провайдера (`AiProviderCatalog::providerForModel`).
 ```
 
 ## 14. Architectural Rules

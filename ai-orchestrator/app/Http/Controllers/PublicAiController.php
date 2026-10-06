@@ -35,7 +35,7 @@ final class PublicAiController extends Controller
             $validated['description'] ?? '(пусто)',
         );
 
-        $text = trim($this->llm->chatOnce(
+        $text = $this->sanitizeIdea(trim($this->llm->chatOnce(
             [
                 ['role' => 'system', 'content' => Prompts::LORE_IDEA_PROMPT],
                 ['role' => 'user', 'content' => $context],
@@ -47,7 +47,7 @@ final class PublicAiController extends Controller
                 'purpose' => 'reply',
             ],
             ['purpose' => 'reply'],
-        ));
+        )));
 
         return response()->json(['data' => ['text' => $text]]);
     }
@@ -72,15 +72,21 @@ final class PublicAiController extends Controller
             $validated['context'] ?? '(пусто)'
         );
 
-        $text = trim($this->llm->chatOnce(
+        $text = $this->sanitizeIdea(trim($this->llm->chatOnce(
             [
                 ['role' => 'system', 'content' => $prompt],
                 ['role' => 'user', 'content' => $userContext],
             ],
             ['model' => (string) config('ai.cheap_model'), 'temperature' => 0.9, 'max_tokens' => 400, 'purpose' => 'reply'],
             ['purpose' => 'reply'],
-        ));
+        )));
 
         return response()->json(['data' => ['text' => $text, 'field' => $validated['field']]]);
+    }
+
+    /** Отсеиваем нечитаемый мусор от слабых моделей (наборы цифр/символов без букв). */
+    private function sanitizeIdea(string $text): string
+    {
+        return preg_match_all('/\p{L}/u', $text) >= 3 ? $text : '';
     }
 }

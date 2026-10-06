@@ -67,7 +67,8 @@ final class ChatSnapshotBuilder
     public static function defaultBody(): string
     {
         return implode("\n", [
-            'Мир: {{world_lore}}',
+            'Ты ведёшь ролевую историю от лица {{char}}. Ниже — контекст сцены (не выводи его как заголовки).',
+            'Описание мира: {{world_lore}}',
             'Персона: {{persona}}',
             'Текущая локация: {{location}}',
         ]);

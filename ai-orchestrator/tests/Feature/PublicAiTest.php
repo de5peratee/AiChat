@@ -38,4 +38,22 @@ final class PublicAiTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonStructure(['errors' => ['title']]);
     }
+
+    public function test_world_idea_discards_non_textual_garbage(): void
+    {
+        FakeProvider::$nextReply = '1233123132 123 111 33322';
+
+        $this->postJson('/api/v1/ai/world-idea', [
+            'title' => '123', 'genre' => 'fantasy', 'field' => 'description',
+        ])->assertOk()->assertJsonPath('data.text', '');
+    }
+
+    public function test_world_idea_keeps_meaningful_text(): void
+    {
+        FakeProvider::$nextReply = 'Тёмный лес раскинулся у границ гибнущих королевств.';
+
+        $this->postJson('/api/v1/ai/world-idea', [
+            'title' => 'Тёмный лес', 'genre' => 'fantasy', 'field' => 'description',
+        ])->assertOk()->assertJsonPath('data.text', 'Тёмный лес раскинулся у границ гибнущих королевств.');
+    }
 }

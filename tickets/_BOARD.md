@@ -209,6 +209,7 @@
 - [x] TICKET-105 — ai: пресеты OpenRouter (NSFW/RP, дешёвые) — `tickets/ai-engineer/TICKET-105.md`
 - [x] TICKET-106 — frontend: выбор модели на чат — `tickets/frontend/TICKET-106.md`
 - [x] TICKET-108 — chat: провайдер скрыт, выводится из модели — `tickets/backend/TICKET-108.md`
+- [x] TICKET-109 — ai: не выводить служебные заголовки + мусор визарда — `tickets/ai-engineer/TICKET-109.md`
 
 ## Техдолг
 
