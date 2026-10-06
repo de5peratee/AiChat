@@ -160,7 +160,7 @@
 ## Sprint 22 — Architecture → `tickets/backend/` + `tickets/ai-engineer/` + `tickets/frontend/`
 - [ ] TICKET-080 — chat: ChatAuthorization + доменные исключения — `tickets/backend/TICKET-080.md`
 - [ ] TICKET-081 — ai: FormRequest+Service+Resource — `tickets/ai-engineer/TICKET-081.md`
-- [ ] TICKET-082 — world: декомпозиция + атомарный счётчик + slug — `tickets/backend/TICKET-082.md`
+- [x] TICKET-082 — world: декомпозиция + атомарный счётчик + slug — `tickets/backend/TICKET-082.md`
 - [ ] TICKET-083 — frontend: realtime lifecycle + состояние + markdown singleton — `tickets/frontend/TICKET-083.md`
 
 ## Sprint 23 — Strict typing & static analysis → `tickets/devops/` + `tickets/frontend/`

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\InternalModerationController;
 use App\Http\Controllers\InternalWorldController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\PersonaController;
@@ -16,15 +17,15 @@ Route::prefix('v1')->group(function (): void {
     // Внутренние ручки для сервисов (X-Internal-Token), НЕ для браузера
     Route::middleware('internal.token')->prefix('internal')->group(function (): void {
         Route::get('/worlds/{world}', [InternalWorldController::class, 'show']);
-        Route::delete('/worlds/{world}', [InternalWorldController::class, 'destroy']);
+        Route::delete('/worlds/{world}', [InternalModerationController::class, 'destroy']);
         Route::get('/worlds/{world}/personas/{persona}', [InternalWorldController::class, 'persona']);
         Route::get('/prompt-templates/{prompt_template}', [InternalWorldController::class, 'template']);
         Route::get('/worlds/{world}/locations', [InternalWorldController::class, 'locations']);
         Route::post('/worlds/{world}/lore-matches', [InternalWorldController::class, 'loreMatches']);
         Route::post('/worlds/{world}/chats-count', [InternalWorldController::class, 'chatsCount']);
-        Route::post('/worlds/{world}/hidden', [InternalWorldController::class, 'setHidden']);
-        Route::post('/personas/{persona}/hidden', [InternalWorldController::class, 'setPersonaHidden']);
-        Route::post('/cache/worlds/clear', [InternalWorldController::class, 'clearWorldsCatalogCache']);
+        Route::post('/worlds/{world}/hidden', [InternalModerationController::class, 'setHidden']);
+        Route::post('/personas/{persona}/hidden', [InternalModerationController::class, 'setPersonaHidden']);
+        Route::post('/cache/worlds/clear', [InternalModerationController::class, 'clearWorldsCatalogCache']);
     });
 
     // Публичная витрина по токену — без авторизации

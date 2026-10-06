@@ -22,8 +22,11 @@ final class LocationService
     /** @param array<string, mixed> $data */
     public function update(Location $location, array $data): Location
     {
-        if (array_key_exists('slug', $data) && $data['slug'] !== null) {
-            $data['slug'] = $this->uniqueSlug($location->world_id, $data['slug'], $location->name, $location->id);
+        if (array_key_exists('slug', $data)) {
+            // null/пустой slug — не пишем NULL в NOT NULL колонку, а перегенерируем из (нового) имени.
+            $requested = is_string($data['slug']) && $data['slug'] !== '' ? $data['slug'] : null;
+            $name = is_string($data['name'] ?? null) && $data['name'] !== '' ? $data['name'] : $location->name;
+            $data['slug'] = $this->uniqueSlug($location->world_id, $requested, $name, $location->id);
         }
         $location->update($data);
 

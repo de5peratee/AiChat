@@ -55,13 +55,13 @@ final class WorldDeleter
         }
     }
 
-    /** @return bool false — есть чаты и force не передан (нужно подтверждение) */
-    public function delete(World $world, bool $force = false): bool
+    /** @return array{deleted: bool, count: int} */
+    public function delete(World $world, bool $force = false): array
     {
         $count = $this->countChats($world);
 
         if ($count > 0 && ! $force) {
-            return false;
+            return ['deleted' => false, 'count' => $count];
         }
 
         if ($force && $count > 0) {
@@ -71,7 +71,7 @@ final class WorldDeleter
         $world->shares()->delete();
         $world->delete();
 
-        return true;
+        return ['deleted' => true, 'count' => $count];
     }
 
     /** @return array<string, string> */

@@ -133,21 +133,13 @@ final class WorldController extends Controller
         }
 
         $force = $request->boolean('force');
-        $count = $this->deleter->countChats($world);
+        $result = $this->deleter->delete($world, $force);
 
-        if ($count > 0 && ! $force) {
+        if (! $result['deleted']) {
             return response()->json([
                 'code' => 'WORLD_HAS_CHATS',
-                'message' => "В мире {$count} чатов. Удаление возможно только вместе с ними.",
-                'chats_count' => $count,
-            ], 409);
-        }
-
-        if (! $this->deleter->delete($world, $force)) {
-            return response()->json([
-                'code' => 'WORLD_HAS_CHATS',
-                'message' => "В мире {$count} чатов. Удаление возможно только вместе с ними.",
-                'chats_count' => $count,
+                'message' => "В мире {$result['count']} чатов. Удаление возможно только вместе с ними.",
+                'chats_count' => $result['count'],
             ], 409);
         }
 

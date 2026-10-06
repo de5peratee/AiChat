@@ -1,7 +1,7 @@
 # TICKET-082 — world: декомпозиция InternalWorldController, атомарный счётчик, slug
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, world 88 passed, pint ok)
 Sprint: 22
 Depends: —
 Skills: clean-code, laravel-specialist
@@ -30,3 +30,12 @@ Estimate: M
 
 ## Risk
 Средний.
+
+## Итог выполнения
+- Дата: 2026-10-06.
+- `chatsCount` — атомарный `GREATEST(0, chats_count + delta)` без read-modify-write.
+- `LocationService::update` — `slug:null/''` перегенерируется из (нового) имени.
+- Убран двойной `countChats`: `WorldDeleter::delete` возвращает `{deleted,count}`, контроллер делает один вызов.
+- `InternalWorldController` разгружен: модерация/удаление/кэш вынесены в `InternalModerationController`.
+- Тесты: `test_chats_count_never_goes_negative`, `test_update_with_null_slug_regenerates_from_name`.
+- Проверки: world 88 passed, `pint --test` ok.

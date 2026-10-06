@@ -54,6 +54,17 @@ final class LocationTest extends TestCase
             ->assertUnprocessable()->assertJsonStructure(['errors' => ['slug']]);
     }
 
+    public function test_update_with_null_slug_regenerates_from_name(): void
+    {
+        $world = World::factory()->create(['owner_id' => 2]);
+        $location = Location::factory()->for($world)->create(['name' => 'Тёмный лес', 'slug' => 'temnyi-les']);
+
+        $this->withHeaders($this->asUser(2))
+            ->patchJson("/api/v1/locations/{$location->id}", ['name' => 'Светлый лес', 'slug' => null])
+            ->assertOk()
+            ->assertJsonPath('data.slug', 'svetlyi-les');
+    }
+
     public function test_second_start_location_unsets_first(): void
     {
         $world = World::factory()->create(['owner_id' => 2]);

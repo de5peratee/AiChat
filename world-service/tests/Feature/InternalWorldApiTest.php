@@ -105,6 +105,15 @@ final class InternalWorldApiTest extends TestCase
             ->assertOk()->assertJsonPath('data.chats_count', 5);
     }
 
+    public function test_chats_count_never_goes_negative(): void
+    {
+        $world = World::factory()->create(['chats_count' => 0]);
+
+        $this->withHeaders($this->internal())
+            ->postJson("/api/v1/internal/worlds/{$world->id}/chats-count", ['delta' => -1])
+            ->assertOk()->assertJsonPath('data.chats_count', 0);
+    }
+
     public function test_hidden_world_is_removed_from_public_listing_but_visible_to_owner(): void
     {
         $world = World::factory()->public()->create(['owner_id' => 2]);
