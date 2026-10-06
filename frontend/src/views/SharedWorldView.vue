@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import UiSelect from '@/components/UiSelect.vue';
-import { GitBranch, Globe2, MessageSquareDashed } from 'lucide-vue-next';
-import { computed, onMounted, ref } from 'vue';
+import { GitBranch, Globe2 } from 'lucide-vue-next';
+import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api, apiErrorMessage } from '@/api/client';
 import { useAuthStore } from '@/stores/auth';
@@ -16,17 +15,12 @@ const ui = useUiStore();
 
 const world = ref<SharedWorld | null>(null);
 const state = ref<'loading' | 'ready' | 'gone' | 'missing'>('loading');
-const selectedPersona = ref<number | null>(null);
-
-const sharedPersonaOptions = computed(() =>
-  (world.value?.personas ?? []).map((persona) => ({ value: String(persona.id), label: persona.name })),
-);
+const copying = ref(false);
 
 onMounted(async () => {
   try {
     const { data } = await api.get<{ data: SharedWorld }>(`/s/${route.params.token}`);
     world.value = data.data;
-    selectedPersona.value = data.data.personas[0]?.id ?? null;
     state.value = 'ready';
   } catch (error) {
     const status = (error as { response?: { status?: number } }).response?.status;
@@ -34,34 +28,24 @@ onMounted(async () => {
   }
 });
 
-async function startChat(): Promise<void> {
+/** Мир — шаблон: копируем себе (с токеном шаринга) и открываем свою копию. */
+async function copyToMe(): Promise<void> {
   if (!world.value) return;
   if (!auth.isAuthed) {
     await router.push({ name: 'login', query: { redirect: route.fullPath } });
     return;
   }
+  copying.value = true;
   try {
-    const { data } = await api.post<{ data: { id: number } }>('/chats', {
-      world_id: world.value.id,
-      persona_id: selectedPersona.value,
+    const { data } = await api.post<{ data: { id: number } }>(`/worlds/${world.value.id}/fork`, {
+      share_token: route.params.token,
     });
-    await router.push({ name: 'chat', params: { id: data.data.id } });
-  } catch (error) {
-    ui.toast(apiErrorMessage(error), 'error');
-  }
-}
-
-async function fork(): Promise<void> {
-  if (!world.value || !auth.isAuthed) {
-    await router.push({ name: 'login', query: { redirect: route.fullPath } });
-    return;
-  }
-  try {
-    const { data } = await api.post<{ data: { id: number } }>(`/worlds/${world.value.id}/fork`);
-    ui.toast('Мир склонирован.', 'success');
+    ui.toast('Мир скопирован себе. Выберите героя и начните чат.', 'success');
     await router.push({ name: 'world-detail', params: { id: data.data.id } });
   } catch (error) {
     ui.toast(apiErrorMessage(error), 'error');
+  } finally {
+    copying.value = false;
   }
 }
 </script>
@@ -91,9 +75,10 @@ async function fork(): Promise<void> {
             <span v-for="tag in world.tags" :key="tag" class="chip">{{ tag }}</span>
           </div>
           <div class="mt-4 flex flex-wrap gap-2">
-            <UiSelect v-if="world.personas.length" :model-value="String(selectedPersona)" class="max-w-xs" :options="sharedPersonaOptions" aria-label="Персона" @update:model-value="(v) => (selectedPersona = Number(v))" />
-            <button class="btn-primary" @click="startChat"><MessageSquareDashed class="h-4 w-4" /> Начать чат в этом мире</button>
-            <button class="btn-ghost" @click="fork"><GitBranch class="h-4 w-4" /> Форкнуть себе</button>
+            <p class="w-full text-xs text-muted">Это мир-шаблон. Скопируйте его себе, выберите героя и начните чат.</p>
+            <button class="btn-primary" :disabled="copying" @click="copyToMe">
+              <GitBranch class="h-4 w-4" /> {{ copying ? 'Копируем…' : 'Скопировать себе' }}
+            </button>
           </div>
         </div>
       </header>

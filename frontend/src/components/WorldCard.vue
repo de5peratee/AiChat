@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Pencil, Trash2 } from 'lucide-vue-next';
+import { GitBranch, Pencil, Trash2 } from 'lucide-vue-next';
 import { useRouter } from 'vue-router';
 import type { World } from '@/api/types';
 
 withDefaults(defineProps<{ world: World; isOwner?: boolean }>(), { isOwner: false });
 
-defineEmits<{ delete: [World] }>();
+defineEmits<{ delete: [World]; copy: [World] }>();
 
 const router = useRouter();
 </script>
@@ -42,6 +42,15 @@ const router = useRouter();
           @click.prevent.stop="$emit('delete', world)"
         >
           <Trash2 class="h-3.5 w-3.5" />
+        </button>
+      </div>
+      <div v-else class="absolute inset-x-2 bottom-2 flex justify-end">
+        <button
+          class="flex items-center gap-1 rounded-lg bg-canvas/90 px-2 py-1 text-xs text-muted shadow-glass transition hover:text-accent"
+          :aria-label="`Скопировать мир ${world.title} себе`"
+          @click.prevent.stop="$emit('copy', world)"
+        >
+          <GitBranch class="h-3.5 w-3.5" /> Скопировать себе
         </button>
       </div>
     </div>

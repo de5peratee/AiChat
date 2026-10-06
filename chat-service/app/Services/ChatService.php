@@ -35,9 +35,9 @@ final class ChatService
         if ($world === null) {
             abort(404);
         }
-        $isPublic = ($world['visibility'] ?? 'private') === 'public';
-        if (! $isPublic && (int) ($world['owner_id'] ?? 0) !== $identity->id) {
-            abort(403);
+        // Мир — это шаблон: играть можно только в своём мире (чужой сначала копируется форком).
+        if ((int) ($world['owner_id'] ?? 0) !== $identity->id && ! $identity->isAdmin) {
+            abort(403, 'Это чужой мир. Скопируйте его себе, чтобы начать чат.');
         }
 
         $persona = null;

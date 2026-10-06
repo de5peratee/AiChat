@@ -53,24 +53,6 @@ const THEME_KEY = 'aichat.theme';
 const PALETTE_KEY = 'aichat.palette';
 const SIDEBAR_KEY = 'aichat.sidebar';
 const MODEL_KEY = 'aichat.model';
-const ORDER_KEY = 'aichat.sidebarOrder';
-
-interface SidebarOrder {
-  chats: number[];
-  worlds: number[];
-}
-
-function readOrder(): SidebarOrder {
-  try {
-    const raw = JSON.parse(localStorage.getItem(ORDER_KEY) ?? '{}') as Partial<SidebarOrder>;
-    return {
-      chats: Array.isArray(raw.chats) ? raw.chats.filter((id) => typeof id === 'number') : [],
-      worlds: Array.isArray(raw.worlds) ? raw.worlds.filter((id) => typeof id === 'number') : [],
-    };
-  } catch {
-    return { chats: [], worlds: [] };
-  }
-}
 
 function isPalette(value: string | null): value is PaletteName {
   return PALETTES.some((p) => p.id === value);
@@ -94,8 +76,6 @@ export const useUiStore = defineStore('ui', () => {
   const ageGateOpen = ref(false);
   /** Модель ИИ по умолчанию (выбирается в настройках, применяется к новым чатам). */
   const defaultModel = ref<string>(localStorage.getItem(MODEL_KEY) ?? '');
-  /** Пользовательский порядок чатов и миров в сайдбаре (drag-and-drop). */
-  const sidebarOrder = ref<SidebarOrder>(readOrder());
   let ageGateRetry: (() => Promise<void>) | null = null;
   let toastSeq = 0;
 
@@ -126,20 +106,6 @@ export const useUiStore = defineStore('ui', () => {
   function setDefaultModel(value: string): void {
     defaultModel.value = value;
     localStorage.setItem(MODEL_KEY, value);
-  }
-
-  function persistOrder(): void {
-    localStorage.setItem(ORDER_KEY, JSON.stringify(sidebarOrder.value));
-  }
-
-  function setChatOrder(ids: number[]): void {
-    sidebarOrder.value = { ...sidebarOrder.value, chats: ids };
-    persistOrder();
-  }
-
-  function setWorldOrder(ids: number[]): void {
-    sidebarOrder.value = { ...sidebarOrder.value, worlds: ids };
-    persistOrder();
   }
 
   function toggleSidebar(): void {
@@ -189,8 +155,8 @@ export const useUiStore = defineStore('ui', () => {
   }
 
   return {
-    theme, palette, sidebarCollapsed, mobileSidebarOpen, commandPaletteOpen, tourOpen, toasts, ageGateOpen, defaultModel, sidebarOrder,
-    applyTheme, setTheme, toggleTheme, applyPalette, setPalette, setDefaultModel, setChatOrder, setWorldOrder, toggleSidebar, startTour, closeTour,
+    theme, palette, sidebarCollapsed, mobileSidebarOpen, commandPaletteOpen, tourOpen, toasts, ageGateOpen, defaultModel,
+    applyTheme, setTheme, toggleTheme, applyPalette, setPalette, setDefaultModel, toggleSidebar, startTour, closeTour,
     toast, dismissToast, openAgeGate, acceptAgeGate, declineAgeGate,
   };
 });

@@ -128,11 +128,15 @@
 - [x] TICKET-061 — Выбор модели только в настройках — `tickets/frontend/TICKET-061.md` (DONE 2026-10-06, vitest 40)
 - [x] TICKET-062 — Редактирование мира отдельной страницей — `tickets/frontend/TICKET-062.md` (DONE 2026-10-06, vitest 40/build)
 - [x] TICKET-063 — Тексты без «цитат» — `tickets/frontend/TICKET-063.md` (DONE 2026-10-06, vitest 40)
-- [x] TICKET-064 — Порядок левого меню перетаскиванием — `tickets/frontend/TICKET-064.md` (DONE 2026-10-06, vitest 45)
+- [~] TICKET-064 — Порядок левого меню перетаскиванием — `tickets/frontend/TICKET-064.md` (SUPERSEDED, откат в 068)
 
 ## Sprint 16 — Автор мира
 - [x] TICKET-065 — Создатель мира в API — `tickets/backend/TICKET-065.md` (DONE 2026-10-06, auth 27/world 79)
 - [x] TICKET-066 — Фронт: создатель + карандаш только владельцу — `tickets/frontend/TICKET-066.md` (DONE 2026-10-06, vitest 45)
+
+## Sprint 17 — Мир как шаблон
+- [x] TICKET-067 — Играть только в своём мире — `tickets/backend/TICKET-067.md` (DONE 2026-10-06, chat 97)
+- [x] TICKET-068 — Витрина + форк, без drag&drop — `tickets/frontend/TICKET-068.md` (DONE 2026-10-06, vitest 40)
 
 ## Техдолг
 

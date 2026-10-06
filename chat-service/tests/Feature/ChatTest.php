@@ -176,6 +176,17 @@ final class ChatTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_foreign_public_world_forbidden_copy_first(): void
+    {
+        // Мир — шаблон: даже публичный чужой мир нельзя играть без копии себе.
+        $this->fakeWorld(['owner_id' => 99, 'visibility' => 'public']);
+
+        $this->withHeaders($this->asUser(2))
+            ->postJson('/api/v1/chats', ['world_id' => 5])
+            ->assertForbidden()
+            ->assertJsonPath('message', 'Это чужой мир. Скопируйте его себе, чтобы начать чат.');
+    }
+
     public function test_unknown_world_404(): void
     {
         Http::fake([self::WORLD_URL => Http::response(['message' => 'Not found'], 404)]);

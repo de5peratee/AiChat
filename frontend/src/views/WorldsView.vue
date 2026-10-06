@@ -2,6 +2,7 @@
 import UiSelect from '@/components/UiSelect.vue';
 import { Plus, Telescope } from 'lucide-vue-next';
 import { onMounted, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import AppShell from '@/components/AppShell.vue';
 import WorldCard from '@/components/WorldCard.vue';
 import EmptyState from '@/components/EmptyState.vue';
@@ -18,6 +19,7 @@ import type { World, WorldGenre } from '@/api/types';
 const worlds = useWorldsStore();
 const auth = useAuthStore();
 const ui = useUiStore();
+const router = useRouter();
 const search = ref('');
 let debounce: number | undefined;
 
@@ -47,6 +49,16 @@ function loadMore(): void {
 
 function isOwner(world: { owner_id: number }): boolean {
   return world.owner_id === auth.user?.id;
+}
+
+async function copyWorld(world: World): Promise<void> {
+  try {
+    const copy = await worlds.fork(world.id);
+    ui.toast('Мир скопирован себе', 'success');
+    await router.push({ name: 'world-detail', params: { id: copy.id } });
+  } catch (error) {
+    ui.toast(apiErrorMessage(error), 'error');
+  }
 }
 
 const deleteTarget = ref<World | null>(null);
@@ -115,6 +127,7 @@ async function confirmDelete(): Promise<void> {
           :is-owner="isOwner(world)"
           :style="{ animationDelay: `${Math.min(index, 8) * 40}ms` }"
           @delete="openDelete(world)"
+          @copy="copyWorld"
         />
       </div>
 

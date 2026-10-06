@@ -1,7 +1,7 @@
 # TICKET-064 — Порядок левого меню перетаскиванием
 
 ```meta
-Status: DONE (2026-10-06, typecheck/lint/vitest 45/build)
+Status: SUPERSEDED (откат в TICKET-068 — drag&drop ломал клик по миру)
 Sprint: 15
 Depends: —
 Skills: —

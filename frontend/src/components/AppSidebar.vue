@@ -7,7 +7,6 @@ import { useChatStore } from '@/stores/chat';
 import { useWorldsStore } from '@/stores/worlds';
 import { useAuthStore } from '@/stores/auth';
 import { apiErrorMessage, errorCode } from '@/api/client';
-import { applyOrder, reorderIds } from '@/lib/sidebarOrder';
 import ChatSettingsDrawer from '@/components/ChatSettingsDrawer.vue';
 import ErrorState from '@/components/ErrorState.vue';
 import LoadingSkeleton from '@/components/LoadingSkeleton.vue';
@@ -64,41 +63,12 @@ async function confirmDeleteWorld(): Promise<void> {
 /** В мобильном drawer сайдбар всегда развёрнут (сворачивание — только desktop) */
 const collapsed = computed(() => !props.forceExpanded && ui.sidebarCollapsed);
 
-const orderedChats = computed(() => applyOrder(chat.chats, ui.sidebarOrder.chats));
-const pinnedChats = computed(() => orderedChats.value.filter((c) => c.is_pinned));
-const recentChats = computed(() => orderedChats.value.filter((c) => !c.is_pinned));
+const pinnedChats = computed(() => chat.chats.filter((c) => c.is_pinned));
+const recentChats = computed(() => chat.chats.filter((c) => !c.is_pinned));
 
-const orderedWorlds = computed(() => applyOrder(worlds.items, ui.sidebarOrder.worlds));
-const sidebarWorlds = computed(() => orderedWorlds.value.slice(0, 6));
-
-const dragChatId = ref<number | null>(null);
-const dragOverChatId = ref<number | null>(null);
-const dragWorldId = ref<number | null>(null);
-const dragOverWorldId = ref<number | null>(null);
-
-function dropChat(targetId: number): void {
-  if (dragChatId.value !== null && dragChatId.value !== targetId) {
-    ui.setChatOrder(reorderIds(orderedChats.value.map((c) => c.id), dragChatId.value, targetId));
-  }
-  endDragChat();
-}
-
-function dropWorld(targetId: number): void {
-  if (dragWorldId.value !== null && dragWorldId.value !== targetId) {
-    ui.setWorldOrder(reorderIds(orderedWorlds.value.map((w) => w.id), dragWorldId.value, targetId));
-  }
-  endDragWorld();
-}
-
-function endDragChat(): void {
-  dragChatId.value = null;
-  dragOverChatId.value = null;
-}
-
-function endDragWorld(): void {
-  dragWorldId.value = null;
-  dragOverWorldId.value = null;
-}
+/** В «Моих мирах» — только собственные; публичные чужие живут в витрине /worlds. */
+const ownedWorlds = computed(() => worlds.items.filter(isWorldOwner));
+const sidebarWorlds = computed(() => ownedWorlds.value.slice(0, 6));
 
 function isActiveChat(item: Chat): boolean {
   return route.name === 'chat' && Number(route.params.id) === item.id;
@@ -186,7 +156,7 @@ function planLabel(): string {
         <template v-if="!collapsed">
           <!-- Чаты -->
           <section data-tour="chats" class="space-y-0.5">
-            <h3 class="flex items-center gap-1.5 px-1 pb-1 text-xs uppercase tracking-wide text-muted" title="Перетащите чат, чтобы изменить порядок">
+            <h3 class="flex items-center gap-1.5 px-1 pb-1 text-xs uppercase tracking-wide text-muted">
               <Pin class="h-3 w-3" /> Чаты
             </h3>
 
@@ -208,13 +178,8 @@ function planLabel(): string {
                   v-for="item in pinnedChats"
                   :key="`pin-${item.id}`"
                   :to="{ name: 'chat', params: { id: item.id } }"
-                  draggable="true"
-                  class="group flex cursor-grab items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition"
-                  :class="[isActiveChat(item) ? 'bg-accent/15 font-medium text-ink' : 'hover:bg-edge/40', dragOverChatId === item.id && dragChatId !== item.id ? 'ring-1 ring-accent' : '']"
-                  @dragstart="dragChatId = item.id"
-                  @dragover.prevent="dragOverChatId = item.id"
-                  @drop.prevent="dropChat(item.id)"
-                  @dragend="endDragChat"
+                  class="group flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition"
+                  :class="isActiveChat(item) ? 'bg-accent/15 font-medium text-ink' : 'hover:bg-edge/40'"
                 >
                   <Pin class="h-3.5 w-3.5 shrink-0 fill-current text-accent" />
                   <span class="min-w-0 flex-1 truncate">{{ item.title }}</span>
@@ -246,13 +211,8 @@ function planLabel(): string {
                 v-for="item in recentChats"
                 :key="item.id"
                 :to="{ name: 'chat', params: { id: item.id } }"
-                draggable="true"
-                class="group flex cursor-grab items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition"
-                :class="[isActiveChat(item) ? 'bg-accent/15 font-medium text-ink' : 'text-muted hover:bg-edge/40 hover:text-ink', dragOverChatId === item.id && dragChatId !== item.id ? 'ring-1 ring-accent' : '']"
-                @dragstart="dragChatId = item.id"
-                @dragover.prevent="dragOverChatId = item.id"
-                @drop.prevent="dropChat(item.id)"
-                @dragend="endDragChat"
+                class="group flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition"
+                :class="isActiveChat(item) ? 'bg-accent/15 font-medium text-ink' : 'text-muted hover:bg-edge/40 hover:text-ink'"
               >
                 <span class="min-w-0 flex-1 truncate">{{ item.title }}</span>
                 <button
@@ -283,20 +243,14 @@ function planLabel(): string {
           <!-- Миры -->
           <div class="border-t border-edge/70" role="separator" aria-hidden="true" />
           <section data-tour="worlds" class="space-y-0.5">
-            <h3 class="flex items-center gap-1.5 px-1 pb-1 text-xs uppercase tracking-wide text-muted" title="Перетащите мир, чтобы изменить порядок">
+            <h3 class="flex items-center gap-1.5 px-1 pb-1 text-xs uppercase tracking-wide text-muted">
               <Globe2 class="h-3 w-3" /> Мои миры
             </h3>
             <RouterLink
               v-for="world in sidebarWorlds"
               :key="world.id"
               :to="{ name: 'world-detail', params: { id: world.id } }"
-              draggable="true"
-              class="group flex cursor-grab items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-muted transition hover:bg-edge/40 hover:text-ink"
-              :class="dragOverWorldId === world.id && dragWorldId !== world.id ? 'ring-1 ring-accent' : ''"
-              @dragstart="dragWorldId = world.id"
-              @dragover.prevent="dragOverWorldId = world.id"
-              @drop.prevent="dropWorld(world.id)"
-              @dragend="endDragWorld"
+              class="group flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-muted transition hover:bg-edge/40 hover:text-ink"
             >
               <span class="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-gradient-to-br from-accent/20 to-accent-2/20 text-[10px] font-semibold uppercase text-accent">
                 {{ world.title.charAt(0) }}
@@ -372,12 +326,12 @@ function planLabel(): string {
     </button>
 
     <ModalDialog :open="newChatOpen" title="В каком мире начать?" @close="newChatOpen = false">
-      <p v-if="!worlds.items.length" class="text-sm text-muted">
+      <p v-if="!ownedWorlds.length" class="text-sm text-muted">
         Сначала создайте мир.
       </p>
       <div class="max-h-72 space-y-1 overflow-y-auto">
         <button
-          v-for="world in worlds.items"
+          v-for="world in ownedWorlds"
           :key="world.id"
           class="flex w-full items-center justify-between rounded-xl border border-edge px-3 py-2 text-left text-sm hover:border-accent/60 disabled:opacity-50"
           :disabled="creating"

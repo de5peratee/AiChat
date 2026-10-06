@@ -63,11 +63,12 @@ onMounted(async () => {
   }
 });
 
-async function fork(): Promise<void> {
+/** Чужой мир — шаблон: копируем себе и сразу начинаем чат в копии. */
+async function copyAndPlay(): Promise<void> {
   try {
     const copy = await worlds.fork(worldId.value);
-    ui.toast('Создана приватная копия.', 'success');
-    await router.push({ name: 'world-detail', params: { id: copy.id } });
+    const created = await chats.createChat({ world_id: copy.id });
+    await router.push({ name: 'chat', params: { id: created.id } });
   } catch (error) {
     ui.toast(apiErrorMessage(error), 'error');
   }
@@ -153,14 +154,17 @@ async function confirmRemove(): Promise<void> {
             <span v-for="tag in worlds.current?.tags ?? []" :key="tag" class="chip">{{ tag }}</span>
           </div>
           <div class="mt-4 flex flex-wrap items-center gap-2">
-            <UiSelect v-if="worlds.personas.length" :model-value="String(personaForChat)" class="max-w-48" :options="personaOptions" aria-label="Персона для чата" @update:model-value="(v) => (personaForChat = Number(v))" />
-            <button class="btn-primary" @click="startChat">Начать чат</button>
             <template v-if="isOwner">
+              <UiSelect v-if="worlds.personas.length" :model-value="String(personaForChat)" class="max-w-48" :options="personaOptions" aria-label="Персона для чата" @update:model-value="(v) => (personaForChat = Number(v))" />
+              <button class="btn-primary" @click="startChat">Начать чат</button>
               <RouterLink :to="{ name: 'world-edit', params: { id: worldId } }" class="btn-ghost"><Pencil class="h-4 w-4" /> Редактировать</RouterLink>
-              <button class="btn-ghost" @click="openShare"><Link2 class="h-4 w-4" /> Share</button>
+              <button class="btn-ghost" @click="openShare"><Link2 class="h-4 w-4" /> Поделиться</button>
               <button class="btn-ghost border-rose-500/40 text-rose-500" @click="remove"><Trash2 class="h-4 w-4" /> Удалить</button>
             </template>
-            <button class="btn-ghost" @click="fork"><GitBranch class="h-4 w-4" /> Форк</button>
+            <template v-else>
+              <p class="text-xs text-muted">Это чужой мир-шаблон. Скопируйте его себе, чтобы играть.</p>
+              <button class="btn-primary" @click="copyAndPlay"><GitBranch class="h-4 w-4" /> Скопировать себе и играть</button>
+            </template>
           </div>
         </div>
       </header>

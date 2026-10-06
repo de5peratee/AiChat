@@ -127,8 +127,8 @@ export const useWorldsStore = defineStore('worlds', () => {
     items.value = items.value.filter((w) => w.id !== id);
   }
 
-  async function fork(id: number): Promise<World> {
-    const { data } = await api.post<{ data: World }>(`/worlds/${id}/fork`);
+  async function fork(id: number, shareToken?: string): Promise<World> {
+    const { data } = await api.post<{ data: World }>(`/worlds/${id}/fork`, shareToken ? { share_token: shareToken } : {});
     return data.data;
   }
 
