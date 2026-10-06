@@ -74,7 +74,10 @@ async function fork(): Promise<void> {
 
     <template v-else-if="world">
       <header class="card overflow-hidden">
-        <div class="grid h-48 place-items-center bg-gradient-to-br from-accent/30 via-accent-2/20 to-surface text-5xl">🌍</div>
+        <img v-if="world.cover_image_url" :src="world.cover_image_url" alt="" class="h-48 w-full object-cover" />
+        <div v-else class="grid h-48 place-items-center bg-gradient-to-br from-accent/30 via-accent-2/20 to-surface">
+          <Globe2 class="h-12 w-12 text-accent/60" />
+        </div>
         <div class="p-5">
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-xl font-semibold">{{ world.title }}</h1>
@@ -82,6 +85,7 @@ async function fork(): Promise<void> {
             <span v-if="world.nsfw" class="rounded-full bg-rose-600/90 px-2 py-0.5 text-xs text-white">18+</span>
           </div>
           <p v-if="world.tagline" class="mt-1 text-muted">{{ world.tagline }}</p>
+          <p v-if="world.owner" class="mt-1 text-xs text-muted">Создатель: {{ world.owner.name }}</p>
           <p class="mt-3 whitespace-pre-wrap text-sm">{{ world.description }}</p>
           <div class="mt-3 flex flex-wrap gap-1">
             <span v-for="tag in world.tags" :key="tag" class="chip">{{ tag }}</span>

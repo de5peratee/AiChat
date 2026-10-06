@@ -12,12 +12,16 @@ use App\Policies\LocationPolicy;
 use App\Policies\PersonaPolicy;
 use App\Policies\WorldLoreEntryPolicy;
 use App\Policies\WorldPolicy;
+use App\Support\OwnerDirectory;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 final class AppServiceProvider extends ServiceProvider
 {
-    public function register(): void {}
+    public function register(): void
+    {
+        $this->app->singleton(OwnerDirectory::class);
+    }
 
     public function boot(): void
     {

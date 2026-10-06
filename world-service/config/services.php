@@ -41,4 +41,7 @@ return [
     // TICKET-034: проверка чатов мира перед удалением и их очистка
     'chat_url' => env('CHAT_SERVICE_URL', 'http://chat-service:8000'),
 
+    // TICKET-065: имена/аватары создателей миров
+    'auth_url' => env('AUTH_SERVICE_URL', 'http://auth-service:8000'),
+
 ];

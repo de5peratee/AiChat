@@ -128,10 +128,36 @@ final class WorldTest extends TestCase
         $mine->assertOk()->assertJsonCount(2, 'data');
     }
 
+    public function test_index_and_show_expose_owner_name(): void
+    {
+        config(['worlds.owners_enabled' => true]);
+        Http::fake(['*internal/users/batch*' => Http::response(['data' => ['users' => [
+            ['id' => 2, 'name' => 'Алиса', 'avatar_url' => 'https://cdn/a.png'],
+        ]]])]);
+
+        $world = World::factory()->public()->create(['owner_id' => 2]);
+
+        $this->getJson('/api/v1/worlds')->assertOk()->assertJsonPath('data.0.owner.name', 'Алиса');
+
+        $this->withHeaders($this->asUser(2))->getJson("/api/v1/worlds/{$world->id}")
+            ->assertOk()
+            ->assertJsonPath('data.owner.name', 'Алиса')
+            ->assertJsonPath('data.owner.avatar_url', 'https://cdn/a.png');
+    }
+
+    public function test_owner_is_null_when_auth_unavailable(): void
+    {
+        config(['worlds.owners_enabled' => true]);
+        Http::fake(['*internal/users/batch*' => Http::response(['message' => 'down'], 500)]);
+
+        World::factory()->public()->create(['owner_id' => 2]);
+
+        $this->getJson('/api/v1/worlds')->assertOk()->assertJsonPath('data.0.owner', null);
+    }
+
     public function test_pagination_respects_per_page(): void
     {
         World::factory()->public()->count(5)->create(['owner_id' => 2]);
-
         $this->getJson('/api/v1/worlds?per_page=2')
             ->assertOk()
             ->assertJsonCount(2, 'data')

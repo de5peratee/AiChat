@@ -130,6 +130,10 @@
 - [x] TICKET-063 — Тексты без «цитат» — `tickets/frontend/TICKET-063.md` (DONE 2026-10-06, vitest 40)
 - [x] TICKET-064 — Порядок левого меню перетаскиванием — `tickets/frontend/TICKET-064.md` (DONE 2026-10-06, vitest 45)
 
+## Sprint 16 — Автор мира
+- [x] TICKET-065 — Создатель мира в API — `tickets/backend/TICKET-065.md` (DONE 2026-10-06, auth 27/world 79)
+- [x] TICKET-066 — Фронт: создатель + карандаш только владельцу — `tickets/frontend/TICKET-066.md` (DONE 2026-10-06, vitest 45)
+
 ## Техдолг
 
 Реестр осознанно отложенного: `tickets/TECH_DEBT.md` (TD-001 — доменные статусы через backed-enum вместо мапперов).

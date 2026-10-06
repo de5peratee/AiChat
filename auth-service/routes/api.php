@@ -30,5 +30,6 @@ Route::prefix('v1')->group(function (): void {
     Route::middleware('internal.token')->group(function (): void {
         Route::get('/internal/me', [AuthController::class, 'internalMe']);
         Route::get('/internal/users/{user}', [InternalUserController::class, 'show']);
+        Route::post('/internal/users/batch', [InternalUserController::class, 'batch']);
     });
 });

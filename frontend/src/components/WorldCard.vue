@@ -50,7 +50,10 @@ const router = useRouter();
       <p v-if="world.tagline" class="line-clamp-2 text-sm text-muted">{{ world.tagline }}</p>
       <div class="mt-auto flex items-center gap-1.5 pt-2">
         <span v-for="tag in world.tags.slice(0, 3)" :key="tag" class="chip">{{ tag }}</span>
-        <span class="ml-auto text-xs text-muted">{{ world.chats_count }} чатов</span>
+        <span v-if="!isOwner && world.owner" class="truncate text-xs text-muted" :title="`Создатель: ${world.owner.name}`">
+          от {{ world.owner.name }}
+        </span>
+        <span class="ml-auto shrink-0 text-xs text-muted">{{ world.chats_count }} чатов</span>
       </div>
     </div>
   </RouterLink>

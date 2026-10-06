@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Support\OwnerDirectory;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -18,6 +19,7 @@ final class SharedWorldResource extends JsonResource
         return [
             'id' => $this->id,
             'title' => $this->title,
+            'owner' => app(OwnerDirectory::class)->get((int) $this->owner_id),
             'tagline' => $this->tagline,
             'genre' => $this->genre,
             'tags' => $this->tags,

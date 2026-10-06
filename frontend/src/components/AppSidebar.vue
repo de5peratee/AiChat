@@ -303,6 +303,7 @@ function planLabel(): string {
               </span>
               <span class="min-w-0 flex-1 truncate">{{ world.title }}</span>
               <button
+                v-if="isWorldOwner(world)"
                 class="shrink-0 text-muted transition hover:text-accent"
                 :aria-label="`Редактировать мир ${world.title}`"
                 @click.prevent.stop="router.push({ name: 'world-edit', params: { id: world.id } })"

@@ -11,6 +11,7 @@ use App\Http\Resources\WorldResource;
 use App\Models\World;
 use App\Services\WorldDeleter;
 use App\Services\WorldService;
+use App\Support\OwnerDirectory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -60,6 +61,8 @@ final class WorldController extends Controller
             ? Cache::remember($cacheKey, 60, $load)
             : $load();
 
+        app(OwnerDirectory::class)->prime($page->getCollection()->pluck('owner_id')->all());
+
         return WorldResource::collection($page)->response();
     }
 
@@ -99,6 +102,8 @@ final class WorldController extends Controller
         if (Gate::forUser($identity)->denies('view', $world)) {
             abort(404); // чужой private неотличим от несуществующего
         }
+
+        app(OwnerDirectory::class)->prime([$world->owner_id]);
 
         return response()->json(['data' => new WorldResource($world)]);
     }

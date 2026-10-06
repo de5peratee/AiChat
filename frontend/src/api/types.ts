@@ -28,9 +28,16 @@ export interface UserPersona {
   is_default: boolean;
 }
 
+export interface WorldOwner {
+  id: number;
+  name: string;
+  avatar_url: string | null;
+}
+
 export interface World {
   id: number;
   owner_id: number;
+  owner?: WorldOwner | null;
   title: string;
   tagline: string | null;
   genre: WorldGenre;
@@ -221,6 +228,7 @@ export interface AuthPayload {
 export interface SharedWorld {
   id: number;
   title: string;
+  owner?: WorldOwner | null;
   tagline: string | null;
   genre: WorldGenre;
   tags: string[];

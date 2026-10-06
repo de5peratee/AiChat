@@ -65,4 +65,21 @@ final class InternalAuthTest extends TestCase
         $this->flushHeaders();
         $this->getJson("/api/v1/internal/users/{$user->id}")->assertForbidden();
     }
+
+    public function test_internal_users_batch_returns_minimal_authors(): void
+    {
+        $alice = User::factory()->create(['name' => 'Алиса', 'avatar_url' => 'https://cdn/a.png']);
+        $bob = User::factory()->create(['name' => 'Боб']);
+
+        $this->withHeader('X-Internal-Token', 'test-internal-secret')
+            ->postJson('/api/v1/internal/users/batch', ['ids' => [$alice->id, $bob->id, 999999]])
+            ->assertOk()
+            ->assertJsonCount(2, 'data.users')
+            ->assertJsonPath('data.users.0.name', 'Алиса')
+            ->assertJsonPath('data.users.0.avatar_url', 'https://cdn/a.png')
+            ->assertJsonPath('data.users.1.avatar_url', null);
+
+        $this->flushHeaders();
+        $this->postJson('/api/v1/internal/users/batch', ['ids' => [$alice->id]])->assertForbidden();
+    }
 }

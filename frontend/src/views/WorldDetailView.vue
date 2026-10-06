@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import UiSelect from '@/components/UiSelect.vue';
-import { Drama, GitBranch, Link2, Map, MessagesSquare, Pencil, ScrollText, Trash2 } from 'lucide-vue-next';
+import { Drama, GitBranch, Link2, Map, MessagesSquare, Pencil, ScrollText, Trash2, UserRound } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppShell from '@/components/AppShell.vue';
@@ -142,6 +142,13 @@ async function confirmRemove(): Promise<void> {
             <span v-if="worlds.current?.nsfw" class="rounded-full bg-rose-600/90 px-2 py-0.5 text-xs text-white">18+</span>
           </div>
           <p v-if="worlds.current?.tagline" class="mt-1 text-muted">{{ worlds.current.tagline }}</p>
+          <p class="mt-2 flex items-center gap-1.5 text-xs text-muted">
+            <img v-if="worlds.current?.owner?.avatar_url" :src="worlds.current.owner.avatar_url" alt="" class="h-5 w-5 rounded-full object-cover" />
+            <UserRound v-else class="h-3.5 w-3.5" />
+            <span v-if="isOwner">Ваш мир</span>
+            <span v-else-if="worlds.current?.owner">Создатель: {{ worlds.current.owner.name }}</span>
+            <span v-else>Автор неизвестен</span>
+          </p>
           <div class="mt-2 flex flex-wrap gap-1">
             <span v-for="tag in worlds.current?.tags ?? []" :key="tag" class="chip">{{ tag }}</span>
           </div>

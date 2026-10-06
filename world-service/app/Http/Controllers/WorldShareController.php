@@ -13,6 +13,7 @@ use App\Http\Resources\WorldShareResource;
 use App\Models\World;
 use App\Models\WorldShare;
 use App\Services\WorldShareService;
+use App\Support\OwnerDirectory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -67,6 +68,8 @@ final class WorldShareController extends Controller
             'personas' => fn ($q) => $q->latest('id'),
             'locations' => fn ($q) => $q->orderBy('sort_order')->orderBy('id'),
         ]);
+
+        app(OwnerDirectory::class)->prime([$world->owner_id]);
 
         return response()->json(['data' => new SharedWorldResource($world)]);
     }
