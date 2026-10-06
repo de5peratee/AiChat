@@ -9,7 +9,6 @@ import { useAuthStore } from '@/stores/auth';
 import { apiErrorMessage, errorCode } from '@/api/client';
 import ChatSettingsDrawer from '@/components/ChatSettingsDrawer.vue';
 import ErrorState from '@/components/ErrorState.vue';
-import WorldEditDrawer from '@/components/WorldEditDrawer.vue';
 import LoadingSkeleton from '@/components/LoadingSkeleton.vue';
 import ModalDialog from '@/components/ModalDialog.vue';
 import type { Chat, World } from '@/api/types';
@@ -28,7 +27,6 @@ const creating = ref(false);
 const deleteTarget = ref<Chat | null>(null);
 const deleting = ref(false);
 const settingsChat = ref<Chat | null>(null);
-const editWorld = ref<World | null>(null);
 const deleteWorld = ref<World | null>(null);
 const deleteWorldChats = ref(0);
 const deletingWorld = ref(false);
@@ -38,7 +36,6 @@ function isWorldOwner(world: World): boolean {
 }
 
 function askDeleteWorld(world: World): void {
-  editWorld.value = null;
   deleteWorld.value = world;
   deleteWorldChats.value = world.chats_count ?? 0;
 }
@@ -258,7 +255,7 @@ function planLabel(): string {
               <button
                 class="shrink-0 text-muted transition hover:text-accent"
                 :aria-label="`Редактировать мир ${world.title}`"
-                @click.prevent.stop="editWorld = world"
+                @click.prevent.stop="router.push({ name: 'world-edit', params: { id: world.id } })"
               >
                 <Pencil class="h-3.5 w-3.5" />
               </button>
@@ -359,7 +356,6 @@ function planLabel(): string {
     </ModalDialog>
 
     <ChatSettingsDrawer :open="settingsChat !== null" :chat="settingsChat" @close="settingsChat = null" />
-    <WorldEditDrawer :open="editWorld !== null" :world="editWorld" @close="editWorld = null" @delete="editWorld && askDeleteWorld(editWorld)" />
 
     <ModalDialog :open="deleteWorld !== null" title="Удалить мир?" @close="deleteWorld = null">
       <p v-if="deleteWorldChats > 0" class="text-sm text-rose-400">

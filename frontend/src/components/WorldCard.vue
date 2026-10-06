@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { Pencil, Trash2 } from 'lucide-vue-next';
+import { useRouter } from 'vue-router';
 import type { World } from '@/api/types';
 
 withDefaults(defineProps<{ world: World; isOwner?: boolean }>(), { isOwner: false });
 
-defineEmits<{ edit: [World]; delete: [World] }>();
+defineEmits<{ delete: [World] }>();
+
+const router = useRouter();
 </script>
 
 <template>
@@ -29,7 +32,7 @@ defineEmits<{ edit: [World]; delete: [World] }>();
         <button
           class="grid h-7 w-7 place-items-center rounded-lg bg-canvas/90 text-muted shadow-glass transition hover:text-accent"
           :aria-label="`Редактировать мир ${world.title}`"
-          @click.prevent.stop="$emit('edit', world)"
+          @click.prevent.stop="router.push({ name: 'world-edit', params: { id: world.id } })"
         >
           <Pencil class="h-3.5 w-3.5" />
         </button>

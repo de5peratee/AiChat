@@ -8,7 +8,6 @@ import EmptyState from '@/components/EmptyState.vue';
 import ErrorState from '@/components/ErrorState.vue';
 import ModalDialog from '@/components/ModalDialog.vue';
 import SkeletonWorldGrid from '@/components/SkeletonWorldGrid.vue';
-import WorldEditDrawer from '@/components/WorldEditDrawer.vue';
 import { useWorldsStore } from '@/stores/worlds';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
@@ -46,11 +45,10 @@ function loadMore(): void {
   if (worlds.meta.current_page < worlds.meta.last_page) void worlds.load(worlds.meta.current_page + 1);
 }
 
-function isOwner(world: World): boolean {
+function isOwner(world: { owner_id: number }): boolean {
   return world.owner_id === auth.user?.id;
 }
 
-const editWorld = ref<World | null>(null);
 const deleteTarget = ref<World | null>(null);
 const deleteChatsCount = ref(0);
 const deleting = ref(false);
@@ -116,7 +114,6 @@ async function confirmDelete(): Promise<void> {
           :world="world"
           :is-owner="isOwner(world)"
           :style="{ animationDelay: `${Math.min(index, 8) * 40}ms` }"
-          @edit="editWorld = world"
           @delete="openDelete(world)"
         />
       </div>
@@ -138,7 +135,5 @@ async function confirmDelete(): Promise<void> {
         </button>
       </div>
     </ModalDialog>
-
-    <WorldEditDrawer :open="editWorld !== null" :world="editWorld" @close="editWorld = null" />
   </AppShell>
 </template>

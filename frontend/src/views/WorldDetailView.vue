@@ -1,19 +1,17 @@
 <script setup lang="ts">
 import UiSelect from '@/components/UiSelect.vue';
 import { Drama, GitBranch, Link2, Map, MessagesSquare, Pencil, ScrollText, Trash2 } from 'lucide-vue-next';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppShell from '@/components/AppShell.vue';
 import ModalDialog from '@/components/ModalDialog.vue';
 import EmptyState from '@/components/EmptyState.vue';
-import TagInput from '@/components/TagInput.vue';
 import { useWorldsStore } from '@/stores/worlds';
 import { useChatStore } from '@/stores/chat';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { api, apiErrorMessage } from '@/api/client';
-import { GENRE_OPTIONS, TAG_SUGGESTIONS, TONE_OPTIONS, VISIBILITY_OPTIONS } from '@/lib/worldOptions';
-import type { Chat, Paginated, WorldGenre } from '@/api/types';
+import type { Chat, Paginated } from '@/api/types';
 
 const route = useRoute();
 const router = useRouter();
@@ -26,19 +24,12 @@ const worldId = computed(() => Number(route.params.id));
 const tab = ref<'locations' | 'lore' | 'personas' | 'prompts' | 'chats'>('locations');
 const shareOpen = ref(false);
 const shareUrl = ref('');
-const editOpen = ref(false);
 const personaForChat = ref<number | null>(null);
 
 const personaOptions = computed(() =>
   worlds.personas.map((persona) => ({ value: String(persona.id), label: persona.name })),
 );
 
-const editDraft = reactive<{
-  title: string; tagline: string; description: string; rules: string;
-  genre: WorldGenre; tags: string[];
-  visibility: 'private' | 'public' | 'unlisted'; tone: string;
-}>({ title: '', tagline: '', description: '', rules: '', genre: 'fantasy', tags: [], visibility: 'private', tone: 'epic' });
-const editError = ref('');
 
 const isOwner = computed(() => worlds.current?.owner_id === auth.user?.id);
 // Чаты этого мира грузим локально, чтобы не затирать общий список в сайдбаре.
@@ -68,55 +59,9 @@ onMounted(async () => {
     return;
   }
   if (worlds.current) {
-    Object.assign(editDraft, {
-      title: worlds.current.title,
-      tagline: worlds.current.tagline ?? '',
-      description: worlds.current.description,
-      rules: worlds.current.rules ?? '',
-      genre: worlds.current.genre,
-      tags: [...(worlds.current.tags ?? [])],
-      visibility: worlds.current.visibility,
-      tone: worlds.current.tone,
-    });
     personaForChat.value = worlds.personas[0]?.id ?? null;
   }
 });
-
-async function saveEdit(): Promise<void> {
-  const title = editDraft.title.trim();
-  const description = editDraft.description.trim();
-  if (title.length < 3) {
-    editError.value = 'Название — минимум 3 символа.';
-    return;
-  }
-  if (description.length < 10) {
-    editError.value = 'Описание мира — минимум 10 символов.';
-    return;
-  }
-  if (description.length > 5000) {
-    editError.value = 'Описание мира — не более 5000 символов.';
-    return;
-  }
-
-  try {
-    await worlds.update(worldId.value, {
-      title,
-      tagline: editDraft.tagline.trim() || null,
-      description,
-      rules: editDraft.rules.trim() || null,
-      genre: editDraft.genre,
-      tags: editDraft.tags,
-      visibility: editDraft.visibility,
-      tone: editDraft.tone,
-    });
-    editError.value = '';
-    editOpen.value = false;
-    ui.toast('Мир обновлён', 'success');
-  } catch (error) {
-    editError.value = apiErrorMessage(error);
-    ui.toast(apiErrorMessage(error), 'error');
-  }
-}
 
 async function fork(): Promise<void> {
   try {
@@ -204,7 +149,7 @@ async function confirmRemove(): Promise<void> {
             <UiSelect v-if="worlds.personas.length" :model-value="String(personaForChat)" class="max-w-48" :options="personaOptions" aria-label="Персона для чата" @update:model-value="(v) => (personaForChat = Number(v))" />
             <button class="btn-primary" @click="startChat">Начать чат</button>
             <template v-if="isOwner">
-              <button class="btn-ghost" @click="editOpen = true"><Pencil class="h-4 w-4" /> Редактировать</button>
+              <RouterLink :to="{ name: 'world-edit', params: { id: worldId } }" class="btn-ghost"><Pencil class="h-4 w-4" /> Редактировать</RouterLink>
               <button class="btn-ghost" @click="openShare"><Link2 class="h-4 w-4" /> Share</button>
               <button class="btn-ghost border-rose-500/40 text-rose-500" @click="remove"><Trash2 class="h-4 w-4" /> Удалить</button>
             </template>
@@ -317,31 +262,6 @@ async function confirmRemove(): Promise<void> {
       </div>
     </ModalDialog>
 
-    <ModalDialog :open="editOpen" title="Редактировать мир" @close="editOpen = false">
-      <div class="space-y-3">
-        <label class="block text-sm">Название <input v-model="editDraft.title" class="input mt-1" maxlength="150" /></label>
-        <label class="block text-sm">Слоган <input v-model="editDraft.tagline" class="input mt-1" maxlength="120" /></label>
-        <div class="grid gap-3 sm:grid-cols-2">
-          <label class="block text-sm">Жанр
-            <UiSelect v-model="editDraft.genre" class="mt-1" :options="GENRE_OPTIONS" aria-label="Жанр" />
-          </label>
-          <label class="block text-sm">Тон
-            <UiSelect v-model="editDraft.tone" class="mt-1" :options="TONE_OPTIONS" aria-label="Тон" />
-          </label>
-        </div>
-        <div class="block text-sm">
-          <span>Теги</span>
-          <TagInput v-model="editDraft.tags" class="mt-1" :suggestions="TAG_SUGGESTIONS" />
-        </div>
-        <label class="block text-sm">Описание <textarea v-model="editDraft.description" class="input mt-1 min-h-24" /></label>
-        <label class="block text-sm">Правила <textarea v-model="editDraft.rules" class="input mt-1 min-h-16" /></label>
-        <label class="block text-sm">Видимость
-          <UiSelect v-model="editDraft.visibility" class="mt-1" :options="VISIBILITY_OPTIONS" aria-label="Видимость" />
-        </label>
-        <p v-if="editError" class="text-xs text-rose-400">{{ editError }}</p>
-        <button class="btn-primary w-full" @click="saveEdit">Сохранить</button>
-      </div>
-    </ModalDialog>
 
     <Teleport to="body">
       <div v-if="shareOpen" class="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" @mousedown.self="shareOpen = false">

@@ -1,7 +1,7 @@
 # TICKET-062 — Редактирование мира отдельной страницей
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, typecheck/lint/vitest 40/build)
 Sprint: 15
 Depends: TICKET-040
 Skills: —
@@ -23,6 +23,11 @@ Estimate: M
 3. Удалить `WorldEditDrawer.vue` и edit-модалку деталки (без мёртвого кода).
 
 ## Acceptance Criteria
-- [ ] Все три входа ведут на `/worlds/:id/edit`; drawer/модалки нет.
-- [ ] Чужой мир правится только владельцем (UI + API 403 уже есть).
-- [ ] `grep WorldEditDrawer src` → 0; typecheck/lint/vitest зелёные.
+- [x] Все три входа ведут на `/worlds/:id/edit`; drawer/модалки нет.
+- [x] Чужой мир правится только владельцем (UI + API 403 уже есть).
+- [x] `grep WorldEditDrawer src` → 0; typecheck/lint/vitest зелёные.
+
+## Итог выполнения
+- Дата: 2026-10-06. Новый `WorldEditView.vue` + роут `world-edit` (владелец, иначе «Чужой мир»;
+  все поля + обложка через `MediaUploader`, удаление с подтверждением). Деталка/сетка/сайдбар
+  ведут на страницу; `WorldEditDrawer` и edit-модалка удалены. `typecheck/lint/vitest 40/build`.

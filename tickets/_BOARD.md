@@ -126,7 +126,7 @@
 
 ## Sprint 15 — Чаты, миры, тексты, меню
 - [x] TICKET-061 — Выбор модели только в настройках — `tickets/frontend/TICKET-061.md` (DONE 2026-10-06, vitest 40)
-- [ ] TICKET-062 — Редактирование мира отдельной страницей — `tickets/frontend/TICKET-062.md`
+- [x] TICKET-062 — Редактирование мира отдельной страницей — `tickets/frontend/TICKET-062.md` (DONE 2026-10-06, vitest 40/build)
 - [ ] TICKET-063 — Тексты без «цитат» — `tickets/frontend/TICKET-063.md`
 - [ ] TICKET-064 — Порядок левого меню перетаскиванием — `tickets/frontend/TICKET-064.md`
 
