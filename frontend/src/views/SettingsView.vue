@@ -206,10 +206,10 @@ async function addPersona(): Promise<void> {
             <section v-else-if="active === 'model'" class="card animate-fade-up p-5">
               <h2 class="flex items-center gap-2 font-semibold"><Cpu class="h-4 w-4 text-accent" /> Модель ИИ</h2>
               <p class="mt-1 text-sm text-muted">
-                Модель по умолчанию для новых чатов. В конкретном чате её можно сменить мини-панелью под полем ввода.
+                Модель по умолчанию для новых чатов.
               </p>
               <label class="mt-4 block text-sm">
-                <span class="flex items-center gap-1.5">Модель <InfoHint text="Список формируется из моделей доступных провайдеров. Ввести вручную нельзя." /></span>
+                <span class="flex items-center gap-1.5">Модель <InfoHint text="Только модели доступных провайдеров." /></span>
                 <UiSelect :model-value="selectedModel" class="mt-1" :options="modelOptions.length ? modelOptions : [{ value: '', label: 'Нет доступных моделей' }]" aria-label="Модель по умолчанию" @update:model-value="changeModelValue" />
               </label>
               <p v-if="!auth.isPro" class="mt-3 text-xs text-muted">На Free доступна базовая модель; на Pro — все включённые провайдеры.</p>
