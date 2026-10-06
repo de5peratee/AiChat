@@ -9,6 +9,17 @@
 | TD-001 | admin-service | medium | OPEN |
 | TD-002 | static analysis | medium | OPEN |
 | TD-003 | chat-service | medium | OPEN |
+| TD-004 | cleanup | low | OPEN |
+
+## TD-004. Остаточный технический мусор
+
+- **Где**: stock-ассеты и пустые конфиги API-сервисов (`resources/*`, `vite`, `package.json`,
+  `database/database.sqlite`, `welcome.blade.php`), неиспользуемые dev-зависимости (`mockery`, `sail`, `pail`,
+  `dedoc/scramble` в admin-service), мёртвые поля (`worlds.is_featured`, `messages.tokens_in`),
+  `config/auth.php` с несуществующим `App\Models\User`, сброс chat/worlds-сторов при logout.
+- **Почему долг**: не влияет на рантайм, но засоряет репозиторий и усложняет навигацию/сборку.
+- **Как закрыть**: пофайлово удалять под тестами; `composer remove`/`npm uninstall` для зависимостей.
+- **Оценка**: ~0.5–1 день.
 
 ## TD-003. Надёжность LLM-стрима и дневного лимита
 

@@ -56,10 +56,4 @@ final class CreditsService
             return $newBalance;
         });
     }
-
-    public function balance(int $userId): int
-    {
-        return (int) (CreditBalance::where('user_id', $userId)->value('balance')
-            ?? (int) config('ai.start_balance', 1000));
-    }
 }

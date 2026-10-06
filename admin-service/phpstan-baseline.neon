@@ -883,12 +883,6 @@ parameters:
 			path: app/Services/AdminActivityLogger.php
 
 		-
-			message: '#^Method App\\Services\\ProviderAdminClient\:\:list\(\) should return array\<int, array\<string, mixed\>\> but returns array\<string, mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/ProviderAdminClient.php
-
-		-
 			message: '#^Cannot call method keys\(\) on class\-string\|object\.$#'
 			identifier: method.nonObject
 			count: 1

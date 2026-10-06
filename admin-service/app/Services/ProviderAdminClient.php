@@ -16,12 +16,6 @@ use Throwable;
  */
 final class ProviderAdminClient
 {
-    /** @return array<int, array<string, mixed>> */
-    public function list(): array
-    {
-        return $this->data($this->request()->get($this->url('/api/v1/internal/admin/providers')));
-    }
-
     /** @param array<string, mixed> $payload */
     public function create(array $payload): array
     {

@@ -61,13 +61,4 @@ final class ReportService
 
         return $hidden;
     }
-
-    /** Демо-данные и аналитика: сколько открытых жалоб на контент. */
-    public function openCount(string $subjectType, int $subjectId): int
-    {
-        return Report::where('subject_type', $subjectType)
-            ->where('subject_id', $subjectId)
-            ->whereIn('status', ['open', 'approved'])
-            ->count();
-    }
 }

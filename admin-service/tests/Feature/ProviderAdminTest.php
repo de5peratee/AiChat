@@ -26,7 +26,7 @@ final class ProviderAdminTest extends TestCase
     /** @param array<string, mixed> $attributes */
     private function provider(array $attributes = []): LlmProviderRecord
     {
-        return LlmProviderRecord::query()->create(array_merge([
+        $merged = array_merge([
             'slug' => 'fake-dev-'.uniqid(),
             'name' => 'Fake dev',
             'driver' => 'fake',
@@ -36,7 +36,14 @@ final class ProviderAdminTest extends TestCase
             'is_default' => true,
             'timeout' => 60,
             'updated_at' => now(),
-        ], $attributes));
+        ], $attributes);
+
+        // Ровно один default в БД (partial unique, TICKET-088).
+        if ($merged['is_default']) {
+            LlmProviderRecord::query()->where('is_default', true)->update(['is_default' => false]);
+        }
+
+        return LlmProviderRecord::query()->create($merged);
     }
 
     /** @param array<string, mixed> $data */

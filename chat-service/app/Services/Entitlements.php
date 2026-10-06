@@ -41,11 +41,6 @@ final class Entitlements
         return $limit === null ? null : (int) $limit;
     }
 
-    public function recentContextLimit(int $userId): int
-    {
-        return (int) ($this->for($userId)['recent_context'] ?? config('context.recent_limit'));
-    }
-
     public function pinsLimit(int $userId): int
     {
         return (int) ($this->for($userId)['pins'] ?? 30);
@@ -54,10 +49,5 @@ final class Entitlements
     public function allowsAllProviders(int $userId): bool
     {
         return ($this->for($userId)['providers'] ?? 'default') === 'all';
-    }
-
-    public function allowsCustomPrompts(int $userId): bool
-    {
-        return (bool) ($this->for($userId)['custom_prompts'] ?? false);
     }
 }

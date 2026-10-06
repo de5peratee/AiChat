@@ -7,7 +7,6 @@ namespace App\Services;
 use App\Auth\ServiceIdentity;
 use App\Models\Chat;
 use App\Models\Message;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -169,12 +168,6 @@ final class ChatService
         $data['settings'] = $settings;
 
         return $data;
-    }
-
-    /** @return Collection<int, Message> активные сообщения чата по порядку */
-    public function activeMessages(Chat $chat): Collection
-    {
-        return $chat->messages()->active()->orderBy('id')->get();
     }
 
     /** @param array<string, mixed>|null $persona */

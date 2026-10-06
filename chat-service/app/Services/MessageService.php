@@ -8,7 +8,6 @@ use App\Jobs\GenerateAiReply;
 use App\Models\Chat;
 use App\Models\Message;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -138,10 +137,5 @@ final class MessageService
                 ->update(['status' => 'superseded', 'superseded_by' => $message->id]);
         }
         $message->delete();
-    }
-
-    public function newClientMessageId(): string
-    {
-        return (string) Str::uuid();
     }
 }

@@ -187,7 +187,7 @@
 - [x] TICKET-094 — логи, schedule, пустые catch — `tickets/release-qa/TICKET-094.md`
 
 ## Sprint 29 — Cleanup → `tickets/release-qa/`
-- [ ] TICKET-095 — мёртвый код/зависимости/конфиги — `tickets/release-qa/TICKET-095.md`
+- [x] TICKET-095 — мёртвый код/зависимости/конфиги — `tickets/release-qa/TICKET-095.md`
 
 ## Sprint 30 — Documentation → `tickets/release-qa/`
 - [ ] TICKET-096 — AI_PROJECT_GUIDE.md — `tickets/release-qa/TICKET-096.md`

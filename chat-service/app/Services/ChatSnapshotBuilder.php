@@ -20,9 +20,6 @@ final class ChatSnapshotBuilder
 
     public const DEFAULT_MAX_TOKENS = 1024;
 
-    /** @var array<int, string> */
-    private const PLACEHOLDERS = ['{{world_lore}}', '{{persona}}', '{{location}}', '{{history_summary}}', '{{recent_history}}'];
-
     /**
      * @param  array<string, mixed>|null  $template
      * @param  array<string, mixed>  $world
@@ -74,16 +71,5 @@ final class ChatSnapshotBuilder
             'Персона: {{persona}}',
             'Текущая локация: {{location}}',
         ]);
-    }
-
-    public static function hasPlaceholders(string $body): bool
-    {
-        return str_contains($body, '{{');
-    }
-
-    /** @return array<int, string> */
-    public static function placeholders(): array
-    {
-        return self::PLACEHOLDERS;
     }
 }
