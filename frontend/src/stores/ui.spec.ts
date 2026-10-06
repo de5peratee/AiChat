@@ -22,7 +22,10 @@ describe('ui store: тема, палитры и сайдбар', () => {
   });
 
   it('набор палитр содержит расширенные цвета (коричневый, жёлтый, ч/б)', () => {
-    expect(PALETTES.map((p) => p.id)).toEqual(['sky', 'emerald', 'amber', 'rose', 'cocoa', 'sunny', 'mono']);
+    expect(PALETTES.map((p) => p.id)).toEqual([
+      'sky', 'cyan', 'teal', 'emerald', 'lime', 'sunny', 'amber', 'orange', 'rose', 'cocoa', 'steel', 'mono',
+    ]);
+    expect(PALETTES.length).toBeGreaterThanOrEqual(10);
     expect(PALETTES.every((p) => p.label.length > 0 && p.accent.startsWith('#'))).toBe(true);
   });
 

@@ -85,6 +85,19 @@
 - [x] TICKET-036 — Голосовой ввод — `tickets/frontend/TICKET-036.md` (DONE 2026-10-06, vitest 30)
 - [x] TICKET-037 — Конструктор промптов — `tickets/frontend/TICKET-037.md` (DONE 2026-10-06, vitest 32)
 
+## Sprint 9 — Стабильность, валидация и онбординг (v1.1) → `tickets/backend/` + `tickets/frontend/`
+- [x] TICKET-038 — Стабильность запросов: rate-limit + фоновые сбои + герметичные тесты — `tickets/backend/TICKET-038.md` (DONE 2026-10-06, gateway 26, vitest 37)
+- [x] TICKET-039 — Валидация миров: правила + русские сообщения — `tickets/backend/TICKET-039.md` (DONE 2026-10-06, world 77)
+- [x] TICKET-040 — Конструктор мира: селекты, теги-чипсы, предпросмотр, удаление из сетки — `tickets/frontend/TICKET-040.md` (DONE 2026-10-06, vitest 37)
+- [x] TICKET-041 — Настройки UX + надёжный туториал — `tickets/frontend/TICKET-041.md` (DONE 2026-10-06, vitest 37)
+- [x] TICKET-042 — Промо Free/Pro + Free = 10 сообщений в день — `tickets/frontend/TICKET-042.md` (DONE 2026-10-06, vitest 37)
+
+## Sprint 9 — follow-ups
+- [x] TICKET-043 — «Мои миры»: удаление мира + сохранение списка чатов в сайдбаре — `tickets/frontend/TICKET-043.md` (DONE 2026-10-06, vitest 37)
+- [x] TICKET-044 — UI-полировка: плавная анимация промо, Info-подсказки, сайдбар, контролы — `tickets/frontend/TICKET-044.md` (DONE 2026-10-06, vitest 37)
+- [x] TICKET-045 — Палитры с собственным тёмным фоном + выбор модели только из доступных — `tickets/frontend/TICKET-045.md` (DONE 2026-10-06, vitest 37)
+- [x] TICKET-046 — Выбор модели ИИ только в настройках и мини-панели чата — `tickets/frontend/TICKET-046.md` (DONE 2026-10-06, chat 95, vitest 37, smoke 65)
+
 ## Техдолг
 
 Реестр осознанно отложенного: `tickets/TECH_DEBT.md` (TD-001 — доменные статусы через backed-enum вместо мапперов).

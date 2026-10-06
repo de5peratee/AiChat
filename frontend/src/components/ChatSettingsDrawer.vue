@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import DrawerPanel from '@/components/DrawerPanel.vue';
+import InfoHint from '@/components/InfoHint.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useChatStore } from '@/stores/chat';
 import type { Chat } from '@/api/types';
@@ -65,11 +66,13 @@ async function save(): Promise<void> {
 <template>
   <DrawerPanel :open="open" title="Настройки чата" @close="emit('close')">
     <div v-if="chat" class="space-y-4">
-      <label class="block text-sm">Название
+      <label class="block text-sm">
+        <span class="flex items-center gap-1.5">Название <InfoHint text="Заголовок чата в сайдбаре." /></span>
         <input v-model="title" class="input mt-1" maxlength="150" />
       </label>
 
-      <label class="block text-sm">Провайдер
+      <label class="block text-sm">
+        <span class="flex items-center gap-1.5">Провайдер <InfoHint text="Какая LLM генерирует ответы в этом чате. На Free доступен только базовый." /></span>
         <select v-model="provider" class="input mt-1" :disabled="!auth.isPro">
           <option value="">По умолчанию</option>
           <option v-for="item in store.providers" :key="item.slug" :value="item.slug">
@@ -81,15 +84,16 @@ async function save(): Promise<void> {
         </span>
       </label>
 
-      <label class="block text-sm">Окно контекста: {{ recentLimit }} сообщений
+      <label class="block text-sm">
+        <span class="flex items-center gap-1.5">Окно контекста: {{ recentLimit }} сообщений <InfoHint text="Сколько последних сообщений уходит в промпт — остальное заменяет саммари." /></span>
         <input v-model.number="recentLimit" type="range" min="4" max="40" step="1" class="mt-1 w-full" />
-        <span class="mt-1 block text-xs text-muted">Сколько последних сообщений уходит в промпт (не весь диалог).</span>
       </label>
 
       <div class="space-y-2 text-sm">
         <label class="flex items-center gap-2"><input v-model="summaryEnabled" type="checkbox" /> Хроника (саммари)</label>
         <label class="flex items-center gap-2"><input v-model="loreEnabled" type="checkbox" /> Факты мира (лор)</label>
         <label class="flex items-center gap-2"><input v-model="pinsEnabled" type="checkbox" /> Пины-факты</label>
+        <InfoHint text="Отключите слой, чтобы не подмешивать его в контекст — экономит токены." class="ml-1" />
       </div>
 
       <button class="btn-primary w-full" :disabled="saving" @click="save">

@@ -13,6 +13,7 @@ const router = createRouter({
     { path: '/chat/:id(\\d+)', name: 'chat', component: () => import('@/views/ChatView.vue'), meta: { requiresAuth: true } },
     { path: '/profile', name: 'profile', component: () => import('@/views/ProfileView.vue'), meta: { requiresAuth: true } },
     { path: '/settings', name: 'settings', component: () => import('@/views/SettingsView.vue'), meta: { requiresAuth: true } },
+    { path: '/pro', name: 'pro', component: () => import('@/views/ProView.vue'), meta: { requiresAuth: true } },
     { path: '/prompts', name: 'prompts', component: () => import('@/views/PromptsView.vue'), meta: { requiresAuth: true } },
     { path: '/s/:token', name: 'shared-world', component: () => import('@/views/SharedWorldView.vue') },
     { path: '/shared/chats/:token', name: 'shared-chat', component: () => import('@/views/SharedChatView.vue') },

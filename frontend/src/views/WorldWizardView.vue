@@ -1,26 +1,47 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight, WandSparkles } from 'lucide-vue-next';
-import { computed, reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, reactive, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import AppShell from '@/components/AppShell.vue';
+import TagInput from '@/components/TagInput.vue';
+import InfoHint from '@/components/InfoHint.vue';
+import WorldPromptPreview from '@/components/WorldPromptPreview.vue';
 import { useWorldsStore } from '@/stores/worlds';
+import { useChatStore } from '@/stores/chat';
 import { useUiStore } from '@/stores/ui';
 import { api, apiErrorMessage } from '@/api/client';
-import type { Chat, WorldGenre } from '@/api/types';
+import { GENRE_OPTIONS, TAG_SUGGESTIONS, TONE_OPTIONS, VISIBILITY_OPTIONS } from '@/lib/worldOptions';
+import type { WorldGenre } from '@/api/types';
 
 const worlds = useWorldsStore();
+const chat = useChatStore();
 const ui = useUiStore();
 const router = useRouter();
+const route = useRoute();
 
-const step = ref(1);
+function stepFromQuery(): number {
+  const value = Number(route.query.step);
+  return value >= 1 && value <= 3 ? value : 1;
+}
+
+const step = ref(stepFromQuery());
 const generating = ref(false);
 const saving = ref(false);
+const errors = reactive<{ title?: string; description?: string }>({});
+
+// Туториал (TICKET-041) ведёт по шагам визарда через query-параметр.
+watch(
+  () => route.query.step,
+  () => {
+    step.value = stepFromQuery();
+  },
+);
 
 const draft = reactive({
   title: '',
   tagline: '',
   genre: 'fantasy' as WorldGenre,
-  tags: 'cozy-mystery, enemies-to-lovers',
+  tags: ['cozy-mystery', 'enemies-to-lovers'] as string[],
   tone: 'epic',
   description: '',
   rules: '',
@@ -37,47 +58,56 @@ const draft = reactive({
   location2: 'Тёмный лес',
 });
 
-const genres: Array<{ value: WorldGenre; label: string }> = [
-  { value: 'fantasy', label: 'Фэнтези' },
-  { value: 'scifi', label: 'Sci-Fi' },
-  { value: 'cyberpunk', label: 'Киберпанк' },
-  { value: 'horror', label: 'Хоррор' },
-  { value: 'romance', label: 'Романтика' },
-  { value: 'history', label: 'История' },
-  { value: 'custom', label: 'Другое' },
-];
+const genreLabel = computed(() => GENRE_OPTIONS.find((item) => item.value === draft.genre)?.label ?? draft.genre);
+const toneLabel = computed(() => TONE_OPTIONS.find((item) => item.value === draft.tone)?.label ?? draft.tone);
+const descriptionLength = computed(() => draft.description.trim().length);
 
 const definitionDraft = computed(() =>
   ['Ты — '.concat(draft.personaName, '.'), draft.personaPersonality, `Манера речи: ${draft.personaStyle}`, draft.personaPitch].join('\n\n'),
 );
 const definitionTokens = computed(() => Math.ceil(definitionDraft.value.length / 4));
 const tokenZone = computed(() => (definitionTokens.value > 1500 ? 'over' : definitionTokens.value >= 1000 ? 'warn' : 'ok'));
-const promptPreview = computed(() =>
-  [
-    `Мир «${draft.title || '…'}» (жанр: ${draft.genre}, тон: ${draft.tone}).`,
-    draft.tagline,
-    `Описание мира: ${draft.description || '…'}`,
-    draft.rules ? `Правила мира: ${draft.rules}` : '',
-    `Персона: ${definitionDraft.value}`,
-  ]
-    .filter(Boolean)
-    .join('\n\n'),
-);
+
+function validateStep(current: number): boolean {
+  errors.title = undefined;
+  errors.description = undefined;
+
+  if (current === 1) {
+    const title = draft.title.trim();
+    if (title.length < 3) {
+      errors.title = 'Название — минимум 3 символа.';
+    } else if (title.length > 150) {
+      errors.title = 'Название — не более 150 символов.';
+    }
+  }
+
+  if (current === 2) {
+    if (descriptionLength.value < 10) {
+      errors.description = 'Описание мира — минимум 10 символов.';
+    } else if (descriptionLength.value > 5000) {
+      errors.description = 'Описание мира — не более 5000 символов.';
+    }
+  }
+
+  const firstError = errors.title ?? errors.description;
+  if (firstError) {
+    ui.toast(firstError, 'error');
+    return false;
+  }
+  return true;
+}
 
 function goNext(): void {
-  if (step.value === 1 && draft.title.trim().length < 3) {
-    ui.toast('Название — минимум 3 символа.', 'error');
-    return;
-  }
-  if (step.value === 2 && draft.description.trim().length < 10) {
-    ui.toast('Описание мира — минимум 10 символов.', 'error');
-    return;
-  }
+  if (!validateStep(step.value)) return;
   if (step.value === 3) {
     void finish();
     return;
   }
   step.value++;
+}
+
+function goBack(): void {
+  if (step.value > 1) step.value--;
 }
 
 async function generateLore(): Promise<void> {
@@ -90,6 +120,7 @@ async function generateLore(): Promise<void> {
       description: draft.description || null,
     });
     draft.description = data.data.text;
+    errors.description = undefined;
     ui.toast('Лор сгенерирован — отредактируйте под себя.', 'success');
   } catch (error) {
     ui.toast(apiErrorMessage(error), 'error');
@@ -106,14 +137,14 @@ async function finish(): Promise<void> {
   saving.value = true;
   try {
     const world = await worlds.create({
-      title: draft.title,
-      tagline: draft.tagline,
+      title: draft.title.trim(),
+      tagline: draft.tagline.trim(),
       genre: draft.genre,
-      tags: draft.tags.split(',').map((t) => t.trim()).filter(Boolean),
+      tags: draft.tags,
       tone: draft.tone,
-      description: draft.description,
-      rules: draft.rules || null,
-      visibility: draft.visibility as 'private' | 'public' | 'unlisted',
+      description: draft.description.trim(),
+      rules: draft.rules.trim() || null,
+      visibility: draft.visibility,
       nsfw: draft.nsfw,
     });
 
@@ -126,7 +157,7 @@ async function finish(): Promise<void> {
       greetings: [draft.greeting1, draft.greeting2],
     });
 
-    const location1 = await worlds.createLocation(world.id, {
+    await worlds.createLocation(world.id, {
       name: draft.location1,
       description: 'Тёплый свет, запах дыма и эля; у очага всегда найдётся место страннику.',
       is_start: true,
@@ -142,10 +173,9 @@ async function finish(): Promise<void> {
       keywords: ['магия', 'закон'],
       always_on: true,
     });
-    void location1;
 
-    const { data } = await api.post<{ data: Chat }>('/chats', { world_id: world.id, persona_id: persona.id });
-    await router.push({ name: 'chat', params: { id: data.data.id } });
+    const created = await chat.createChat({ world_id: world.id, persona_id: persona.id });
+    await router.push({ name: 'chat', params: { id: created.id } });
   } catch (error) {
     ui.toast(apiErrorMessage(error), 'error');
   } finally {
@@ -168,93 +198,141 @@ async function finish(): Promise<void> {
           <li :class="step >= 3 ? 'text-accent' : ''">3 · Персона и локации</li>
         </ol>
 
-        <div v-if="step === 1" data-tour="wizard-basics" class="card space-y-3 p-4">
-          <label class="block text-sm">Название <input v-model="draft.title" class="input mt-1" maxlength="150" placeholder="Неоновый Эдо" /></label>
-          <label class="block text-sm">Tagline <input v-model="draft.tagline" class="input mt-1" maxlength="120" placeholder="Хук-билборд до 120 символов" /></label>
+        <div v-if="step === 1" data-tour="wizard-basics" class="card space-y-4 p-4">
+          <label class="block text-sm">Название
+            <InfoHint text="Короткое имя мира — видно в каталоге и сайдбаре." class="ml-1" />
+            <input v-model="draft.title" class="input mt-1" :class="{ 'border-rose-500/60': errors.title }" maxlength="150" placeholder="Неоновый Эдо" />
+            <span v-if="errors.title" class="mt-1 block text-xs text-rose-400">{{ errors.title }}</span>
+          </label>
+          <label class="block text-sm">Слоган
+            <InfoHint text="Одна цепляющая фраза-хук, до 120 символов." class="ml-1" />
+            <input v-model="draft.tagline" class="input mt-1" maxlength="120" placeholder="Хук-билборд до 120 символов" />
+          </label>
           <div class="grid gap-3 sm:grid-cols-2">
             <label class="block text-sm">Жанр
+              <InfoHint text="Жанр задаёт тон мира и подсказки для генерации лора." class="ml-1" />
               <select v-model="draft.genre" class="input mt-1">
-                <option v-for="genre in genres" :key="genre.value" :value="genre.value">{{ genre.label }}</option>
+                <option v-for="genre in GENRE_OPTIONS" :key="genre.value" :value="genre.value">{{ genre.label }}</option>
               </select>
             </label>
-            <label class="block text-sm">Тон <input v-model="draft.tone" class="input mt-1" placeholder="epic / dark / light" /></label>
+            <label class="block text-sm">Тон
+              <InfoHint text="Настроение повествования: от эпичного до уютного." class="ml-1" />
+              <select v-model="draft.tone" class="input mt-1">
+                <option v-for="tone in TONE_OPTIONS" :key="tone.value" :value="tone.value">{{ tone.label }}</option>
+              </select>
+            </label>
           </div>
-          <label class="block text-sm">Теги (через запятую) <input v-model="draft.tags" class="input mt-1" placeholder="cozy-mystery, enemies-to-lovers" /></label>
+          <div class="block text-sm">
+            <span class="flex items-center gap-1.5">Теги <InfoHint text="Ключевые слова для поиска. До 10, только строчная латиница и дефис." /></span>
+            <TagInput v-model="draft.tags" class="mt-1" :suggestions="TAG_SUGGESTIONS" />
+          </div>
         </div>
 
-        <div v-else-if="step === 2" data-tour="wizard-lore" class="card space-y-3 p-4">
-          <label class="block text-sm">Описание мира
-            <textarea v-model="draft.description" class="input mt-1 min-h-32" placeholder="Город, где таверна у канала прячет древний сервер…" />
+        <div v-else-if="step === 2" data-tour="wizard-lore" class="card space-y-4 p-4">
+          <label class="block text-sm">
+            <span class="flex items-center gap-1.5">Описание мира <InfoHint text="Что это за мир, его атмосфера и завязка. Уходит в системный промпт." /></span>
+            <textarea
+              v-model="draft.description"
+              class="input mt-1 min-h-32"
+              :class="{ 'border-rose-500/60': errors.description }"
+              placeholder="Город, где таверна у канала прячет древний сервер…"
+            />
+            <span class="mt-1 flex items-center justify-between text-xs">
+              <span v-if="errors.description" class="text-rose-400">{{ errors.description }}</span>
+              <span v-else class="text-muted">Минимум 10 символов</span>
+              <span :class="descriptionLength > 5000 ? 'text-rose-400' : 'text-muted'">{{ descriptionLength }} / 5000</span>
+            </span>
           </label>
           <button class="btn-ghost" :disabled="generating || draft.title.length < 2" @click="generateLore">
             <WandSparkles class="h-4 w-4" :class="{ 'animate-pulse-soft': generating }" />
             {{ generating ? 'Генерируем…' : 'Сгенерировать лор с ИИ' }}
           </button>
-          <label class="block text-sm">Правила мира
+          <label class="block text-sm">
+            <span class="flex items-center gap-1.5">Правила мира <InfoHint text="Что в мире возможно, а что запрещено. Например: «магия требует слов»." /></span>
             <textarea v-model="draft.rules" class="input mt-1 min-h-20" placeholder="Магия требует слов. Без лишней жестокости." />
           </label>
-          <div class="rounded-xl border border-edge bg-canvas/60 p-3">
-            <p class="text-xs uppercase tracking-wide text-muted">Live-превью system prompt</p>
-            <pre class="mt-2 max-h-40 overflow-y-auto whitespace-pre-wrap text-xs text-muted">{{ promptPreview }}</pre>
-          </div>
+          <WorldPromptPreview
+            :title="draft.title"
+            :tagline="draft.tagline"
+            :genre-label="genreLabel"
+            :tone-label="toneLabel"
+            :description="draft.description"
+            :rules="draft.rules"
+          />
         </div>
 
         <div v-else data-tour="wizard-persona" class="space-y-4">
-          <div class="card space-y-3 p-4">
+          <div class="card space-y-4 p-4">
             <h3 class="font-semibold">Персона</h3>
             <div class="grid gap-3 sm:grid-cols-2">
-              <label class="block text-sm">Имя <input v-model="draft.personaName" class="input mt-1" maxlength="100" /></label>
-              <label class="block text-sm">Tagline <input v-model="draft.personaTagline" class="input mt-1" maxlength="80" /></label>
+              <label class="block text-sm">
+                <span class="flex items-center gap-1.5">Имя <InfoHint text="Как зовут персонажа — так к нему будут обращаться в чате." /></span>
+                <input v-model="draft.personaName" class="input mt-1" maxlength="100" />
+              </label>
+              <label class="block text-sm">
+                <span class="flex items-center gap-1.5">Слоган <InfoHint text="Одна фраза, описывающая персонажа." /></span>
+                <input v-model="draft.personaTagline" class="input mt-1" maxlength="80" />
+              </label>
             </div>
-            <label class="block text-sm">Характер (конкретные детали с глаголами)
+            <label class="block text-sm">
+              <span class="flex items-center gap-1.5">Характер <InfoHint text="Конкретные черты с глаголами: что персонаж делает, а не просто «добрый»." /></span>
               <textarea v-model="draft.personaPersonality" class="input mt-1 min-h-20" />
             </label>
-            <label class="block text-sm">Манера речи <input v-model="draft.personaStyle" class="input mt-1" maxlength="255" /></label>
-            <label class="block text-sm">Питч от первого лица (≤500)
+            <label class="block text-sm">
+              <span class="flex items-center gap-1.5">Манера речи <InfoHint text="Как персонаж говорит: длина фраз, тон, любимые словечки." /></span>
+              <input v-model="draft.personaStyle" class="input mt-1" maxlength="255" />
+            </label>
+            <label class="block text-sm">
+              <span class="flex items-center gap-1.5">Питч от первого лица <InfoHint text="Первая реплика-самопрезентация персонажа, до 500 символов." /></span>
               <textarea v-model="draft.personaPitch" class="input mt-1 min-h-20" maxlength="500" />
             </label>
-            <label class="block text-sm">Приветствие 1 <input v-model="draft.greeting1" class="input mt-1" maxlength="4096" /></label>
-            <label class="block text-sm">Приветствие 2 <input v-model="draft.greeting2" class="input mt-1" maxlength="4096" /></label>
-
-            <div>
-              <div class="flex items-center justify-between text-xs text-muted">
-                <span>Токены definition</span>
-                <span>{{ definitionTokens }} / 1500</span>
-              </div>
-              <div class="mt-1 h-2 overflow-hidden rounded-full bg-edge/60">
-                <div
-                  class="h-full"
-                  :class="tokenZone === 'over' ? 'bg-rose-500' : tokenZone === 'warn' ? 'bg-amber-400' : 'bg-emerald-500'"
-                  :style="{ width: `${Math.min(100, (definitionTokens / 1500) * 100)}%` }"
-                />
-              </div>
-              <p v-if="tokenZone === 'over'" class="mt-1 text-xs text-rose-400">
-                Память посыпется: сократите definition до 1500 постоянных токенов (урок Janitor hard max 2000).
-              </p>
-            </div>
+            <label class="block text-sm">
+              <span class="flex items-center gap-1.5">Приветствие 1 <InfoHint text="Стартовая сцена диалога. {{user}} подставит имя игрока." /></span>
+              <input v-model="draft.greeting1" class="input mt-1" maxlength="4096" />
+            </label>
+            <label class="block text-sm">
+              <span class="flex items-center gap-1.5">Приветствие 2 <InfoHint text="Альтернативная стартовая сцена — покажется случайно." /></span>
+              <input v-model="draft.greeting2" class="input mt-1" maxlength="4096" />
+            </label>
           </div>
 
-          <div class="card space-y-3 p-4">
+          <div class="card space-y-4 p-4">
             <h3 class="font-semibold">Локации</h3>
-            <label class="block text-sm">Стартовая локация <input v-model="draft.location1" class="input mt-1" /></label>
-            <label class="block text-sm">Вторая локация <input v-model="draft.location2" class="input mt-1" /></label>
+            <label class="block text-sm">
+              <span class="flex items-center gap-1.5">Стартовая локация <InfoHint text="Где начинается история — герой появится здесь." /></span>
+              <input v-model="draft.location1" class="input mt-1" />
+            </label>
+            <label class="block text-sm">
+              <span class="flex items-center gap-1.5">Вторая локация <InfoHint text="Дополнительная сцена, куда может переместиться герой." /></span>
+              <input v-model="draft.location2" class="input mt-1" />
+            </label>
           </div>
 
-          <div class="card space-y-3 p-4">
-            <h3 class="font-semibold">Видимость</h3>
+          <div class="card space-y-4 p-4">
+            <h3 class="flex items-center gap-1.5">Видимость <InfoHint text="Кто увидит мир: только вы, по ссылке или все в каталоге." /></h3>
             <select v-model="draft.visibility" class="input" aria-label="Видимость">
-              <option value="private">Приватный — только для меня</option>
-              <option value="unlisted">По ссылке</option>
-              <option value="public">Публичный — в каталоге</option>
+              <option v-for="option in VISIBILITY_OPTIONS" :key="option.value" :value="option.value">{{ option.label }}</option>
             </select>
             <label class="flex items-center gap-2 text-sm">
               <input v-model="draft.nsfw" type="checkbox" /> NSFW-контент (18+)
+              <InfoHint text="Помечает мир как 18+. Потребуется возрастное подтверждение в профиле." />
             </label>
           </div>
+
+          <WorldPromptPreview
+            :title="draft.title"
+            :tagline="draft.tagline"
+            :genre-label="genreLabel"
+            :tone-label="toneLabel"
+            :description="draft.description"
+            :rules="draft.rules"
+            :persona-definition="definitionDraft"
+            :tokens="definitionTokens"
+          />
         </div>
 
         <div class="mt-5 flex justify-between">
-          <button class="btn-ghost" :disabled="step === 1" @click="step--"><ChevronLeft class="h-4 w-4" /> Назад</button>
+          <button class="btn-ghost" :disabled="step === 1" @click="goBack"><ChevronLeft class="h-4 w-4" /> Назад</button>
           <button class="btn-primary" data-tour="wizard-submit" :disabled="saving || (step === 3 && tokenZone === 'over')" @click="goNext">
             {{ step === 3 ? (saving ? 'Создаём…' : 'Создать мир и начать чат') : 'Далее' }}<ChevronRight v-if="step < 3" class="h-4 w-4" />
           </button>

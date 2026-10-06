@@ -16,9 +16,15 @@ const index = ref(0);
 const rect = ref<DOMRect | null>(null);
 const tooltip = ref<HTMLElement | null>(null);
 const tooltipPos = ref({ top: 0, left: 0 });
+let highlighted: HTMLElement | null = null;
 
 const step = computed(() => steps.value[index.value] ?? null);
 const isLast = computed(() => index.value === steps.value.length - 1);
+
+function clearHighlight(): void {
+  highlighted?.classList.remove('tour-highlight');
+  highlighted = null;
+}
 
 function positionTooltip(): void {
   const pad = 12;
@@ -38,12 +44,19 @@ function positionTooltip(): void {
 function measure(): void {
   if (!ui.tourOpen || !step.value) return;
   const selector = step.value.selector;
-  const el = selector ? document.querySelector(selector) : null;
+  const el = selector ? (document.querySelector(selector) as HTMLElement | null) : null;
+
+  // Подсвечиваемый элемент может быть скрыт (например, действия сообщения
+  // показываются по hover) — форсим видимость классом .tour-highlight.
+  if (highlighted && highlighted !== el) highlighted.classList.remove('tour-highlight');
+  if (el) el.classList.add('tour-highlight');
+  highlighted = el;
+
   rect.value = el ? el.getBoundingClientRect() : null;
   positionTooltip();
 }
 
-async function waitForSelector(selector: string, timeout = 1500): Promise<void> {
+async function waitForSelector(selector: string, timeout = 2000): Promise<void> {
   if (!selector) return;
   const started = Date.now();
   while (!document.querySelector(selector) && Date.now() - started < timeout) {
@@ -55,11 +68,13 @@ async function goTo(): Promise<void> {
   const current = step.value;
   if (!current) return;
 
-  if (current.path && route.path !== current.path) {
+  if (current.path && route.fullPath !== current.path) {
     await router.push(current.path);
   }
   await nextTick();
   await waitForSelector(current.selector);
+  const el = current.selector ? document.querySelector(current.selector) : null;
+  el?.scrollIntoView({ block: 'center', behavior: 'auto' });
   await nextTick();
   measure();
 }
@@ -76,7 +91,10 @@ watch(index, () => void goTo());
 watch(
   () => ui.tourOpen,
   async (open) => {
-    if (!open) return;
+    if (!open) {
+      clearHighlight();
+      return;
+    }
     index.value = 0;
     steps.value = buildTourSteps(chat.current?.id ?? chat.chats[0]?.id ?? null);
     await nextTick();
@@ -90,6 +108,7 @@ onMounted(() => {
   window.addEventListener('keydown', onKeydown);
 });
 onBeforeUnmount(() => {
+  clearHighlight();
   window.removeEventListener('resize', measure);
   window.removeEventListener('scroll', measure, true);
   window.removeEventListener('keydown', onKeydown);

@@ -141,6 +141,32 @@ final class ChatTest extends TestCase
         $this->assertStringContainsString('Персона не выбрана.', $snapshot['rendered_system']);
     }
 
+    public function test_store_with_explicit_model_overrides_template(): void
+    {
+        $this->fakeWorld(start: null);
+        Http::fake([
+            self::WORLD_URL => Http::response(['data' => ['world' => [
+                'id' => 5, 'owner_id' => 2, 'title' => 'Мир', 'visibility' => 'public',
+                'description' => 'Лор', 'rules' => null, 'updated_at' => null,
+            ], 'start_location' => null]]),
+            self::WORLD_URL.'/locations' => Http::response(['data' => ['locations' => []]]),
+            self::WORLD_URL.'/chats-count' => Http::response(['data' => ['chats_count' => 1]]),
+            'http://world-service:8000/api/v1/internal/prompt-templates/3*' => Http::response(['data' => ['template' => [
+                'id' => 3, 'name' => 'Эпик', 'system_prompt_body' => 'СТИЛЬ', 'temperature' => 1.1, 'top_p' => 0.9,
+                'max_tokens' => 2048, 'model' => 'gpt-4o', 'is_system' => true,
+            ]]]),
+        ]);
+
+        $response = $this->withHeaders($this->asUser(2))->postJson('/api/v1/chats', [
+            'world_id' => 5,
+            'prompt_template_id' => 3,
+            'model' => 'fake-model',
+        ]);
+
+        $response->assertCreated();
+        $this->assertSame('fake-model', $response->json('data.prompt_snapshot.params.model'));
+    }
+
     public function test_foreign_private_world_forbidden(): void
     {
         $this->fakeWorld(['owner_id' => 99, 'visibility' => 'private']);

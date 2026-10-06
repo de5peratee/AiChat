@@ -23,8 +23,8 @@ export default {
         sans: ['Inter', 'Manrope', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        glass: '0 8px 32px rgb(15 23 42 / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.65)',
-        'glass-lg': '0 20px 60px rgb(15 23 42 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.7)',
+        glass: '0 8px 32px rgb(15 23 42 / 0.08)',
+        'glass-lg': '0 20px 60px rgb(15 23 42 / 0.12)',
       },
       backdropBlur: {
         glass: '20px',

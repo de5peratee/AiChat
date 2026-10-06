@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router';
 import AppShell from '@/components/AppShell.vue';
 import ChatMessage from '@/components/ChatMessage.vue';
 import ChatComposer from '@/components/ChatComposer.vue';
+import ChatModelBar from '@/components/ChatModelBar.vue';
 import RightPanel from '@/components/RightPanel.vue';
 import MemoryDrawer from '@/components/MemoryDrawer.vue';
 import EmptyState from '@/components/EmptyState.vue';
@@ -235,6 +236,7 @@ async function togglePinChat(): Promise<void> {
           <ErrorState
             v-else-if="chat.messagesError"
             title="Сообщения не загрузились"
+            :description="chat.messagesErrorMessage || undefined"
             @retry="chat.retryMessages()"
           />
 
@@ -311,6 +313,8 @@ async function togglePinChat(): Promise<void> {
         </div>
 
         <ChatComposer data-tour="composer" :streaming="chat.isStreaming" :queued-count="chat.queue.length" @send="send" @stop="chat.stopGeneration()" />
+
+        <ChatModelBar v-if="chat.current" :chat="chat.current" />
       </section>
 
       <div class="hidden lg:block">

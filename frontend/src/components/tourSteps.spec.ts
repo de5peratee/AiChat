@@ -8,10 +8,11 @@ describe('tourSteps: сценарий туториала', () => {
     expect(steps.length).toBeGreaterThanOrEqual(12);
     expect(steps.every((s) => s.title.length > 0 && s.text.length > 0)).toBe(true);
     expect(steps.some((s) => s.path === '/worlds' && s.selector.includes('create-world'))).toBe(true);
-    expect(steps.some((s) => s.path === '/worlds/new' && s.selector.includes('wizard-submit'))).toBe(true);
+    expect(steps.some((s) => s.path?.startsWith('/worlds/new') && s.selector.includes('wizard-submit'))).toBe(true);
+    expect(steps.some((s) => s.path?.startsWith('/worlds/new') && s.selector.includes('wizard-lore'))).toBe(true);
     expect(steps.some((s) => s.path === '/chat/42' && s.selector.includes('composer'))).toBe(true);
     expect(steps.some((s) => s.path === '/chat/42' && s.selector.includes('message-actions'))).toBe(true);
-    expect(steps.some((s) => s.path === '/settings' && s.selector.includes('palette'))).toBe(true);
+    expect(steps.some((s) => s.path?.startsWith('/settings') && s.selector.includes('palette'))).toBe(true);
   });
 
   it('без активного чата не ведёт в /chat и объясняет, как начать', () => {

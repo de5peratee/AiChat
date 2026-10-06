@@ -50,6 +50,17 @@ describe('worlds store: надёжная пагинация (TICKET-033)', () =>
     expect(store.error).toBe(false);
     expect(store.items.map((world) => world.id)).toEqual([7]);
   });
+
+  it('не затирает миры при сбое фоновой перезагрузки (TICKET-038)', async () => {
+    mocks.get.mockRejectedValueOnce(new Error('429'));
+    const store = useWorldsStore();
+    store.items = [{ id: 1 }] as never;
+
+    await store.load();
+
+    expect(store.error).toBe(false);
+    expect(store.items).toHaveLength(1);
+  });
 });
 
 describe('worlds store: удаление с force (TICKET-035)', () => {

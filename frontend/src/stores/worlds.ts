@@ -1,6 +1,6 @@
 import { reactive, ref } from 'vue';
 import { defineStore } from 'pinia';
-import { api } from '@/api/client';
+import { api, apiErrorMessage } from '@/api/client';
 import type { Location, LoreEntry, Paginated, Persona, PromptTemplate, World, WorldGenre } from '@/api/types';
 
 export interface WorldFilters {
@@ -14,6 +14,7 @@ export const useWorldsStore = defineStore('worlds', () => {
   const meta = reactive({ current_page: 1, last_page: 1, total: 0, per_page: 20 });
   const loading = ref(false);
   const error = ref(false);
+  const errorMessage = ref('');
   const filters = reactive<WorldFilters>({ genre: '', tag: '', search: '' });
 
   const current = ref<World | null>(null);
@@ -24,7 +25,7 @@ export const useWorldsStore = defineStore('worlds', () => {
 
   async function load(page = 1): Promise<void> {
     loading.value = true;
-    error.value = false;
+    if (page === 1) error.value = false;
     try {
       const { data } = await api.get<Paginated<World>>('/worlds', {
         params: {
@@ -38,8 +39,14 @@ export const useWorldsStore = defineStore('worlds', () => {
       // Страницы 2+ добавляем — «Показать ещё» больше не затирает сетку
       items.value = page > 1 ? [...items.value, ...data.data] : data.data;
       Object.assign(meta, data.meta);
-    } catch {
-      error.value = true;
+      error.value = false;
+      errorMessage.value = '';
+    } catch (err) {
+      // TICKET-038: не теряем уже загруженные миры из-за разового сбоя.
+      if (!items.value.length) {
+        error.value = true;
+        errorMessage.value = apiErrorMessage(err);
+      }
     } finally {
       loading.value = false;
     }
@@ -151,7 +158,7 @@ export const useWorldsStore = defineStore('worlds', () => {
   }
 
   return {
-    error, retry,
+    error, errorMessage, retry,
     createTemplate, updateTemplate, deleteTemplate, previewTemplate,
     items, meta, loading, filters, current, personas, locations, lore, templates,
     load, open, loadPersonas, loadLocations, loadLore, loadTemplates,

@@ -18,26 +18,26 @@
         </include>
     </source>
     <php>
-        <env name="APP_ENV" value="testing"/>
-        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
-        <env name="BCRYPT_ROUNDS" value="4"/>
-        <env name="BROADCAST_CONNECTION" value="null"/>
-        <env name="CACHE_STORE" value="array"/>
-        <env name="DB_CONNECTION" value="sqlite"/>
-        <env name="DB_DATABASE" value=":memory:"/>
+        <env name="APP_ENV" value="testing" force="true"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file" force="true"/>
+        <env name="BCRYPT_ROUNDS" value="4" force="true"/>
+        <env name="BROADCAST_CONNECTION" value="null" force="true"/>
+        <env name="CACHE_STORE" value="array" force="true"/>
+        <env name="DB_CONNECTION" value="sqlite" force="true"/>
+        <env name="DB_DATABASE" value=":memory:" force="true"/>
         <env name="DB_URL" value=""/>
-        <env name="MAIL_MAILER" value="array"/>
-        <env name="QUEUE_CONNECTION" value="sync"/>
-        <env name="SESSION_DRIVER" value="array"/>
-        <env name="INTERNAL_SECRET" value="test-internal-secret"/>
-        <env name="AUTH_SERVICE_URL" value="http://auth-service:8000"/>
-        <env name="WORLD_SERVICE_URL" value="http://world-service:8000"/>
-        <env name="CHAT_SERVICE_URL" value="http://chat-service:8000"/>
-        <env name="AI_SERVICE_URL" value="http://ai-orchestrator:8000"/>
-        <env name="REVERB_APP_KEY" value="local-key"/>
-        <env name="REVERB_APP_SECRET" value="local-secret"/>
-        <env name="PULSE_ENABLED" value="false"/>
-        <env name="TELESCOPE_ENABLED" value="false"/>
-        <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="MAIL_MAILER" value="array" force="true"/>
+        <env name="QUEUE_CONNECTION" value="sync" force="true"/>
+        <env name="SESSION_DRIVER" value="array" force="true"/>
+        <env name="INTERNAL_SECRET" value="test-internal-secret" force="true"/>
+        <env name="AUTH_SERVICE_URL" value="http://auth-service:8000" force="true"/>
+        <env name="WORLD_SERVICE_URL" value="http://world-service:8000" force="true"/>
+        <env name="CHAT_SERVICE_URL" value="http://chat-service:8000" force="true"/>
+        <env name="AI_SERVICE_URL" value="http://ai-orchestrator:8000" force="true"/>
+        <env name="REVERB_APP_KEY" value="local-key" force="true"/>
+        <env name="REVERB_APP_SECRET" value="local-secret" force="true"/>
+        <env name="PULSE_ENABLED" value="false" force="true"/>
+        <env name="TELESCOPE_ENABLED" value="false" force="true"/>
+        <env name="NIGHTWATCH_ENABLED" value="false" force="true"/>
     </php>
 </phpunit>

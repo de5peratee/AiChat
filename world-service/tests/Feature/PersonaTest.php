@@ -22,6 +22,22 @@ final class PersonaTest extends TestCase
         return ['X-User-Id' => (string) $id, 'X-User-Is-Admin' => '0'];
     }
 
+    /**
+     * Валидный PNG без зависимости от GD: UploadedFile::fake()->image() требует
+     * расширение gd, которого может не быть в CLI-контейнере. Правило `image`
+     * проходит через getimagesize (ядро PHP), ему достаточно настоящего PNG.
+     */
+    private function fakePng(string $name = 'avatar.png'): UploadedFile
+    {
+        $bytes = base64_decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+        );
+        $path = tempnam(sys_get_temp_dir(), 'png').'.png';
+        file_put_contents($path, $bytes);
+
+        return new UploadedFile($path, $name, 'image/png', null, true);
+    }
+
     /** @return array<string, mixed> */
     private function payload(array $overrides = []): array
     {
@@ -103,7 +119,7 @@ final class PersonaTest extends TestCase
 
         $response = $this->withHeaders($this->asUser(2))
             ->post("/api/v1/worlds/{$world->id}/personas", $this->payload() + [
-                'avatar_upload' => UploadedFile::fake()->image('captain.jpg', 100, 100),
+                'avatar_upload' => $this->fakePng('captain.png'),
             ], ['Accept' => 'application/json']);
 
         $response->assertCreated();

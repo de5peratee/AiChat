@@ -201,8 +201,7 @@ describe('chat store: надёжность списка (TICKET-033)', () => {
   });
 });
 
-describe('chat store: настройки чата и провайдеры (TICKET-035)', () => {
-  beforeEach(() => {
+describe('chat store: настройки чата и провайдеры (TICKET-035)', () => {  beforeEach(() => {
     setActivePinia(createPinia());
     vi.clearAllMocks();
   });
@@ -231,5 +230,33 @@ describe('chat store: настройки чата и провайдеры (TICKE
     mocks.get.mockRejectedValueOnce(new Error('down'));
     await store.loadProviders();
     expect(store.providers).toEqual([]);
+  });
+});
+
+describe('chat store: устойчивость к фоновым сбоям (TICKET-038)', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    vi.clearAllMocks();
+  });
+
+  it('не сбрасывает уже загруженный список при сбое фонового обновления', async () => {
+    mocks.get.mockRejectedValueOnce(new Error('429'));
+    const store = useChatStore();
+    store.chats = [{ id: 1, title: 'Есть' }] as never;
+
+    await store.loadChats();
+
+    expect(store.chatsError).toBe(false);
+    expect(store.chats).toHaveLength(1);
+  });
+
+  it('показывает ошибку с сообщением, когда показывать нечего', async () => {
+    mocks.get.mockRejectedValueOnce(new Error('network'));
+    const store = useChatStore();
+
+    await store.loadChats();
+
+    expect(store.chatsError).toBe(true);
+    expect(store.chatsErrorMessage).toBe('ошибка');
   });
 });

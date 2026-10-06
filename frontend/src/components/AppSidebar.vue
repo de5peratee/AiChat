@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { ChevronRight, Globe2, PanelLeftClose, PanelLeftOpen, Pencil, Pin, Plus, Settings, Settings2, Trash2, UserRound } from 'lucide-vue-next';
+import { ChevronRight, Crown, Globe2, PanelLeftClose, PanelLeftOpen, Pencil, Pin, Plus, Settings, Settings2, Trash2, UserRound } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useUiStore } from '@/stores/ui';
 import { useChatStore } from '@/stores/chat';
 import { useWorldsStore } from '@/stores/worlds';
 import { useAuthStore } from '@/stores/auth';
-import { errorCode } from '@/api/client';
+import { apiErrorMessage, errorCode } from '@/api/client';
 import ChatSettingsDrawer from '@/components/ChatSettingsDrawer.vue';
 import ErrorState from '@/components/ErrorState.vue';
 import WorldEditDrawer from '@/components/WorldEditDrawer.vue';
 import LoadingSkeleton from '@/components/LoadingSkeleton.vue';
 import ModalDialog from '@/components/ModalDialog.vue';
-import type { Chat } from '@/api/types';
+import type { Chat, World } from '@/api/types';
 
 const props = withDefaults(defineProps<{ forceExpanded?: boolean }>(), { forceExpanded: false });
 
@@ -28,7 +28,40 @@ const creating = ref(false);
 const deleteTarget = ref<Chat | null>(null);
 const deleting = ref(false);
 const settingsChat = ref<Chat | null>(null);
-const editWorld = ref<import('@/api/types').World | null>(null);
+const editWorld = ref<World | null>(null);
+const deleteWorld = ref<World | null>(null);
+const deleteWorldChats = ref(0);
+const deletingWorld = ref(false);
+
+function isWorldOwner(world: World): boolean {
+  return world.owner_id === auth.user?.id;
+}
+
+function askDeleteWorld(world: World): void {
+  editWorld.value = null;
+  deleteWorld.value = world;
+  deleteWorldChats.value = world.chats_count ?? 0;
+}
+
+async function confirmDeleteWorld(): Promise<void> {
+  if (!deleteWorld.value) return;
+  const world = deleteWorld.value;
+  deletingWorld.value = true;
+  try {
+    await worlds.remove(world.id, true);
+    ui.toast('Мир удалён', 'success');
+    deleteWorld.value = null;
+    if (route.name === 'world-detail' && Number(route.params.id) === world.id) {
+      await router.push({ name: 'worlds' });
+    }
+  } catch (error) {
+    const payload = (error as { response?: { data?: { chats_count?: number } } }).response?.data;
+    if (payload?.chats_count) deleteWorldChats.value = payload.chats_count;
+    ui.toast(apiErrorMessage(error), 'error');
+  } finally {
+    deletingWorld.value = false;
+  }
+}
 
 /** В мобильном drawer сайдбар всегда развёрнут (сворачивание — только desktop) */
 const collapsed = computed(() => !props.forceExpanded && ui.sidebarCollapsed);
@@ -47,11 +80,10 @@ onMounted(async () => {
 async function createChatIn(worldId: number): Promise<void> {
   creating.value = true;
   try {
-    const { api } = await import('@/api/client');
-    const { data } = await api.post<{ data: { id: number } }>('/chats', { world_id: worldId });
+    const created = await chat.createChat({ world_id: worldId });
     newChatOpen.value = false;
     await chat.loadChats();
-    await router.push({ name: 'chat', params: { id: data.data.id } });
+    await router.push({ name: 'chat', params: { id: created.id } });
   } catch (error) {
     if (errorCode(error) === 'AGE_CONFIRMATION_REQUIRED') {
       ui.openAgeGate(async () => createChatIn(worldId));
@@ -132,6 +164,7 @@ function planLabel(): string {
             <ErrorState
               v-else-if="chat.chatsError"
               title="Чаты не загрузились"
+              :description="chat.chatsErrorMessage || undefined"
               class="!py-4"
               @retry="chat.retryChats()"
             />
@@ -207,6 +240,7 @@ function planLabel(): string {
           </section>
 
           <!-- Миры -->
+          <div class="border-t border-edge/70" role="separator" aria-hidden="true" />
           <section data-tour="worlds" class="space-y-0.5">
             <h3 class="flex items-center gap-1.5 px-1 pb-1 text-xs uppercase tracking-wide text-muted">
               <Globe2 class="h-3 w-3" /> Мои миры
@@ -222,11 +256,19 @@ function planLabel(): string {
               </span>
               <span class="min-w-0 flex-1 truncate">{{ world.title }}</span>
               <button
-                class="shrink-0 text-muted opacity-0 transition group-hover:opacity-100 hover:text-accent"
+                class="shrink-0 text-muted transition hover:text-accent"
                 :aria-label="`Редактировать мир ${world.title}`"
                 @click.prevent.stop="editWorld = world"
               >
                 <Pencil class="h-3.5 w-3.5" />
+              </button>
+              <button
+                v-if="isWorldOwner(world)"
+                class="shrink-0 text-muted transition hover:text-rose-500"
+                :aria-label="`Удалить мир ${world.title}`"
+                @click.prevent.stop="askDeleteWorld(world)"
+              >
+                <Trash2 class="h-3.5 w-3.5" />
               </button>
             </RouterLink>
             <RouterLink to="/worlds" class="flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm text-accent transition hover:bg-edge/40">
@@ -259,6 +301,7 @@ function planLabel(): string {
               <span class="block text-xs text-muted">{{ planLabel() }}</span>
             </span>
           </RouterLink>
+          <RouterLink v-if="!auth.isPro" to="/pro" class="text-amber-500 transition hover:text-amber-400" aria-label="Sopire Pro"><Crown class="h-4 w-4" /></RouterLink>
           <RouterLink to="/settings" data-tour="settings" class="text-muted transition hover:text-ink" aria-label="Настройки"><Settings class="h-4 w-4" /></RouterLink>
         </div>
 
@@ -316,6 +359,19 @@ function planLabel(): string {
     </ModalDialog>
 
     <ChatSettingsDrawer :open="settingsChat !== null" :chat="settingsChat" @close="settingsChat = null" />
-    <WorldEditDrawer :open="editWorld !== null" :world="editWorld" @close="editWorld = null" />
+    <WorldEditDrawer :open="editWorld !== null" :world="editWorld" @close="editWorld = null" @delete="editWorld && askDeleteWorld(editWorld)" />
+
+    <ModalDialog :open="deleteWorld !== null" title="Удалить мир?" @close="deleteWorld = null">
+      <p v-if="deleteWorldChats > 0" class="text-sm text-rose-400">
+        В мире {{ deleteWorldChats }} чатов — они будут удалены вместе с миром.
+      </p>
+      <p v-else class="text-sm text-muted">Мир «{{ deleteWorld?.title }}» будет удалён вместе с персонажами, локациями и лором.</p>
+      <div class="mt-4 flex justify-end gap-2">
+        <button class="btn-ghost" :disabled="deletingWorld" @click="deleteWorld = null">Отмена</button>
+        <button class="btn-primary bg-rose-600 text-white hover:bg-rose-500" :disabled="deletingWorld" @click="confirmDeleteWorld">
+          {{ deletingWorld ? 'Удаляем…' : deleteWorldChats > 0 ? 'Удалить вместе с чатами' : 'Удалить' }}
+        </button>
+      </div>
+    </ModalDialog>
   </aside>
 </template>

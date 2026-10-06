@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { Pencil, Trash2 } from 'lucide-vue-next';
 import type { World } from '@/api/types';
 
-defineProps<{ world: World }>();
+withDefaults(defineProps<{ world: World; isOwner?: boolean }>(), { isOwner: false });
+
+defineEmits<{ edit: [World]; delete: [World] }>();
 </script>
 
 <template>
@@ -18,6 +21,26 @@ defineProps<{ world: World }>();
       />
       <span v-if="world.nsfw" class="absolute right-2 top-2 rounded-full bg-rose-600/90 px-2 py-0.5 text-xs text-white">18+</span>
       <span class="absolute left-2 top-2 chip bg-canvas/80">{{ world.genre }}</span>
+
+      <div
+        v-if="isOwner"
+        class="absolute inset-x-2 bottom-2 flex justify-end gap-1"
+      >
+        <button
+          class="grid h-7 w-7 place-items-center rounded-lg bg-canvas/90 text-muted shadow-glass transition hover:text-accent"
+          :aria-label="`Редактировать мир ${world.title}`"
+          @click.prevent.stop="$emit('edit', world)"
+        >
+          <Pencil class="h-3.5 w-3.5" />
+        </button>
+        <button
+          class="grid h-7 w-7 place-items-center rounded-lg bg-canvas/90 text-muted shadow-glass transition hover:text-rose-500"
+          :aria-label="`Удалить мир ${world.title}`"
+          @click.prevent.stop="$emit('delete', world)"
+        >
+          <Trash2 class="h-3.5 w-3.5" />
+        </button>
+      </div>
     </div>
     <div class="flex flex-1 flex-col gap-1.5 p-3">
       <h3 class="font-semibold leading-tight">{{ world.title }}</h3>

@@ -7,10 +7,10 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\AuthorizesAdmin;
 use App\Models\WorldRecord;
 use App\Services\AdminActivityLogger;
-use Illuminate\Support\Facades\Http;
-use Throwable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Throwable;
 
 final class WorldAdminController extends Controller
 {

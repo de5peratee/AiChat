@@ -12,7 +12,19 @@ export interface Toast {
 
 export type ThemeMode = 'dark' | 'light';
 
-export type PaletteName = 'sky' | 'emerald' | 'amber' | 'rose' | 'cocoa' | 'sunny' | 'mono';
+export type PaletteName =
+  | 'sky'
+  | 'cyan'
+  | 'teal'
+  | 'emerald'
+  | 'lime'
+  | 'sunny'
+  | 'amber'
+  | 'orange'
+  | 'rose'
+  | 'cocoa'
+  | 'steel'
+  | 'mono';
 
 export interface PaletteOption {
   id: PaletteName;
@@ -24,17 +36,23 @@ export interface PaletteOption {
 
 export const PALETTES: PaletteOption[] = [
   { id: 'sky', label: 'Небесная', accent: '#2563eb', accent2: '#0ea5e9' },
+  { id: 'cyan', label: 'Ледяная', accent: '#0891b2', accent2: '#06b6d4' },
+  { id: 'teal', label: 'Бирюзовая', accent: '#0d9488', accent2: '#14b8a6' },
   { id: 'emerald', label: 'Изумрудная', accent: '#059669', accent2: '#14b8a6' },
+  { id: 'lime', label: 'Лаймовая', accent: '#65a30d', accent2: '#84cc16' },
+  { id: 'sunny', label: 'Солнечная', accent: '#ca8a04', accent2: '#facc15' },
   { id: 'amber', label: 'Янтарная', accent: '#d97706', accent2: '#f59e0b' },
+  { id: 'orange', label: 'Апельсиновая', accent: '#ea580c', accent2: '#f97316' },
   { id: 'rose', label: 'Розовая', accent: '#e11d48', accent2: '#f43f5e' },
   { id: 'cocoa', label: 'Кофейная', accent: '#92400e', accent2: '#b45309' },
-  { id: 'sunny', label: 'Солнечная', accent: '#ca8a04', accent2: '#facc15' },
+  { id: 'steel', label: 'Стальная', accent: '#475569', accent2: '#64748b' },
   { id: 'mono', label: 'Чёрно-белая', accent: '#171717', accent2: '#737373' },
 ];
 
 const THEME_KEY = 'aichat.theme';
 const PALETTE_KEY = 'aichat.palette';
 const SIDEBAR_KEY = 'aichat.sidebar';
+const MODEL_KEY = 'aichat.model';
 
 function isPalette(value: string | null): value is PaletteName {
   return PALETTES.some((p) => p.id === value);
@@ -56,6 +74,8 @@ export const useUiStore = defineStore('ui', () => {
   const tourOpen = ref(false);
   const toasts = ref<Toast[]>([]);
   const ageGateOpen = ref(false);
+  /** Модель ИИ по умолчанию (выбирается в настройках, применяется к новым чатам). */
+  const defaultModel = ref<string>(localStorage.getItem(MODEL_KEY) ?? '');
   let ageGateRetry: (() => Promise<void>) | null = null;
   let toastSeq = 0;
 
@@ -81,6 +101,11 @@ export const useUiStore = defineStore('ui', () => {
   function setPalette(value: PaletteName): void {
     palette.value = value;
     applyPalette();
+  }
+
+  function setDefaultModel(value: string): void {
+    defaultModel.value = value;
+    localStorage.setItem(MODEL_KEY, value);
   }
 
   function toggleSidebar(): void {
@@ -130,8 +155,8 @@ export const useUiStore = defineStore('ui', () => {
   }
 
   return {
-    theme, palette, sidebarCollapsed, mobileSidebarOpen, commandPaletteOpen, tourOpen, toasts, ageGateOpen,
-    applyTheme, setTheme, toggleTheme, applyPalette, setPalette, toggleSidebar, startTour, closeTour,
+    theme, palette, sidebarCollapsed, mobileSidebarOpen, commandPaletteOpen, tourOpen, toasts, ageGateOpen, defaultModel,
+    applyTheme, setTheme, toggleTheme, applyPalette, setPalette, setDefaultModel, toggleSidebar, startTour, closeTour,
     toast, dismissToast, openAgeGate, acceptAgeGate, declineAgeGate,
   };
 });

@@ -16,15 +16,20 @@ final class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // TICKET-002: общий API-лимит 60/мин (ключ — юзер, иначе IP), честный 429 с Retry-After.
+        // TICKET-002/038: общий API-лимит. Аутентифицированный пользователь делает много
+        // фоновых запросов (стриминг, polling операций, realtime-обновления), поэтому лимит
+        // щедрый (300/мин); анонимный IP — 60/мин. Честный 429 с Retry-After.
         RateLimiter::for('api', function (Request $request): Limit {
             /** @var array{id: int}|null $user */
             $user = $request->attributes->get('gateway_user');
 
-            return Limit::perMinute(60)
+            return Limit::perMinute($user !== null ? 300 : 60)
                 ->by($user !== null ? 'user:'.$user['id'] : 'ip:'.$request->ip())
                 ->response(fn (): JsonResponse => response()->json(
-                    ['message' => 'Too many requests.'],
+                    [
+                        'message' => 'Слишком много запросов. Подождите минуту и повторите.',
+                        'code' => 'RATE_LIMITED',
+                    ],
                     429,
                     ['Retry-After' => '60'],
                 ));
@@ -38,7 +43,10 @@ final class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(30)
                 ->by($user !== null ? 'user:'.$user['id'] : 'ip:'.$request->ip())
                 ->response(fn (): JsonResponse => response()->json(
-                    ['message' => 'Message rate limit exceeded.'],
+                    [
+                        'message' => 'Слишком много сообщений подряд. Подождите минуту.',
+                        'code' => 'MESSAGE_RATE_LIMITED',
+                    ],
                     429,
                     ['Retry-After' => '60'],
                 ));

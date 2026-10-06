@@ -71,13 +71,22 @@ EXPLAIN (ANALYZE) SELECT id FROM worlds
 - [x] Выбор провайдера на чат, сброс на дефолт при выключении, Pro-гейт (тесты chat + живой gateway `/ai/providers`).
 - [x] Асинхронные гарантированные regenerate/fork/delete: message_operations, ретраи, события v2, UI-статусы и «Повторить» (тесты chat 94 + vitest).
 - [x] Гибкий контекст: окно N, слои lore/pins/summary, жёсткий бюджет токенов (тесты chat).
-- [x] Free/Pro: единая матрица, лимиты миров/пинов/провайдеров/промптов, плашка сравнения в UI (тесты auth/world/chat + vitest).
-- [x] Надёжные списки чатов/миров (ошибки+retry+пагинация), правка чата/мира из сайдбара, удаление мира с числом чатов, голосовой ввод, конструктор промптов (vitest 32).
+- [x] Free/Pro: единая матрица, лимиты миров/пинов/провайдеров/промптов; промо-страница `/pro` (анимация/звёзды/подсветка), Free — 10 сообщений в день (тесты auth/world/chat + vitest).
+- [x] Надёжные списки чатов/миров (ошибки+retry+пагинация), правка чата/мира из сайдбара и сетки, удаление мира с числом чатов, голосовой ввод, конструктор промптов (vitest 37).
+
+## 5b. v1.1 — стабильность и онбординг
+
+- [x] Gateway-лимит авторизованных 300/мин, исправлен порядок introspect→throttle (ложные 429 на чаты+миры устранены).
+- [x] Фоновый сбой загрузки не обнуляет уже показанные чаты/миры (проверено store-тестами).
+- [x] Тестовая среда герметична: phpunit env force + `TestCase` sync `$_ENV`→`$_SERVER` (gateway 26/26 зелёный).
+- [x] Русская валидация world-service, `description` ≤ 5000, понятные подсказки по тегам.
+- [x] Конструктор мира: селекты жанра/тона, теги-чипсы, предпросмотр промпта, inline-ошибки, удаление из сетки.
+- [x] Настройки: липкая навигация по разделам; туториал гарантированно подсвечивает нужный элемент (визард по `?step=`).
 
 ## 5. Тех-проверки
 
 - [x] Backend: `php artisan test` — 325 passed (auth 26, gateway 26, world 77, chat 94, ai 46, realtime 15, admin 41); `./vendor/bin/pint --test` — PASS везде.
-- [x] Frontend: `npm run typecheck`, `npm run lint`, `npm run test` (vitest 32), `npm run build` — чисто.
+- [x] Frontend: `npm run typecheck`, `npm run lint`, `npm run test` (vitest 37), `npm run build` — чисто.
 - [x] `postman_collection.json` — 52 запроса, env `gateway_url`; негативные кейсы (guest 401, чужой чат, NSFW 403, admin 403).
 - [x] `bash infra/scripts/smoke.sh` — PASS=65 FAIL=0 (health, auth+entitlements, миры, чат/стриминг, операции, память, локации, шаринг, модерация, NSFW, guard удаления мира, providers, admin).
 - [x] Безопасность-смоук: guest → 401 JSON; чужой private-мир → 403/404; 31-е сообщение/мин → 429 + Retry-After; `/admin/*` не-админу → 403.

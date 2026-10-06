@@ -20,6 +20,7 @@ final class StoreChatRequest extends FormRequest
             'world_id' => ['required', 'integer', 'min:1'],
             'persona_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'prompt_template_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'model' => ['sometimes', 'nullable', 'string', 'max:60'],
         ];
     }
 }

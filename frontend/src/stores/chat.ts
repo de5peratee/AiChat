@@ -32,11 +32,13 @@ export const useChatStore = defineStore('chat', () => {
   const chats = ref<Chat[]>([]);
   const chatsLoading = ref(false);
   const chatsError = ref(false);
+  const chatsErrorMessage = ref('');
   const chatsMeta = reactive({ current_page: 1, last_page: 1, total: 0, per_page: 30 });
   const current = ref<Chat | null>(null);
   const messages = ref<ChatMessage[]>([]);
   const messagesLoading = ref(false);
   const messagesError = ref(false);
+  const messagesErrorMessage = ref('');
   const streaming = ref<StreamingState | null>(null);
   const queue = ref<PendingMessage[]>([]);
   const locationEvents = ref<LocationEvent[]>([]);
@@ -53,15 +55,22 @@ export const useChatStore = defineStore('chat', () => {
 
   async function loadChats(archived = false, worldId?: number, page = 1): Promise<void> {
     chatsLoading.value = true;
-    chatsError.value = false;
+    if (page === 1) chatsError.value = false;
     try {
       const { data } = await api.get<Paginated<Chat>>('/chats', {
         params: { archived: archived ? 1 : 0, world_id: worldId, page, per_page: 30 },
       });
       chats.value = page > 1 ? [...chats.value, ...data.data] : data.data;
       Object.assign(chatsMeta, data.meta);
-    } catch {
-      chatsError.value = true;
+      chatsError.value = false;
+      chatsErrorMessage.value = '';
+    } catch (error) {
+      // TICKET-038: фоновый сбой (realtime/стриминг) не должен «обнулять» уже
+      // загруженный список — показываем ошибку только когда показывать нечего.
+      if (!chats.value.length) {
+        chatsError.value = true;
+        chatsErrorMessage.value = apiErrorMessage(error);
+      }
     } finally {
       chatsLoading.value = false;
     }
@@ -87,10 +96,11 @@ export const useChatStore = defineStore('chat', () => {
     }
   }
 
-  /** Настройки чата: название, провайдер, стратегия контекста (TICKET-035). */
+  /** Настройки чата: название, провайдер, модель, стратегия контекста (TICKET-035/046). */
   async function updateChatSettings(payload: {
     title?: string;
     provider?: string | null;
+    model?: string | null;
     context?: Record<string, unknown>;
   }): Promise<void> {
     if (!current.value) return;
@@ -106,6 +116,19 @@ export const useChatStore = defineStore('chat', () => {
     }
   }
 
+  /** Создание чата с применением модели по умолчанию из настроек (TICKET-046). */
+  async function createChat(payload: {
+    world_id: number;
+    persona_id?: number | null;
+    prompt_template_id?: number | null;
+    model?: string | null;
+  }): Promise<Chat> {
+    const body = { ...payload };
+    if (body.model === undefined && ui.defaultModel) body.model = ui.defaultModel;
+    const { data } = await api.post<{ data: Chat }>('/chats', body);
+    return data.data;
+  }
+
   async function searchChats(query: string): Promise<Chat[]> {
     if (query.trim().length < 2) return [];
     const { data } = await api.get<{ data: Chat[] }>('/chats/search', { params: { q: query } });
@@ -118,8 +141,9 @@ export const useChatStore = defineStore('chat', () => {
     try {
       const { data } = await api.get<{ data: Chat }>(`/chats/${id}`);
       current.value = data.data;
-    } catch {
+    } catch (error) {
       messagesError.value = true;
+      messagesErrorMessage.value = apiErrorMessage(error);
       return;
     }
     await loadMessages(id);
@@ -132,8 +156,13 @@ export const useChatStore = defineStore('chat', () => {
       const { data } = await api.get<{ data: ChatMessage[] }>(`/chats/${id}/messages`, { params: { per_page: 100 } });
       messages.value = data.data;
       messagesError.value = false;
-    } catch {
-      messagesError.value = true;
+      messagesErrorMessage.value = '';
+    } catch (error) {
+      // При фоновом обновлении не теряем уже показанную историю.
+      if (!messages.value.length) {
+        messagesError.value = true;
+        messagesErrorMessage.value = apiErrorMessage(error);
+      }
     } finally {
       messagesLoading.value = false;
     }
@@ -541,14 +570,13 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   return {
-    chats, chatsLoading, chatsError, chatsMeta, current, messages, messagesLoading, messagesError, streaming, queue, isStreaming, providers,
+    chats, chatsLoading, chatsError, chatsErrorMessage, chatsMeta, current, messages, messagesLoading, messagesError, messagesErrorMessage, streaming, queue, isStreaming, providers,
     locationEvents, pins, summary, variants, selectedVariant, usage,
-    loadChats, searchChats, openChat, loadMessages, sendMessage, stopGeneration,
-    regenerate, editMessage, rateMessage, unrateMessage, deleteMessage, forkMessage,
+    loadChats, searchChats, openChat, loadMessages, sendMessage, stopGeneration,    regenerate, editMessage, rateMessage, unrateMessage, deleteMessage, forkMessage,
     loadVariants, selectVariant, displayedVariant, exportChat, importChat, shareChat,
     moveToLocation, loadLocationHistory, loadPins, addPin, deletePin, loadSummary, updateSummary,
     applyRealtimeCompletion, applyLocationChange, stopStream, finishStream, togglePin, deleteChat,
     operations, activeOperations, failedOperations, applyOperationUpdate, retryOperation, clearOperationTimers,
-    retryChats, loadMoreChats, retryMessages, loadProviders, updateChatSettings,
+    retryChats, loadMoreChats, retryMessages, loadProviders, updateChatSettings, createChat,
   };
 });

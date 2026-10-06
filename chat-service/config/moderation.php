@@ -21,7 +21,7 @@ return [
     'llm_check' => (bool) env('MODERATION_LLM', false),
 
     // Free-лимит сообщений в день: считаются ОБЕ стороны (как SpicyChat), честный 429
-    'free_daily_messages' => (int) env('FREE_DAILY_MESSAGES', 50),
+    'free_daily_messages' => (int) env('FREE_DAILY_MESSAGES', 10),
 
     // Порог скрытия публичного контента по жалобам (open+approved)
     'reports_hide_threshold' => (int) env('REPORTS_HIDE_THRESHOLD', 5),

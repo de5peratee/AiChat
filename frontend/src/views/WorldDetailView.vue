@@ -5,12 +5,14 @@ import { useRoute, useRouter } from 'vue-router';
 import AppShell from '@/components/AppShell.vue';
 import ModalDialog from '@/components/ModalDialog.vue';
 import EmptyState from '@/components/EmptyState.vue';
+import TagInput from '@/components/TagInput.vue';
 import { useWorldsStore } from '@/stores/worlds';
 import { useChatStore } from '@/stores/chat';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { api, apiErrorMessage } from '@/api/client';
-import type { Chat } from '@/api/types';
+import { GENRE_OPTIONS, TAG_SUGGESTIONS, TONE_OPTIONS, VISIBILITY_OPTIONS } from '@/lib/worldOptions';
+import type { Chat, Paginated, WorldGenre } from '@/api/types';
 
 const route = useRoute();
 const router = useRouter();
@@ -28,16 +30,34 @@ const personaForChat = ref<number | null>(null);
 
 const editDraft = reactive<{
   title: string; tagline: string; description: string; rules: string;
+  genre: WorldGenre; tags: string[];
   visibility: 'private' | 'public' | 'unlisted'; tone: string;
-}>({ title: '', tagline: '', description: '', rules: '', visibility: 'private', tone: 'epic' });
+}>({ title: '', tagline: '', description: '', rules: '', genre: 'fantasy', tags: [], visibility: 'private', tone: 'epic' });
+const editError = ref('');
 
 const isOwner = computed(() => worlds.current?.owner_id === auth.user?.id);
-const worldChats = computed(() => chats.chats.filter((c) => c.world_id === worldId.value));
+// Чаты этого мира грузим локально, чтобы не затирать общий список в сайдбаре.
+const worldChats = ref<Chat[]>([]);
+
+async function loadWorldChats(): Promise<void> {
+  try {
+    const { data } = await api.get<Paginated<Chat>>('/chats', { params: { world_id: worldId.value, per_page: 30 } });
+    worldChats.value = data.data;
+  } catch {
+    worldChats.value = [];
+  }
+}
 
 onMounted(async () => {
   try {
     await worlds.open(worldId.value);
-    await Promise.all([worlds.loadPersonas(worldId.value), worlds.loadLocations(worldId.value), worlds.loadLore(worldId.value), worlds.loadTemplates(), chats.loadChats(false, worldId.value)]);
+    await Promise.all([
+      worlds.loadPersonas(worldId.value),
+      worlds.loadLocations(worldId.value),
+      worlds.loadLore(worldId.value),
+      worlds.loadTemplates(),
+      loadWorldChats(),
+    ]);
   } catch {
     ui.toast('Не удалось загрузить мир', 'error');
     return;
@@ -48,6 +68,8 @@ onMounted(async () => {
       tagline: worlds.current.tagline ?? '',
       description: worlds.current.description,
       rules: worlds.current.rules ?? '',
+      genre: worlds.current.genre,
+      tags: [...(worlds.current.tags ?? [])],
       visibility: worlds.current.visibility,
       tone: worlds.current.tone,
     });
@@ -56,11 +78,37 @@ onMounted(async () => {
 });
 
 async function saveEdit(): Promise<void> {
+  const title = editDraft.title.trim();
+  const description = editDraft.description.trim();
+  if (title.length < 3) {
+    editError.value = 'Название — минимум 3 символа.';
+    return;
+  }
+  if (description.length < 10) {
+    editError.value = 'Описание мира — минимум 10 символов.';
+    return;
+  }
+  if (description.length > 5000) {
+    editError.value = 'Описание мира — не более 5000 символов.';
+    return;
+  }
+
   try {
-    await worlds.update(worldId.value, { ...editDraft });
+    await worlds.update(worldId.value, {
+      title,
+      tagline: editDraft.tagline.trim() || null,
+      description,
+      rules: editDraft.rules.trim() || null,
+      genre: editDraft.genre,
+      tags: editDraft.tags,
+      visibility: editDraft.visibility,
+      tone: editDraft.tone,
+    });
+    editError.value = '';
     editOpen.value = false;
     ui.toast('Мир обновлён', 'success');
   } catch (error) {
+    editError.value = apiErrorMessage(error);
     ui.toast(apiErrorMessage(error), 'error');
   }
 }
@@ -92,8 +140,8 @@ async function copyShare(): Promise<void> {
 
 async function startChat(): Promise<void> {
   try {
-    const { data } = await api.post<{ data: Chat }>('/chats', { world_id: worldId.value, persona_id: personaForChat.value });
-    await router.push({ name: 'chat', params: { id: data.data.id } });
+    const created = await chats.createChat({ world_id: worldId.value, persona_id: personaForChat.value });
+    await router.push({ name: 'chat', params: { id: created.id } });
   } catch (error) {
     ui.toast(apiErrorMessage(error), 'error');
   }
@@ -268,17 +316,32 @@ async function confirmRemove(): Promise<void> {
 
     <ModalDialog :open="editOpen" title="Редактировать мир" @close="editOpen = false">
       <div class="space-y-3">
-        <label class="block text-sm">Название <input v-model="editDraft.title" class="input mt-1" /></label>
-        <label class="block text-sm">Tagline <input v-model="editDraft.tagline" class="input mt-1" maxlength="120" /></label>
+        <label class="block text-sm">Название <input v-model="editDraft.title" class="input mt-1" maxlength="150" /></label>
+        <label class="block text-sm">Слоган <input v-model="editDraft.tagline" class="input mt-1" maxlength="120" /></label>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class="block text-sm">Жанр
+            <select v-model="editDraft.genre" class="input mt-1">
+              <option v-for="genre in GENRE_OPTIONS" :key="genre.value" :value="genre.value">{{ genre.label }}</option>
+            </select>
+          </label>
+          <label class="block text-sm">Тон
+            <select v-model="editDraft.tone" class="input mt-1">
+              <option v-for="tone in TONE_OPTIONS" :key="tone.value" :value="tone.value">{{ tone.label }}</option>
+            </select>
+          </label>
+        </div>
+        <div class="block text-sm">
+          <span>Теги</span>
+          <TagInput v-model="editDraft.tags" class="mt-1" :suggestions="TAG_SUGGESTIONS" />
+        </div>
         <label class="block text-sm">Описание <textarea v-model="editDraft.description" class="input mt-1 min-h-24" /></label>
         <label class="block text-sm">Правила <textarea v-model="editDraft.rules" class="input mt-1 min-h-16" /></label>
         <label class="block text-sm">Видимость
           <select v-model="editDraft.visibility" class="input mt-1">
-            <option value="private">Приватный</option>
-            <option value="public">Публичный</option>
-            <option value="unlisted">По ссылке</option>
+            <option v-for="option in VISIBILITY_OPTIONS" :key="option.value" :value="option.value">{{ option.label }}</option>
           </select>
         </label>
+        <p v-if="editError" class="text-xs text-rose-400">{{ editError }}</p>
         <button class="btn-primary w-full" @click="saveEdit">Сохранить</button>
       </div>
     </ModalDialog>

@@ -8,7 +8,7 @@ declare(strict_types=1);
 */
 return [
     'free' => [
-        'daily_messages' => (int) env('FREE_DAILY_MESSAGES', 50),
+        'daily_messages' => (int) env('FREE_DAILY_MESSAGES', 10),
         'worlds' => (int) env('FREE_WORLDS', 3),
         'recent_context' => (int) env('FREE_RECENT_CONTEXT', 8),
         'pins' => (int) env('FREE_PINS', 10),

@@ -7,6 +7,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\HandleCors;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -20,6 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'auth.introspect' => AuthIntrospect::class,
         ]);
+        // TICKET-038: introspect ДО throttle, иначе лимитер не видит пользователя
+        // и считает запросы по IP (общий бакет на всех → ложные 429).
+        $middleware->prependToPriorityList(ThrottleRequests::class, AuthIntrospect::class);
         // Request-Id на все API-ответы + CORS по config/cors.php
         $middleware->api(prepend: [RequestId::class]);
         $middleware->api(append: [HandleCors::class]);

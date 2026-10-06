@@ -58,6 +58,12 @@ final class ChatService
 
         $location = $world['start_location'] ?? null;
 
+        $snapshot = ChatSnapshotBuilder::build($template, $world, $persona, $location);
+        // Выбранная пользователем модель по умолчанию (TICKET-046) перекрывает шаблон.
+        if (! empty($data['model'])) {
+            $snapshot['params']['model'] = (string) $data['model'];
+        }
+
         $chat = Chat::create([
             'user_id' => $identity->id,
             'world_id' => (int) $data['world_id'],
@@ -65,7 +71,7 @@ final class ChatService
             'prompt_template_id' => $template['id'] ?? null,
             'title' => 'Новый чат',
             'current_location_id' => $location['id'] ?? null,
-            'prompt_snapshot' => ChatSnapshotBuilder::build($template, $world, $persona, $location),
+            'prompt_snapshot' => $snapshot,
         ]);
 
         $greeting = $this->createGreetingMessage($chat, $persona);

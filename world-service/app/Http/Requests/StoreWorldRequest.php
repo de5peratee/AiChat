@@ -24,7 +24,7 @@ final class StoreWorldRequest extends FormRequest
             'genre' => ['required', 'string', Rule::in(World::GENRES)],
             'tags' => ['sometimes', 'array', 'max:10'],
             'tags.*' => ['string', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', 'max:40'],
-            'description' => ['required', 'string', 'min:10'],
+            'description' => ['required', 'string', 'min:10', 'max:5000'],
             'rules' => ['nullable', 'string', 'max:5000'],
             'tone' => ['sometimes', 'string', 'max:30'],
             'cover_image_url' => ['nullable', 'url', 'max:500'],

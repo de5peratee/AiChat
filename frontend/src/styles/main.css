@@ -30,6 +30,24 @@
     --glow-3: 209 250 229;
   }
 
+  [data-palette='teal'] {
+    --canvas: 240 250 249;
+    --accent: 13 148 136;
+    --accent-2: 20 184 166;
+    --glow-1: 153 246 228;
+    --glow-2: 167 243 208;
+    --glow-3: 204 251 241;
+  }
+
+  [data-palette='cyan'] {
+    --canvas: 240 249 252;
+    --accent: 8 145 178;
+    --accent-2: 6 182 212;
+    --glow-1: 165 243 252;
+    --glow-2: 186 230 253;
+    --glow-3: 207 250 254;
+  }
+
   [data-palette='amber'] {
     --canvas: 250 246 238;
     --accent: 217 119 6;
@@ -37,6 +55,24 @@
     --glow-1: 253 230 138;
     --glow-2: 254 215 170;
     --glow-3: 254 243 199;
+  }
+
+  [data-palette='orange'] {
+    --canvas: 252 246 240;
+    --accent: 234 88 12;
+    --accent-2: 249 115 22;
+    --glow-1: 254 215 170;
+    --glow-2: 253 186 116;
+    --glow-3: 255 237 213;
+  }
+
+  [data-palette='lime'] {
+    --canvas: 247 250 240;
+    --accent: 101 163 13;
+    --accent-2: 132 204 22;
+    --glow-1: 217 249 157;
+    --glow-2: 190 242 100;
+    --glow-3: 236 252 203;
   }
 
   [data-palette='rose'] {
@@ -55,6 +91,15 @@
     --glow-1: 231 213 187;
     --glow-2: 245 222 179;
     --glow-3: 245 235 220;
+  }
+
+  [data-palette='steel'] {
+    --canvas: 243 245 248;
+    --accent: 71 85 105;
+    --accent-2: 100 116 139;
+    --glow-1: 203 213 225;
+    --glow-2: 226 232 240;
+    --glow-3: 241 245 249;
   }
 
   [data-palette='sunny'] {
@@ -78,8 +123,8 @@
     --glow-3: 245 245 245;
   }
 
+  /* Тёмные темы: у каждой палитры свой тёмный фон (не общий синий) */
   .dark {
-    /* Графитовое стекло (вторичная тема) — без фиолетового */
     --canvas: 2 6 23;
     --surface: 30 41 59;
     --edge: 51 65 85;
@@ -93,13 +138,39 @@
   }
 
   .dark[data-palette='emerald'] {
+    --canvas: 4 18 14;
+    --surface: 12 34 28;
+    --edge: 34 64 55;
     --accent: 52 211 153;
     --accent-2: 45 212 191;
     --glow-1: 6 78 59;
     --glow-2: 4 120 87;
   }
 
+  .dark[data-palette='teal'] {
+    --canvas: 3 18 18;
+    --surface: 10 34 34;
+    --edge: 28 64 63;
+    --accent: 45 212 191;
+    --accent-2: 94 234 212;
+    --glow-1: 19 78 74;
+    --glow-2: 15 118 110;
+  }
+
+  .dark[data-palette='cyan'] {
+    --canvas: 3 17 24;
+    --surface: 8 32 44;
+    --edge: 24 62 78;
+    --accent: 34 211 238;
+    --accent-2: 103 232 249;
+    --glow-1: 21 94 117;
+    --glow-2: 14 116 144;
+  }
+
   .dark[data-palette='amber'] {
+    --canvas: 20 12 3;
+    --surface: 38 26 8;
+    --edge: 70 48 16;
     --accent: 245 158 11;
     --accent-2: 251 191 36;
     --accent-ink: 69 26 3;
@@ -107,7 +178,32 @@
     --glow-2: 146 64 14;
   }
 
+  .dark[data-palette='orange'] {
+    --canvas: 22 11 3;
+    --surface: 40 22 8;
+    --edge: 74 42 16;
+    --accent: 249 115 22;
+    --accent-2: 251 146 60;
+    --accent-ink: 67 20 7;
+    --glow-1: 124 45 18;
+    --glow-2: 154 52 18;
+  }
+
+  .dark[data-palette='lime'] {
+    --canvas: 12 16 4;
+    --surface: 24 32 10;
+    --edge: 48 64 24;
+    --accent: 163 230 53;
+    --accent-2: 190 242 100;
+    --accent-ink: 26 46 5;
+    --glow-1: 54 83 20;
+    --glow-2: 77 124 15;
+  }
+
   .dark[data-palette='rose'] {
+    --canvas: 24 6 12;
+    --surface: 42 14 22;
+    --edge: 78 28 40;
     --accent: 251 113 133;
     --accent-2: 244 63 94;
     --glow-1: 136 19 55;
@@ -115,6 +211,9 @@
   }
 
   .dark[data-palette='cocoa'] {
+    --canvas: 18 11 7;
+    --surface: 34 22 15;
+    --edge: 66 44 30;
     --accent: 217 119 6;
     --accent-2: 245 158 11;
     --accent-ink: 66 32 6;
@@ -122,7 +221,21 @@
     --glow-2: 120 53 15;
   }
 
+  .dark[data-palette='steel'] {
+    --canvas: 9 12 18;
+    --surface: 22 28 38;
+    --edge: 44 54 70;
+    --accent: 148 163 184;
+    --accent-2: 203 213 225;
+    --accent-ink: 15 23 42;
+    --glow-1: 30 41 59;
+    --glow-2: 51 65 85;
+  }
+
   .dark[data-palette='sunny'] {
+    --canvas: 18 15 2;
+    --surface: 34 30 6;
+    --edge: 66 58 14;
     --accent: 250 204 21;
     --accent-2: 234 179 8;
     --accent-ink: 66 32 6;
@@ -230,6 +343,47 @@
     @apply border-white/10;
   }
 
+  /* Кастомные чекбоксы и радиокнопки (акцент темы) */
+  input[type='checkbox'],
+  input[type='radio'] {
+    @apply h-4 w-4 shrink-0 cursor-pointer appearance-none rounded-[5px] border border-edge bg-surface/70 align-middle transition;
+  }
+  input[type='radio'] {
+    @apply rounded-full;
+  }
+  input[type='checkbox']:hover:not(:disabled),
+  input[type='radio']:hover:not(:disabled) {
+    @apply border-accent/70;
+  }
+  input[type='checkbox']:checked,
+  input[type='radio']:checked {
+    @apply border-accent bg-accent;
+  }
+  input[type='checkbox']:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+    background-size: 12px 12px;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+  input[type='radio']:checked {
+    background-image: radial-gradient(circle, rgb(var(--accent-ink)) 0 3.5px, transparent 4px);
+  }
+  input[type='checkbox']:disabled,
+  input[type='radio']:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  /* Слайдеры (range) в акценте темы */
+  input[type='range'] {
+    @apply h-1.5 w-full cursor-pointer appearance-none rounded-full bg-edge/70;
+  }
+  input[type='range']::-webkit-slider-thumb {
+    @apply h-4 w-4 appearance-none rounded-full border-2 border-surface bg-accent shadow-glass;
+  }
+  input[type='range']::-moz-range-thumb {
+    @apply h-4 w-4 rounded-full border-2 border-surface bg-accent;
+  }
+
   /* Shimmer-скелетон: единый паттерн загрузки для всего приложения */
   .skeleton {
     @apply rounded-xl;
@@ -323,6 +477,13 @@
   .text-balance {
     text-wrap: balance;
   }
+}
+
+/* Туториал: форсируем видимость подсвечиваемого элемента, даже если он
+   показывается только по hover (например, действия сообщения). */
+.tour-highlight {
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 
 /* Уважение к чувствительности к движению (DESIGN.md §4) */

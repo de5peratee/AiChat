@@ -207,6 +207,8 @@ final class GenerateAiReplyTest extends TestCase
     public function test_summary_trigger_dispatches_summarize(): void
     {
         Queue::fake([DetectLocation::class, SummarizeChat::class]);
+        // Тест про триггер суммаризации, а не про дневной лимит Free — поднимаем его.
+        config(['moderation.free_daily_messages' => 100]);
         $this->fakeSources();
         $chat = $this->chat();
         $chat->update(['summary_upto_message_id' => 0]);

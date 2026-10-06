@@ -1,21 +1,30 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { Copy, Lock, Plus, ScrollText, Trash2, Wand2 } from 'lucide-vue-next';
+import { Copy, Info, Lock, Plus, ScrollText, Trash2, Wand2 } from 'lucide-vue-next';
 import AppShell from '@/components/AppShell.vue';
 import DrawerPanel from '@/components/DrawerPanel.vue';
 import EmptyState from '@/components/EmptyState.vue';
+import InfoHint from '@/components/InfoHint.vue';
 import ModalDialog from '@/components/ModalDialog.vue';
 import { useAuthStore } from '@/stores/auth';
+import { useChatStore } from '@/stores/chat';
 import { useWorldsStore } from '@/stores/worlds';
 import { useUiStore } from '@/stores/ui';
 import { apiErrorMessage } from '@/api/client';
 import type { PromptTemplate } from '@/api/types';
 
 const auth = useAuthStore();
+const chat = useChatStore();
 const worlds = useWorldsStore();
 const ui = useUiStore();
 
-const PLACEHOLDERS = ['{{world_lore}}', '{{persona}}', '{{location}}', '{{history_summary}}', '{{recent_history}}'];
+const PLACEHOLDERS: Array<{ token: string; hint: string }> = [
+  { token: '{{world_lore}}', hint: 'Описание и правила выбранного мира' },
+  { token: '{{persona}}', hint: 'Персона, с которой идёт диалог' },
+  { token: '{{location}}', hint: 'Текущая локация сцены' },
+  { token: '{{history_summary}}', hint: 'Краткое саммари прошлых событий' },
+  { token: '{{recent_history}}', hint: 'Последние сообщения диалога' },
+];
 
 const editorOpen = ref(false);
 const editingId = ref<number | null>(null);
@@ -44,8 +53,18 @@ const ownTemplates = computed(() => worlds.templates.filter((t) => !t.is_system)
 
 onMounted(() => {
   void worlds.loadTemplates();
+  void chat.loadProviders();
   if (!worlds.items.length) void worlds.load();
 });
+
+function firstAvailableModel(): string {
+  if (ui.defaultModel) return ui.defaultModel;
+  for (const provider of chat.providers) {
+    if (provider.default_model) return provider.default_model;
+    if (provider.models.length) return provider.models[0];
+  }
+  return 'gpt-4o-mini';
+}
 
 function openCreate(): void {
   editingId.value = null;
@@ -55,7 +74,7 @@ function openCreate(): void {
     temperature: 0.8,
     top_p: 1,
     max_tokens: 1024,
-    model: 'gpt-4o-mini',
+    model: firstAvailableModel(),
     few_shot_examples: [],
   };
   editorOpen.value = true;
@@ -166,9 +185,18 @@ async function runPreview(): Promise<void> {
         <span>Создание своих шаблонов доступно на Pro. Системные шаблоны можно смотреть и использовать на любом плане.</span>
       </div>
 
-      <div class="flex items-center justify-between">
-        <p class="text-sm text-muted">Шаблон задаёт системный промпт, параметры генерации и примеры. Выбирается на чат в правой панели.</p>
-        <button class="btn-primary" :disabled="!canEdit" @click="openCreate"><Plus class="h-4 w-4" /> Создать</button>
+      <section class="card space-y-2 p-4">
+        <h2 class="flex items-center gap-2 font-semibold"><Info class="h-4 w-4 text-accent" /> Как это работает</h2>
+        <ol class="list-inside list-decimal space-y-1 text-sm text-muted">
+          <li>Шаблон задаёт системный промпт, параметры генерации и примеры диалога.</li>
+          <li>В текст промпта вставляются плейсхолдеры — они заменяются данными мира и чата.</li>
+          <li>Готовый шаблон выбирается на конкретный чат в его настройках (иконка шестерёнки в строке чата).</li>
+        </ol>
+      </section>
+
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-sm text-muted">Ваши шаблоны и системные пресеты.</p>
+        <button class="btn-primary shrink-0" :disabled="!canEdit" @click="openCreate"><Plus class="h-4 w-4" /> Создать</button>
       </div>
 
       <section class="space-y-2">
@@ -216,43 +244,59 @@ async function runPreview(): Promise<void> {
     </div>
 
     <DrawerPanel :open="editorOpen" :title="editingId === null ? 'Новый шаблон' : 'Шаблон промпта'" @close="editorOpen = false">
-      <div class="space-y-3">
-        <label class="block text-sm">Название <input v-model="draft.name" class="input mt-1" maxlength="120" /></label>
-
-        <div class="flex flex-wrap gap-1">
-          <button
-            v-for="placeholder in PLACEHOLDERS"
-            :key="placeholder"
-            class="chip text-xs hover:text-accent"
-            @click="insertPlaceholder(placeholder)"
-          >
-            {{ placeholder }}
-          </button>
-        </div>
-
-        <label class="block text-sm">Системный промпт
-          <textarea ref="bodyRef" v-model="draft.system_prompt_body" class="input mt-1 min-h-40" />
+      <div class="space-y-4">
+        <label class="block text-sm">
+          <span class="flex items-center gap-1.5">Название <InfoHint text="Понятное имя шаблона — оно видно в настройках чата." /></span>
+          <input v-model="draft.name" class="input mt-1" maxlength="120" placeholder="Например: Мрачный рассказчик" />
         </label>
 
-        <div class="grid grid-cols-2 gap-2 text-sm">
-          <label>temperature
+        <div class="block text-sm">
+          <span class="flex items-center gap-1.5">
+            Системный промпт
+            <InfoHint text="Базовые инструкции для модели. Вставляйте плейсхолдеры кликом — они подставят данные мира и чата." />
+          </span>
+          <div class="mt-1.5 flex flex-wrap gap-1">
+            <button
+              v-for="placeholder in PLACEHOLDERS"
+              :key="placeholder.token"
+              type="button"
+              class="chip text-xs hover:border-accent/60 hover:text-accent"
+              @click="insertPlaceholder(placeholder.token)"
+            >
+              {{ placeholder.token }}
+            </button>
+          </div>
+          <textarea ref="bodyRef" v-model="draft.system_prompt_body" class="input mt-2 min-h-40 font-mono text-xs" />
+          <dl class="mt-2 space-y-1 text-xs text-muted">
+            <div v-for="placeholder in PLACEHOLDERS" :key="`legend-${placeholder.token}`" class="flex gap-2">
+              <dt class="shrink-0 font-mono text-accent">{{ placeholder.token }}</dt>
+              <dd>— {{ placeholder.hint }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-sm">
+          <label>
+            <span class="flex items-center gap-1.5">temperature <InfoHint text="Насколько креативным будет ответ: 0 — предсказуемо, 2 — максимально свободно." /></span>
             <input v-model.number="draft.temperature" type="number" min="0" max="2" step="0.1" class="input mt-1" />
           </label>
-          <label>top_p
+          <label>
+            <span class="flex items-center gap-1.5">top_p <InfoHint text="Отбор вероятных слов: 1 — учитывать все, ближе к 0 — только самые очевидные." /></span>
             <input v-model.number="draft.top_p" type="number" min="0" max="1" step="0.05" class="input mt-1" />
           </label>
-          <label>max_tokens
+          <label>
+            <span class="flex items-center gap-1.5">max_tokens <InfoHint text="Максимальная длина ответа в токенах (примерно 4 символа на токен)." /></span>
             <input v-model.number="draft.max_tokens" type="number" min="128" max="8000" step="64" class="input mt-1" />
-          </label>
-          <label>model
-            <input v-model="draft.model" class="input mt-1" maxlength="60" />
           </label>
         </div>
 
         <div class="space-y-2">
-          <p class="text-sm">Few-shot примеры</p>
+          <p class="flex items-center gap-1.5 text-sm">
+            Few-shot примеры
+            <InfoHint text="Пары «запрос → ответ», которые показывают модели желаемый стиль. Необязательно." />
+          </p>
           <div v-for="(pair, index) in draft.few_shot_examples" :key="index" class="rounded-lg border border-edge/60 p-2">
-            <p class="text-xs text-muted">{{ pair.role }}</p>
+            <p class="text-xs uppercase tracking-wide text-muted">{{ pair.role === 'user' ? 'Пользователь' : 'Персонаж' }}</p>
             <textarea v-model="pair.content" class="input mt-1 min-h-12" />
           </div>
           <div class="flex gap-2">
@@ -275,7 +319,8 @@ async function runPreview(): Promise<void> {
 
     <ModalDialog :open="previewOpen" title="Превью шаблона" @close="previewOpen = false">
       <div class="space-y-3">
-        <label class="block text-sm">Мир для превью
+        <label class="block text-sm">
+          <span class="flex items-center gap-1.5">Мир для превью <InfoHint text="Плейсхолдеры подставят данные выбранного мира." /></span>
           <select v-model.number="previewWorldId" class="input mt-1">
             <option v-for="world in worlds.items" :key="world.id" :value="world.id">{{ world.title }}</option>
           </select>

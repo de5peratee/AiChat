@@ -25,8 +25,6 @@ const temperature = ref(props.chat?.prompt_snapshot?.params.temperature ?? 0.8);
 
 const currentLocation = computed(() => props.locations.find((l) => l.id === props.chat?.current_location?.id) ?? null);
 const otherLocations = computed(() => props.locations.filter((l) => l.id !== currentLocation.value?.id));
-const models = computed(() => Array.from(new Set(props.templates.map((t) => t.model))));
-const currentModel = computed(() => props.chat?.prompt_snapshot?.params.model ?? '');
 
 const definitionTokens = computed(() => Math.ceil((props.persona?.definition.length ?? 0) / 4));
 const tokenZone = computed(() => {
@@ -168,16 +166,6 @@ function locationName(id: number | null): string {
           class="mt-1 w-full accent-[rgb(var(--accent))]"
           @change="emit('updateModel', { temperature })"
         >
-
-        <h4 class="mt-3 text-xs uppercase tracking-wide text-muted">Модель</h4>
-        <select
-          class="input mt-1"
-          :value="currentModel"
-          aria-label="Модель"
-          @change="emit('updateModel', { model: ($event.target as HTMLSelectElement).value })"
-        >
-          <option v-for="model in models" :key="model" :value="model">{{ model }}</option>
-        </select>
 
         <button class="btn-ghost mt-4 w-full" @click="emit('openMemory')"><Brain class="h-4 w-4" /> Память чата</button>
       </template>

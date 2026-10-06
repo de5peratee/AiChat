@@ -136,7 +136,7 @@ final class ModerationAndReportsTest extends TestCase
         $this->withHeaders($this->asUser(2))->getJson('/api/v1/chats/usage')
             ->assertOk()
             ->assertJsonPath('data.used', 2)
-            ->assertJsonPath('data.limit', 50)
+            ->assertJsonPath('data.limit', (int) config('moderation.free_daily_messages'))
             ->assertJsonPath('data.plan', 'free');
     }
 
