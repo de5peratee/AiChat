@@ -11,6 +11,7 @@ use App\Jobs\GenerateAiReply;
 use App\Jobs\SummarizeChat;
 use App\Models\Chat;
 use App\Models\Message;
+use App\Models\MessageOperation;
 use App\Streaming\ArrayStreamChannel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -202,6 +203,29 @@ final class GenerateAiReplyTest extends TestCase
         GenerateAiReply::dispatchSync($chat->id, $user->id); // повтор (retry)
 
         $this->assertSame(1, Message::where('parent_id', $user->id)->count());
+    }
+
+    public function test_regenerate_with_operation_is_idempotent_on_retry(): void
+    {
+        Queue::fake([DetectLocation::class, SummarizeChat::class]);
+        $this->fakeSources();
+        $chat = $this->chat();
+        $user = Message::factory()->for($chat)->create(['content' => 'Иду в лес']);
+        $first = Message::factory()->for($chat)->assistant()->create([
+            'parent_id' => $user->id, 'variant_index' => 0, 'status' => 'done',
+        ]);
+        $operation = MessageOperation::create([
+            'operation_id' => (string) Str::uuid(),
+            'chat_id' => $chat->id,
+            'message_id' => $first->id,
+            'type' => MessageOperation::TYPE_REGENERATE,
+            'status' => MessageOperation::STATUS_QUEUED,
+        ]);
+
+        GenerateAiReply::dispatchSync($chat->id, $user->id, $first->id, $operation->id);
+        GenerateAiReply::dispatchSync($chat->id, $user->id, $first->id, $operation->id); // retry
+
+        $this->assertSame(2, Message::where('parent_id', $user->id)->count());
     }
 
     public function test_summary_trigger_dispatches_summarize(): void

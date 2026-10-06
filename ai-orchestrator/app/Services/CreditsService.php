@@ -26,6 +26,17 @@ final class CreditsService
             /** @var CreditBalance $account */
             $account = CreditBalance::where('user_id', $userId)->lockForUpdate()->firstOrFail();
 
+            // Идемпотентность по (ref_type, ref_id): повторный спенд по тому же объекту не двоит.
+            if ($refType !== null && $refId !== null) {
+                $existing = CreditsLedger::where('ref_type', $refType)
+                    ->where('ref_id', $refId)
+                    ->where('delta', $delta)
+                    ->first();
+                if ($existing !== null) {
+                    return (int) $existing->balance_after;
+                }
+            }
+
             $newBalance = $account->balance + $delta;
             if ($newBalance < 0) {
                 // TODO v2-block: честный отказ при отрицательном балансе (после биллинга)

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\AiRequest;
+use App\Models\CreditBalance;
 use App\Models\CreditsLedger;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -30,6 +31,17 @@ final class CreditsAndUsageTest extends TestCase
         $this->assertDatabaseHas('credit_balances', ['user_id' => 2, 'balance' => 997]);
         $this->assertSame(997, (int) CreditsLedger::orderByDesc('id')->firstOrFail()->balance_after);
         $this->assertSame(3, CreditsLedger::count());
+    }
+
+    public function test_spend_is_idempotent_by_ref(): void
+    {
+        $payload = ['user_id' => 8, 'delta' => -1, 'reason' => 'message', 'ref_type' => 'message', 'ref_id' => 555];
+
+        $this->withHeaders($this->internal())->postJson('/api/v1/internal/credits/spend', $payload)->assertOk();
+        $this->withHeaders($this->internal())->postJson('/api/v1/internal/credits/spend', $payload)->assertOk();
+
+        $this->assertSame(1, CreditsLedger::where('user_id', 8)->where('ref_id', 555)->count());
+        $this->assertSame(999, (int) CreditBalance::where('user_id', 8)->value('balance'));
     }
 
     public function test_overdraft_does_not_block_but_logs(): void

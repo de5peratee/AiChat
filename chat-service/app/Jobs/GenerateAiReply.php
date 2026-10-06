@@ -38,6 +38,9 @@ final class GenerateAiReply implements ShouldQueue
 
     public int $tries = 3;
 
+    /** Дольше воркерского timeout=60: LLM-стрим может идти минутами (иначе job убивается и дублирует вариант). */
+    public int $timeout = 300;
+
     /** @var array<int, int> */
     public array $backoff = [10, 30, 60];
 
@@ -126,9 +129,10 @@ final class GenerateAiReply implements ShouldQueue
                 if (Cache::get("stop:{$chat->id}")) {
                     Cache::forget("stop:{$chat->id}");
                     $assistant = $this->saveAssistant($chat, (int) $parentId, $content, 'partial', $options['model']);
+                    // Фиксируем операцию ДО broadcast: падение broadcast не должно приводить к повтору и дублю варианта.
+                    $this->markOperationDone(['message_id' => $assistant->id, 'partial' => true]);
                     $channel->push($clientMessageId, '[DONE]');
                     broadcast(new MessageCompleted($chat->id, $this->payload($assistant), partial: true));
-                    $this->markOperationDone(['message_id' => $assistant->id, 'partial' => true]);
 
                     return;
                 }
@@ -151,10 +155,11 @@ final class GenerateAiReply implements ShouldQueue
         }
 
         $assistant = $this->saveAssistant($chat, (int) $parentId, $content, 'done', $options['model']);
+        // Операция завершается до broadcast/channel — повтор job'ы не создаст второй вариант.
+        $this->markOperationDone(['message_id' => $assistant->id]);
         $channel->push($clientMessageId, '[DONE]');
         $chat->update(['last_message_at' => now()]);
         broadcast(new MessageCompleted($chat->id, $this->payload($assistant)));
-        $this->markOperationDone(['message_id' => $assistant->id]);
 
         if (! $regenerating) {
             $this->dispatchFollowUps($chat, $assistant);

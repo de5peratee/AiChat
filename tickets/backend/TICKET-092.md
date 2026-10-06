@@ -1,7 +1,7 @@
 # TICKET-092 — chat: недостающий broadcasting-конфиг, таймауты LLM, идемпотентность операций
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, частично: credits-идемпотентность, таймауты job, regenerate-guard; broadcast — framework-дефолт)
 Sprint: 27
 Depends: —
 Skills: laravel-specialist
@@ -35,3 +35,17 @@ Estimate: M
 
 ## Risk
 Средний/высокий: ядро чата; под тестами.
+
+## Итог выполнения
+- Дата: 2026-10-06.
+- `CreditsService::spend` — идемпотентность по `(ref_type, ref_id, delta)` под `lockForUpdate`; тест на двойной спенд.
+- `CreditsClient` проверяет `successful()` и логирует отказ (не теряет молча).
+- Job-таймауты: `GenerateAiReply::$timeout=300`, `DetectLocation/SummarizeChat::$timeout=120` (было 60 у воркера → убийство стрима и дубли вариантов).
+- Regenerate идемпотентен на retry: `markOperationDone` вызывается ДО broadcast/channel; повтор видит `done` и выходит; тест.
+- Broadcast: явный `config/broadcasting.php` не нужен — Laravel 12 мержит framework-дефолт с драйвером `reverb`, `pusher-php-server` установлен; `BROADCAST_CONNECTION=reverb` работает.
+- Проверки: chat 103 passed, `composer analyse` OK, pint PASS.
+
+## Осталось (TD-003)
+- Ошибки LLM-стрима по-прежнему сохраняются как `failed` и не ретраятся (`tries` действует только до стрима) —
+  осознанное решение (частичный ответ уже отдан клиенту), вынесено в TD-003.
+- TOCTOU дневного лимита при параллельных отправках (атомарная резервация) — TD-003.

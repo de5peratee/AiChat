@@ -180,7 +180,7 @@
 
 ## Sprint 27 — Security & reliability → `tickets/backend/`
 - [x] TICKET-091 — rate limiting + CORS — `tickets/backend/TICKET-091.md`
-- [ ] TICKET-092 — broadcasting config, таймауты LLM, идемпотентность — `tickets/backend/TICKET-092.md`
+- [x] TICKET-092 — broadcasting config, таймауты LLM, идемпотентность — `tickets/backend/TICKET-092.md`
 
 ## Sprint 28 — Observability & infra → `tickets/devops/` + `tickets/release-qa/`
 - [x] TICKET-093 — CI/CD pipeline — `tickets/devops/TICKET-093.md`

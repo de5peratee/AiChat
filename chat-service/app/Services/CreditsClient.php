@@ -14,7 +14,7 @@ final class CreditsClient
     public function spendMessage(int $userId, Message $message): void
     {
         try {
-            Http::withHeaders(['X-Internal-Token' => (string) config('services.internal_secret')])
+            $response = Http::withHeaders(['X-Internal-Token' => (string) config('services.internal_secret')])
                 ->timeout(3)
                 ->post(rtrim((string) config('services.ai_url'), '/').'/api/v1/internal/credits/spend', [
                     'user_id' => $userId,
@@ -23,6 +23,10 @@ final class CreditsClient
                     'ref_type' => 'message',
                     'ref_id' => $message->id,
                 ]);
+
+            if (! $response->successful()) {
+                Log::warning('chat.credits_spend_rejected', ['user' => $userId, 'message' => $message->id, 'status' => $response->status()]);
+            }
         } catch (\Throwable $e) {
             Log::warning('chat.credits_spend_failed', ['user' => $userId, 'error' => $e->getMessage()]);
         }
