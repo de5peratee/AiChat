@@ -225,7 +225,8 @@ async function togglePinChat(): Promise<void> {
     </template>
 
     <div class="flex h-full">
-      <section class="relative flex min-w-0 flex-1 flex-col">
+      <section class="relative isolate flex min-w-0 flex-1 flex-col" :data-chat-style="ui.chatStyle">
+        <div class="chat-glow" aria-hidden="true" />
         <div class="flex items-center gap-2 border-b border-edge px-3 py-2">
           <div class="flex items-center gap-1.5 text-xs text-muted" :title="`Оценка контекста: ~${contextTokens} / ${contextLimit} токенов`">
             <span>контекст</span>
@@ -271,7 +272,7 @@ async function togglePinChat(): Promise<void> {
           <button class="text-xs text-accent" @click="welcomeDismissed = true">Продолжить</button>
         </div>
 
-        <div ref="list" class="min-h-0 flex-1 overflow-y-auto p-4" :data-chat-style="ui.chatStyle" @scroll="onScroll">
+        <div ref="list" class="min-h-0 flex-1 overflow-y-auto p-4" @scroll="onScroll">
           <SkeletonChat v-if="chat.messagesLoading && !visibleMessages.length" :count="5" />
 
           <ErrorState

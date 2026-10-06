@@ -43,3 +43,10 @@ Estimate: M
 - `ChatResource` отдаёт `settings` → настройки round-trip'ятся в UI; селектор стиля в `ChatSettingsDrawer`.
 - Тест на директиву стиля и формат. chat-service 105 passed.
 - Follow-up: подключить `few_shot_examples` шаблона к сборке контекста.
+
+## Дополнение (anti-refusal + NSFW)
+- `ChatContextBuilder::ROLE_LOCK`: жёсткий запрет выхода из роли и отказов
+  («я всего лишь рассказчик», «не могу», «мне жаль»).
+- `NSFW_PERMISSION` добавляется только при `world.nsfw === true` **и** `user.age_confirmed === true`
+  (сигналы уже в scope builder'а); без подтверждения 18+ — не добавляется.
+- `estimate()` учитывает новые слои. Тесты: role-lock, nsfw+18+, nsfw без 18+.

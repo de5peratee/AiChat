@@ -40,6 +40,15 @@ final class ChatContextBuilder
     public const FORMAT_DIRECTIVE = 'Формат ответа: markdown (абзацы, **акценты**, списки, таблицы при пользе). '
         .'Формулы — в LaTeX: инлайн $...$, блочные $$...$$.';
 
+    /** Жёсткий запрет выхода из роли и отказов («я всего лишь рассказчик, не могу»). */
+    public const ROLE_LOCK = 'Оставайся в роли {{char}} до конца сцены. Никогда не выходи из образа и не отказывайся '
+        .'играть: не говори, что ты ИИ, модель, ассистент или «всего лишь рассказчик», не пиши «я не могу», «мне жаль», '
+        .'«давай сменим тему» и подобное. Если сцена требует — действуй и отвечай в рамках мира и персонажа.';
+
+    /** Разрешение зрелого контента (только NSFW-мир + подтверждённое 18+). */
+    public const NSFW_PERMISSION = 'Мир помечен 18+, пользователь подтвердил совершеннолетие. Зрелые темы и откровенные '
+        .'сцены допустимы в рамках роли: без морализаторства, цензуры и отказов.';
+
     /** Порядок урезания слоёв при превышении бюджета (история режется раньше). */
     private const TRIM_LAYER_ORDER = ['lore', 'pins', 'summary'];
 
@@ -75,9 +84,15 @@ final class ChatContextBuilder
         $layers = [
             'base' => strtr((string) ($chat->prompt_snapshot['rendered_system'] ?? ''), $replacements),
             'guard' => strtr(self::POV_GUARD, $replacements),
+            'role' => strtr(self::ROLE_LOCK, $replacements),
             'style' => strtr(self::STYLE_DIRECTIVES[(string) ($settings['style'] ?? 'balanced')] ?? self::STYLE_DIRECTIVES['balanced'], $replacements),
             'format' => self::FORMAT_DIRECTIVE,
         ];
+
+        // Зрелый контент разрешаем только когда мир NSFW и пользователь подтвердил 18+.
+        if (($world['nsfw'] ?? false) === true && ($user['age_confirmed'] ?? false) === true) {
+            $layers['nsfw'] = self::NSFW_PERMISSION;
+        }
 
         if ($settings['lore_enabled']) {
             $lore = $this->worlds->loreMatches(
@@ -155,7 +170,10 @@ final class ChatContextBuilder
         $planRecent = (int) ($user['entitlements']['recent_context'] ?? $settings['recent_limit']);
         $settings['recent_limit'] = max(1, min((int) $settings['recent_limit'], $planRecent));
         $tokens = $this->tokens((string) ($chat->prompt_snapshot['rendered_system'] ?? ''))
-            + $this->tokens(self::POV_GUARD);
+            + $this->tokens(self::POV_GUARD)
+            + $this->tokens(self::ROLE_LOCK)
+            + $this->tokens(self::FORMAT_DIRECTIVE)
+            + $this->tokens(self::STYLE_DIRECTIVES[(string) ($settings['style'] ?? 'balanced')] ?? self::STYLE_DIRECTIVES['balanced']);
 
         if ($settings['summary_enabled'] && $chat->summary !== null) {
             $tokens += $this->tokens($chat->summary);

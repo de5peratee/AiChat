@@ -300,6 +300,22 @@ async function addPersona(): Promise<void> {
                   {{ style.label }}
                 </button>
               </div>
+
+              <div class="relative isolate mt-3 overflow-hidden rounded-2xl border border-edge bg-canvas/60 p-4" :data-chat-style="ui.chatStyle">
+                <div class="chat-glow" aria-hidden="true" />
+                <div class="relative flex flex-col gap-2">
+                  <div class="flex justify-end">
+                    <div class="msg-bubble msg-bubble--user max-w-[80%]">Иду в тёмный лес</div>
+                  </div>
+                  <div class="flex items-end gap-2">
+                    <span class="msg-avatar">Р</span>
+                    <div class="msg-bubble msg-bubble--assistant max-w-[80%]">
+                      Ветви смыкаются за спиной, <strong>воздух</strong> пахнет хвоей.
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p class="mt-2 text-xs text-muted">Так будут выглядеть реплики в диалоге.</p>
             </section>
 
             <!-- Микрофон -->

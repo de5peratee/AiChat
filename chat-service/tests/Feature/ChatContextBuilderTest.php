@@ -8,6 +8,7 @@ use App\Models\Chat;
 use App\Models\Message;
 use App\Services\ChatContextBuilder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -19,14 +20,15 @@ final class ChatContextBuilderTest extends TestCase
     {
         parent::setUp();
         Http::preventStrayRequests();
+        Cache::flush();
     }
 
-    private function fakeSources(int $personaId = 7): void
+    private function fakeSources(int $personaId = 7, bool $nsfw = false, bool $ageConfirmed = false): void
     {
         Http::fake([
             'http://world-service:8000/api/v1/internal/worlds/5' => Http::response(['data' => ['world' => [
                 'id' => 5, 'owner_id' => 2, 'title' => 'Мир', 'visibility' => 'public',
-                'description' => 'Лор', 'rules' => null, 'updated_at' => null,
+                'description' => 'Лор', 'rules' => null, 'nsfw' => $nsfw, 'updated_at' => null,
             ], 'start_location' => null]]),
             'http://world-service:8000/api/v1/internal/worlds/5/personas/'.$personaId => Http::response(['data' => ['persona' => [
                 'id' => $personaId, 'name' => 'Капитан Рейн', 'definition' => 'Ты — Капитан Рейн.', 'greetings' => ['Привет'],
@@ -39,7 +41,7 @@ final class ChatContextBuilderTest extends TestCase
                 'tokens' => 20,
             ]]),
             'http://auth-service:8000/api/v1/internal/users/2' => Http::response(['data' => [
-                'user' => ['id' => 2, 'name' => 'Алиса'],
+                'user' => ['id' => 2, 'name' => 'Алиса', 'age_confirmed' => $ageConfirmed],
                 'persona' => ['name' => 'Странница', 'details' => 'Ищет древний сервер.'],
             ]]),
         ]);
@@ -96,6 +98,35 @@ final class ChatContextBuilderTest extends TestCase
         $this->assertStringContainsString('Пиши коротко и по делу', $system);
         $this->assertStringContainsString('Формат ответа: markdown', $system);
         $this->assertStringContainsString('LaTeX', $system);
+    }
+
+    public function test_role_lock_present_and_nsfw_permission_only_when_allowed(): void
+    {
+        $this->fakeSources();
+        $chat = $this->chatWithSnapshot();
+
+        // Обычный мир: запрет выхода из роли есть, разрешения 18+ — нет.
+        $system = app(ChatContextBuilder::class)->build($chat)[0]['content'];
+        $this->assertStringContainsString('Оставайся в роли', $system);
+        $this->assertStringNotContainsString('Зрелые темы', $system);
+    }
+
+    public function test_nsfw_permission_added_for_confirmed_adult_in_nsfw_world(): void
+    {
+        $this->fakeSources(nsfw: true, ageConfirmed: true);
+        $chat = $this->chatWithSnapshot();
+
+        $system = app(ChatContextBuilder::class)->build($chat)[0]['content'];
+        $this->assertStringContainsString('Зрелые темы', $system);
+    }
+
+    public function test_nsfw_permission_absent_without_age_confirmation(): void
+    {
+        $this->fakeSources(nsfw: true, ageConfirmed: false);
+        $chat = $this->chatWithSnapshot();
+
+        $system = app(ChatContextBuilder::class)->build($chat)[0]['content'];
+        $this->assertStringNotContainsString('Зрелые темы', $system);
     }
 
     public function test_trims_history_to_limit_but_keeps_summary(): void

@@ -412,11 +412,26 @@
   }
 
   /* Стиль чата (выбор в настройках): classic | glass | minimal */
+  .chat-glow {
+    @apply pointer-events-none absolute inset-0 -z-10 opacity-0 transition-opacity duration-300;
+    background:
+      radial-gradient(55% 45% at 12% 0%, rgb(var(--glow-1) / 0.75), transparent 70%),
+      radial-gradient(50% 45% at 100% 100%, rgb(var(--glow-2) / 0.6), transparent 72%);
+  }
+  [data-chat-style='glass'] .chat-glow {
+    @apply opacity-100;
+  }
+  [data-chat-style='glass'] .msg-bubble {
+    @apply border backdrop-blur-glass;
+  }
   [data-chat-style='glass'] .msg-bubble--user {
-    @apply bg-accent/80 backdrop-blur-glass;
+    @apply border-white/30 bg-accent/75;
   }
   [data-chat-style='glass'] .msg-bubble--assistant {
-    @apply bg-surface/60 backdrop-blur-glass;
+    @apply border-white/50 bg-surface/50;
+  }
+  .dark [data-chat-style='glass'] .msg-bubble--assistant {
+    @apply border-white/10 bg-surface/40;
   }
   [data-chat-style='minimal'] .msg-bubble {
     @apply shadow-none;
