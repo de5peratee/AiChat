@@ -2,6 +2,7 @@
 import { AtSign, CalendarDays, Globe2, LogOut, MessageSquare, Settings as SettingsIcon, ShieldCheck, Sparkles, UserRound } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 import AppShell from '@/components/AppShell.vue';
+import MediaUploader from '@/components/MediaUploader.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { useWorldsStore } from '@/stores/worlds';
@@ -23,7 +24,6 @@ onMounted(() => {
   void Promise.all([auth.loadPersonas(), worlds.load(), chat.loadChats()]).catch(() => ui.toast('Не удалось загрузить профиль', 'error'));
 });
 
-const initials = computed(() => (auth.user?.name ?? '?').trim().charAt(0).toUpperCase() || '?');
 const memberSince = computed(() => {
   const raw = auth.user?.created_at;
   if (!raw) return null;
@@ -57,41 +57,47 @@ async function saveProfile(): Promise<void> {
 
     <div class="mx-auto h-full max-w-2xl space-y-5 overflow-y-auto p-4">
       <section class="card p-4">
-        <div class="flex items-center gap-4">
-          <div class="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-accent to-accent-2 text-xl font-semibold text-accent-ink">
-            <img v-if="auth.user?.avatar_url" :src="auth.user.avatar_url" alt="Аватар" class="h-full w-full object-cover" />
-            <template v-else>{{ initials }}</template>
-          </div>
-          <div class="min-w-0">
-            <h2 class="truncate text-lg font-semibold">{{ auth.user?.name }}</h2>
-            <p class="flex items-center gap-1 truncate text-sm text-muted"><AtSign class="h-3.5 w-3.5" />{{ auth.user?.email }}</p>
-          </div>
+        <div class="mb-3 min-w-0">
+          <h2 class="truncate text-lg font-semibold">{{ auth.user?.name }}</h2>
+          <p class="flex items-center gap-1 truncate text-sm text-muted"><AtSign class="h-3.5 w-3.5" />{{ auth.user?.email }}</p>
         </div>
+        <MediaUploader v-model="avatarUrl" upload-url="/media" label="Загрузить аватар" round />
 
         <div class="mt-4 space-y-3">
           <label class="block text-sm">Имя
             <input v-model="name" class="input mt-1" minlength="2" maxlength="100" />
-          </label>
-          <label class="block text-sm">Аватар (ссылка)
-            <input v-model="avatarUrl" class="input mt-1" type="url" maxlength="500" placeholder="https://…" />
           </label>
           <button class="btn-primary" :disabled="saving" @click="saveProfile">{{ saving ? 'Сохраняем…' : 'Сохранить' }}</button>
         </div>
       </section>
 
       <section class="grid gap-3 sm:grid-cols-3">
-        <div class="card flex items-center gap-3 p-4">
+        <RouterLink :to="{ name: 'worlds' }" class="card flex items-center gap-3 p-4 transition hover:border-accent/50">
           <Globe2 class="h-5 w-5 text-accent" />
           <div><p class="text-xl font-semibold">{{ worlds.items.length }}</p><p class="text-xs text-muted">миров</p></div>
-        </div>
-        <div class="card flex items-center gap-3 p-4">
+        </RouterLink>
+        <RouterLink :to="{ name: 'worlds' }" class="card flex items-center gap-3 p-4 transition hover:border-accent/50">
           <MessageSquare class="h-5 w-5 text-accent" />
           <div><p class="text-xl font-semibold">{{ chat.chats.length }}</p><p class="text-xs text-muted">чатов</p></div>
-        </div>
-        <div class="card flex items-center gap-3 p-4">
+        </RouterLink>
+        <RouterLink :to="{ name: 'settings', query: { tab: 'personas' } }" class="card flex items-center gap-3 p-4 transition hover:border-accent/50">
           <UserRound class="h-5 w-5 text-accent" />
           <div><p class="text-xl font-semibold">{{ auth.personas.length }}</p><p class="text-xs text-muted">персон</p></div>
-        </div>
+        </RouterLink>
+      </section>
+
+      <section v-if="worlds.items.length" class="card space-y-2 p-4 text-sm">
+        <h2 class="font-semibold">Последние миры</h2>
+        <RouterLink
+          v-for="world in worlds.items.slice(0, 3)"
+          :key="world.id"
+          :to="{ name: 'world-detail', params: { id: world.id } }"
+          class="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-accent/10"
+        >
+          <img v-if="world.cover_image_url" :src="world.cover_image_url" alt="" class="h-9 w-9 rounded-xl object-cover" />
+          <span v-else class="grid h-9 w-9 place-items-center rounded-xl bg-accent/15 text-sm font-semibold">{{ world.title.charAt(0) }}</span>
+          <span class="min-w-0 flex-1 truncate">{{ world.title }}</span>
+        </RouterLink>
       </section>
 
       <section class="card space-y-2 p-4 text-sm">

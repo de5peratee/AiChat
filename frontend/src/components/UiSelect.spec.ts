@@ -10,8 +10,13 @@ const options = [
 function setup(props: Record<string, unknown>, onUpdate?: (v: string) => void) {
   const el = document.createElement('div');
   document.body.appendChild(el);
+  const fullProps = (
+    onUpdate ? { ...props, 'onUpdate:modelValue': onUpdate } : { ...props }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  ) as any;
   const app = createApp({
-    render: () => h(UiSelect, { ...props, 'onUpdate:modelValue': onUpdate }),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    render: () => h(UiSelect as any, fullProps),
   });
   app.mount(el);
   return { el, app };

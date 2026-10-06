@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue';
 import { Trash2 } from 'lucide-vue-next';
 import DrawerPanel from '@/components/DrawerPanel.vue';
+import MediaUploader from '@/components/MediaUploader.vue';
 import UiSelect from "@/components/UiSelect.vue";
 import TagInput from '@/components/TagInput.vue';
 import { useWorldsStore } from '@/stores/worlds';
@@ -124,7 +125,10 @@ async function save(): Promise<void> {
       <label class="block text-sm">Доступ
         <UiSelect v-model="draft.visibility" class="mt-1" :options="VISIBILITY_OPTIONS" aria-label="Доступ" />
       </label>
-      <label class="block text-sm">Обложка (ссылка) <input v-model="draft.cover_image_url" class="input mt-1" maxlength="500" /></label>
+      <div class="block text-sm">
+        <span>Обложка</span>
+        <MediaUploader v-model="draft.cover_image_url" :upload-url="`/worlds/${world.id}/cover`" label="Загрузить обложку" class="mt-1" />
+      </div>
       <label class="flex items-center gap-2 text-sm"><input v-model="draft.nsfw" type="checkbox" /> 18+</label>
 
       <p v-if="error" class="text-xs text-rose-400">{{ error }}</p>

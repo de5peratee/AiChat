@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router';
 import AppShell from '@/components/AppShell.vue';
 import TagInput from '@/components/TagInput.vue';
 import InfoHint from '@/components/InfoHint.vue';
+import MediaUploader from '@/components/MediaUploader.vue';
 import UiSelect from '@/components/UiSelect.vue';
 import WorldPromptPreview from '@/components/WorldPromptPreview.vue';
 import { useWorldsStore } from '@/stores/worlds';
@@ -55,6 +56,7 @@ const draft = reactive({
   personaPitch: '',
   greeting1: '',
   greeting2: '',
+  coverUrl: '',
   location1: '',
   location2: '',
   location1Description: '',
@@ -209,6 +211,7 @@ async function finish(): Promise<void> {
       rules: draft.rules.trim() || null,
       visibility: draft.visibility,
       nsfw: draft.nsfw,
+      cover_image_url: draft.coverUrl.trim() || null,
     });
 
     const personaName = draft.personaName.trim() || 'Безымянный';
@@ -291,6 +294,10 @@ async function finish(): Promise<void> {
           <div class="block text-sm">
             <span class="flex items-center gap-1.5">Теги <InfoHint text="Ключевые слова для поиска. До 10, только строчная латиница и дефис." /></span>
             <TagInput v-model="draft.tags" class="mt-1" :suggestions="TAG_SUGGESTIONS" />
+          </div>
+          <div class="block text-sm">
+            <span class="flex items-center gap-1.5">Обложка <InfoHint text="Картинка мира — видна в каталоге и на странице мира." /></span>
+            <MediaUploader v-model="draft.coverUrl" upload-url="/media" kind="cover" label="Загрузить обложку" class="mt-1" />
           </div>
         </div>
 

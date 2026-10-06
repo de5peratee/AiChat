@@ -75,7 +75,8 @@ function locationName(id: number | null): string {
     <div class="min-h-0 flex-1 overflow-y-auto p-3">
       <template v-if="tab === 'location'">
         <div class="card overflow-hidden">
-          <div class="grid h-36 place-items-center bg-gradient-to-br from-accent/15 via-accent-2/10 to-surface/40 text-accent/70" aria-hidden="true"><Trees class="h-10 w-10" /></div>
+          <img v-if="currentLocation?.image_url" :src="currentLocation.image_url" :alt="currentLocation.name" class="h-36 w-full object-cover" />
+          <div v-else class="grid h-36 place-items-center bg-gradient-to-br from-accent/15 via-accent-2/10 to-surface/40 text-accent/70" aria-hidden="true"><Trees class="h-10 w-10" /></div>
           <div class="p-3">
             <h3 class="font-semibold">{{ currentLocation?.name ?? 'Локация не выбрана' }}</h3>
             <p class="mt-1 text-sm text-muted">{{ currentLocation?.description ?? 'Начните диалог — мир подскажет, где вы.' }}</p>

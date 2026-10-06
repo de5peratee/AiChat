@@ -15,14 +15,16 @@ final class MediaController extends Controller
     {
         $validated = $request->validate([
             'file' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'kind' => ['sometimes', 'string', 'in:avatar'],
+            'kind' => ['sometimes', 'string', 'in:avatar,cover,persona,location'],
         ]);
 
         /** @var \Illuminate\Http\UploadedFile $file */
         $file = $validated['file'];
         $user = $request->user();
         $ext = $file->getClientOriginalExtension() ?: 'jpg';
-        $path = sprintf('avatars/%d/%s.%s', (int) $user->id, (string) Str::uuid(), $ext);
+        $kind = $validated['kind'] ?? 'avatar';
+        $prefix = $kind === 'avatar' ? sprintf('avatars/%d', (int) $user->id) : sprintf('covers/%s/%d', $kind, (int) $user->id);
+        $path = sprintf('%s/%s.%s', $prefix, (string) Str::uuid(), $ext);
 
         $disk = (string) config('filesystems.default', 'local');
         Storage::disk($disk)->put($path, $file->getContent(), 'public');

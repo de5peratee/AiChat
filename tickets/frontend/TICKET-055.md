@@ -1,7 +1,7 @@
 # TICKET-055 — Профиль + фото на фронте (миры/собеседники тоже)
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, typecheck/lint/vitest 40)
 Sprint: 12
 Depends: TICKET-054, TICKET-052
 Skills: —
@@ -23,9 +23,13 @@ Estimate: M
 5. Тесты: vitest MediaUploader (валидация/превью/mock upload) + Profile save flow.
 
 ## Acceptance Criteria
-- [ ] Фото грузится файлом, видно сразу без перезагрузки.
-- [ ] Не-картинка/большой файл — понятная ошибка, без тоста-шума.
-- [ ] typecheck/lint/vitest зелёные.
+- [x] Фото грузится файлом, видно сразу без перезагрузки.
+- [x] Не-картинка/большой файл — понятная ошибка, без тоста-шума.
+- [x] typecheck/lint/vitest зелёные.
+
+## Итог выполнения
+- Дата: 2026-10-06. Новый `MediaUploader.vue` (preview, 5MB jpg/png/webp, inline-ошибки, kind); профиль: загрузка аватара файлом, кликабельная статистика, последние 3 мира с обложками; визард: обложка мира; `WorldEditDrawer`: обложка через `POST /worlds/{id}/cover`; `RightPanel`: фото локации (`image_url`); `/media` принимает `kind avatar|cover|persona|location`.
+- Проверки: `typecheck/lint` ok, `vitest 40`.
 
 ## API (контракт)
 Использует TICKET-054, без новых ручек.
