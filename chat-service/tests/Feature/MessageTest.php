@@ -211,4 +211,40 @@ final class MessageTest extends TestCase
         );
         $page2->assertOk()->assertJsonCount(1, 'data');
     }
+
+    public function test_select_variant_activates_it_and_supersedes_later_branch(): void
+    {
+        $chat = Chat::factory()->create(['user_id' => 2]);
+        $user = Message::factory()->for($chat)->create(['parent_id' => null]);
+        $v0 = Message::factory()->for($chat)->assistant()->create(['parent_id' => $user->id, 'variant_index' => 0, 'content' => 'Вариант 0']);
+        $v1 = Message::factory()->for($chat)->assistant()->create(['parent_id' => $user->id, 'variant_index' => 1, 'content' => 'Вариант 1']);
+        $later = Message::factory()->for($chat)->create(['parent_id' => $v1->id]);
+        $laterReply = Message::factory()->for($chat)->assistant()->create(['parent_id' => $later->id, 'variant_index' => 0]);
+
+        $this->withHeaders($this->asUser(2))->postJson("/api/v1/messages/{$v0->id}/select-variant")
+            ->assertOk()->assertJsonPath('data.active_variant_id', $v0->id);
+
+        $this->assertSame('done', $v0->fresh()->status);
+        $this->assertSame('superseded', $v1->fresh()->status);
+        $this->assertSame('superseded', $later->fresh()->status);
+        $this->assertSame('superseded', $laterReply->fresh()->status);
+
+        // Лента отдаёт выбранный вариант и уже не содержит поздних сообщений.
+        $contents = array_column(
+            $this->withHeaders($this->asUser(2))->getJson("/api/v1/chats/{$chat->id}/messages")->json('data'),
+            'content',
+        );
+        $this->assertContains('Вариант 0', $contents);
+        $this->assertNotContains('Вариант 1', $contents);
+        $this->assertNotContains($later->content, $contents);
+    }
+
+    public function test_select_variant_rejects_user_message(): void
+    {
+        $chat = Chat::factory()->create(['user_id' => 2]);
+        $user = Message::factory()->for($chat)->create(['parent_id' => null]);
+
+        $this->withHeaders($this->asUser(2))->postJson("/api/v1/messages/{$user->id}/select-variant")
+            ->assertUnprocessable();
+    }
 }

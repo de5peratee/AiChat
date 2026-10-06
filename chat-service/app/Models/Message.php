@@ -68,10 +68,12 @@ final class Message extends Model
     /** @param Builder<Message> $query */
     public function scopeActiveVariants(Builder $query): Builder
     {
-        // Активен либо не-assistant, либо последний вариант в своей цепочке
+        // Активен либо не-assistant, либо последний НЕ-архивный вариант в своей цепочке.
+        // Учёт superseded важен: при выборе более ранней ветки поздние варианты уходят в архив,
+        // и активным становится выбранный (даже если его variant_index не максимальный).
         return $query->where(function (Builder $q): void {
             $q->where('role', '!=', 'assistant')
-                ->orWhereRaw('variant_index = (select max(m2.variant_index) from messages m2 where m2.parent_id = messages.parent_id and m2.deleted_at is null)');
+                ->orWhereRaw('variant_index = (select max(m2.variant_index) from messages m2 where m2.parent_id = messages.parent_id and m2.deleted_at is null and m2.status <> \'superseded\')');
         });
     }
 

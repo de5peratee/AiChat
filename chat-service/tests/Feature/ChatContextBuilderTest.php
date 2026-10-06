@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\Chat;
 use App\Models\Message;
 use App\Services\ChatContextBuilder;
+use App\Services\MessageService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -127,6 +128,25 @@ final class ChatContextBuilderTest extends TestCase
 
         $system = app(ChatContextBuilder::class)->build($chat)[0]['content'];
         $this->assertStringNotContainsString('Зрелые темы', $system);
+    }
+
+    public function test_context_uses_selected_variant(): void
+    {
+        $this->fakeSources();
+        $chat = $this->chatWithSnapshot();
+        $user = Message::factory()->for($chat)->create(['content' => 'Вопрос', 'parent_id' => null]);
+        $v0 = Message::factory()->for($chat)->assistant()->create(['parent_id' => $user->id, 'variant_index' => 0, 'content' => 'Выбранный ответ']);
+        Message::factory()->for($chat)->assistant()->create(['parent_id' => $user->id, 'variant_index' => 1, 'content' => 'Новый ответ']);
+
+        app(MessageService::class)->activateVariant($v0);
+
+        $history = array_values(array_filter(
+            app(ChatContextBuilder::class)->build($chat),
+            fn (array $m): bool => $m['role'] !== 'system',
+        ));
+        $contents = array_column($history, 'content');
+        $this->assertContains('Выбранный ответ', $contents);
+        $this->assertNotContains('Новый ответ', $contents);
     }
 
     public function test_trims_history_to_limit_but_keeps_summary(): void

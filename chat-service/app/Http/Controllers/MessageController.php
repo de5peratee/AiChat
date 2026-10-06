@@ -103,7 +103,7 @@ final class MessageController extends Controller
         }
 
         $variants = Message::where('parent_id', $parentId)->orderBy('variant_index')->get();
-        $maxIndex = (int) $variants->max('variant_index');
+        $maxIndex = (int) $variants->where('status', '!=', 'superseded')->max('variant_index');
 
         return response()->json(['data' => $variants->map(fn (Message $m): array => [
             'id' => $m->id,
@@ -111,9 +111,21 @@ final class MessageController extends Controller
             'content' => $m->content,
             'status' => $m->status,
             'model_used' => $m->model_used,
-            'active' => (int) $m->variant_index === $maxIndex,
+            'active' => $m->status !== 'superseded' && (int) $m->variant_index === $maxIndex,
             'created_at' => $m->created_at?->toIso8601String(),
         ])->values()]);
+    }
+
+    /** Выбор ветки: выбранный вариант становится активным, поздние сообщения инвалидируются. */
+    public function activateVariant(Request $request, Message $message): JsonResponse
+    {
+        $this->authorizeMessage($request, $message);
+        $this->messages->activateVariant($message);
+
+        return response()->json(['data' => [
+            'active_variant_id' => $message->id,
+            'parent_id' => $message->parent_id,
+        ]]);
     }
 
     public function rate(RateMessageRequest $request, Message $message): JsonResponse

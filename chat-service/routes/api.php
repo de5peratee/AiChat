@@ -84,6 +84,7 @@ Route::prefix('v1')->group(function (): void {
     Route::delete('/chats/{chat}/pins/{pin}', [ChatMemoryController::class, 'destroyPin']);
     Route::post('/messages/{message}/edit', [MessageController::class, 'edit']);
     Route::get('/messages/{message}/variants', [MessageController::class, 'variants']);
+    Route::post('/messages/{message}/select-variant', [MessageController::class, 'activateVariant']);
     Route::post('/messages/{message}/rate', [MessageController::class, 'rate']);
     Route::delete('/messages/{message}/rate', [MessageController::class, 'unrate']);
     Route::delete('/messages/{message}', [MessageController::class, 'destroy']);

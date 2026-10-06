@@ -203,6 +203,7 @@
 - [x] TICKET-102 — frontend: плавный стриминг и stop UX — `tickets/frontend/TICKET-102.md`
 - [x] TICKET-103 — frontend: современные бабблы + стиль чата — `tickets/frontend/TICKET-103.md`
 - [x] TICKET-104 — frontend: настройки микрофона + чистка композера — `tickets/frontend/TICKET-104.md`
+- [x] TICKET-107 — chat: переключение ветки варианта инвалидирует поздние сообщения — `tickets/backend/TICKET-107.md`
 
 ## Sprint 33 — Providers: дешёвые NSFW/RP-модели → `tickets/ai-engineer/` + `tickets/frontend/`
 - [x] TICKET-105 — ai: пресеты OpenRouter (NSFW/RP, дешёвые) — `tickets/ai-engineer/TICKET-105.md`

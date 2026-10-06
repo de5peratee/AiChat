@@ -8,6 +8,7 @@ use App\Jobs\GenerateAiReply;
 use App\Models\Chat;
 use App\Models\Message;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -105,6 +106,43 @@ final class MessageService
         GenerateAiReply::dispatch($chat->id, $new->id);
 
         return $new;
+    }
+
+    /**
+     * Выбор ветки (варианта) ответа: выбранный вариант становится активным,
+     * остальные варианты группы и все сообщения после группы уходят в superseded,
+     * чтобы диалог продолжился именно с выбранной ветки.
+     */
+    public function activateVariant(Message $message): void
+    {
+        $parentId = $message->parent_id;
+        if ($message->role !== 'assistant' || $parentId === null) {
+            throw ValidationException::withMessages(['message' => ['Выбрать можно только вариант ответа ассистента.']]);
+        }
+
+        DB::transaction(function () use ($message, $parentId): void {
+            $chatId = (int) $message->chat_id;
+
+            // Выбранный вариант — активен (снимаем superseded, если был архивирован).
+            $message->update([
+                'status' => $message->status === 'superseded' ? 'done' : $message->status,
+                'superseded_by' => null,
+            ]);
+
+            // Остальные варианты этой группы — в архив.
+            Message::forChat($chatId)
+                ->where('parent_id', $parentId)
+                ->where('id', '!=', $message->id)
+                ->where('status', '!=', 'superseded')
+                ->update(['status' => 'superseded', 'superseded_by' => $message->id]);
+
+            // Всё, что шло после группы, больше не принадлежит выбранной ветке.
+            $lastVariantId = (int) Message::withTrashed()->where('parent_id', $parentId)->max('id');
+            Message::forChat($chatId)
+                ->where('id', '>', $lastVariantId)
+                ->where('status', '!=', 'superseded')
+                ->update(['status' => 'superseded', 'superseded_by' => $message->id]);
+        });
     }
 
     public function rate(Message $message, int $value): Message

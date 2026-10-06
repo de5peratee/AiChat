@@ -181,8 +181,8 @@ final class GenerateAiReply implements ShouldQueue
 
     private function saveAssistant(Chat $chat, int $parentId, string $content, string $status, string $model, ?string $error = null): Message
     {
-        // 0 — первый ответ на user-сообщение, далее 1,2… (свайпы)
-        $variantIndex = Message::where('parent_id', $parentId)->count();
+        // 0 — первый ответ на user-сообщение, далее 1,2… (свайпы). max+1 устойчив к выбору веток.
+        $variantIndex = (int) Message::where('parent_id', $parentId)->max('variant_index') + 1;
 
         return $chat->messages()->create([
             'role' => 'assistant',
