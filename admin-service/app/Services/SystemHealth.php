@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Redis;
+use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 /**
@@ -393,9 +394,9 @@ final class SystemHealth
         try {
             $disk = (string) config('filesystems.default', 'local');
             $probe = 'health/probe-'.time().'.txt';
-            \Illuminate\Support\Facades\Storage::disk($disk)->put($probe, 'ok');
-            $ok = \Illuminate\Support\Facades\Storage::disk($disk)->exists($probe);
-            \Illuminate\Support\Facades\Storage::disk($disk)->delete($probe);
+            Storage::disk($disk)->put($probe, 'ok');
+            $ok = Storage::disk($disk)->exists($probe);
+            Storage::disk($disk)->delete($probe);
             $ms = (int) round((microtime(true) - $started) * 1000);
 
             return [
@@ -406,7 +407,7 @@ final class SystemHealth
                 'detail' => $ok ? "диск {$disk}, {$ms} мс" : 'проверьте S3/MinIO и AWS_* env',
                 'ms' => $ms,
             ];
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             return [
                 'key' => 'media_storage',
                 'label' => 'Медиа-хранилище',

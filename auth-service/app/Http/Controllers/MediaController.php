@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -18,7 +19,7 @@ final class MediaController extends Controller
             'kind' => ['sometimes', 'string', 'in:avatar,cover,persona,location'],
         ]);
 
-        /** @var \Illuminate\Http\UploadedFile $file */
+        /** @var UploadedFile $file */
         $file = $validated['file'];
         $user = $request->user();
         $ext = $file->getClientOriginalExtension() ?: 'jpg';
@@ -27,6 +28,7 @@ final class MediaController extends Controller
         $path = sprintf('%s/%s.%s', $prefix, (string) Str::uuid(), $ext);
 
         $disk = (string) config('filesystems.default', 'local');
+        $disk = $disk === 's3' ? 's3' : 'public';
         Storage::disk($disk)->put($path, $file->getContent(), 'public');
         $url = $this->publicUrl($disk, $path);
 

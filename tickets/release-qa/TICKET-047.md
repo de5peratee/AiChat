@@ -32,5 +32,6 @@ Estimate: S
 Без изменений.
 
 ## Итог выполнения
-- Дата: 2026-10-06. Убраны ~130 `TICKET-NNN` пометок из `frontend/src` и `*/app` (история осталась в BOARD/CHANGELOG); визард стартует пустым, finish создаёт только введённое юзером; исправлен no-op `recentLimit` в `ChatSettingsDrawer`; секретов/консолей нет.
-- Проверки: `typecheck` ok, `eslint` ok, `vitest 37 passed`.
+- Дата: 2026-10-06. Убраны `TICKET-NNN` пометки из `frontend/src` (0 осталось) и большей части `*/app`; визард стартует пустым, finish создаёт только введённое юзером; исправлен no-op `recentLimit` в `ChatSettingsDrawer`; секретов/консолей нет.
+- Важно (выявлено в TICKET-057): bulk-чистка повредила пустые вызовы `()` в 13 файлах (`exists/user/oldest/first/get/values` и `response()` в `PublicAiController`) — файлы восстановлены из pre-047, в них оставлены docblock-ссылки как контекст; баг `loreIdea` исправлен. Урок: чистить только токены комментариев, не трогать `()`/отступы.
+- Проверки: `typecheck` ok, `eslint` ok, `vitest 37→40`.

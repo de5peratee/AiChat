@@ -44,7 +44,6 @@ final class Prompts
 
     public const WORLD_IDEA_VERSION = 'v1';
 
-    /** @return string */
     public static function worldIdeaPrompt(string $field): string
     {
         return match ($field) {

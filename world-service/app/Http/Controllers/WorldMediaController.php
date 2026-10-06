@@ -9,6 +9,7 @@ use App\Models\Persona;
 use App\Models\World;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -53,12 +54,13 @@ final class WorldMediaController extends Controller
             'file' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
 
-        /** @var \Illuminate\Http\UploadedFile $file */
+        /** @var UploadedFile $file */
         $file = $validated['file'];
         $ext = $file->getClientOriginalExtension() ?: 'jpg';
         $path = sprintf('%s/%s.%s', $prefix, (string) Str::uuid(), $ext);
 
         $disk = (string) config('filesystems.default', 'local');
+        $disk = $disk === 's3' ? 's3' : 'public';
         Storage::disk($disk)->put($path, $file->getContent(), 'public');
 
         try {

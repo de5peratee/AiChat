@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Http\Middleware\RequestId;
 use App\Services\DownstreamRouter;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
@@ -78,12 +79,27 @@ final class ProxyController extends Controller
         }
 
         try {
-            $upstream = $pending->withBody(
-                (string) $request->getContent(),
-                $request->getContentTypeFormat() === 'json'
-                    ? 'application/json'
-                    : ((string) $request->header('Content-Type', 'application/json'))
-            )->send($request->method(), $url);
+            $files = $request->allFiles();
+            if ($files !== []) {
+                foreach ($files as $name => $file) {
+                    if ($file instanceof UploadedFile) {
+                        $contents = @file_get_contents((string) $file->getRealPath());
+                        $pending = $pending->attach(
+                            (string) $name,
+                            $contents === false ? '' : $contents,
+                            $file->getClientOriginalName()
+                        );
+                    }
+                }
+                $upstream = $pending->asMultipart()->post($url, $request->except(array_keys($files)) + $query);
+            } else {
+                $upstream = $pending->withBody(
+                    (string) $request->getContent(),
+                    $request->getContentTypeFormat() === 'json'
+                        ? 'application/json'
+                        : ((string) $request->header('Content-Type', 'application/json'))
+                )->send($request->method(), $url);
+            }
         } catch (\Throwable $e) {
             Log::warning('gateway.upstream_unavailable', [
                 'service' => $target['service'],

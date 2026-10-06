@@ -115,7 +115,7 @@
 - [x] TICKET-056 — Админка: удобнее и гибче — `tickets/backend/TICKET-056.md` (DONE 2026-10-06, превью + S3 health)
 
 ## Sprint 13 — Гарантия
-- [ ] TICKET-057 — Финальная проверка всего функционала — `tickets/release-qa/TICKET-057.md`
+- [x] TICKET-057 — Финальная проверка всего функционала — `tickets/release-qa/TICKET-057.md` (DONE 2026-10-06, backend 326 + vitest 40 + smoke 72/72)
 
 ## Техдолг
 
