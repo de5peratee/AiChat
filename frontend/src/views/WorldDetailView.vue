@@ -147,7 +147,13 @@ async function confirmRemove(): Promise<void> {
             <img v-if="worlds.current?.owner?.avatar_url" :src="worlds.current.owner.avatar_url" alt="" class="h-5 w-5 rounded-full object-cover" />
             <UserRound v-else class="h-3.5 w-3.5" />
             <span v-if="isOwner">Ваш мир</span>
-            <span v-else-if="worlds.current?.owner">Создатель: {{ worlds.current.owner.name }}</span>
+            <RouterLink
+              v-else-if="worlds.current?.owner"
+              :to="{ name: 'user-profile', params: { id: worlds.current.owner.id } }"
+              class="transition hover:text-accent"
+            >
+              Создатель: {{ worlds.current.owner.name }}
+            </RouterLink>
             <span v-else>Автор неизвестен</span>
           </p>
           <div class="mt-2 flex flex-wrap gap-1">

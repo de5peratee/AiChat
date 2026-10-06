@@ -91,7 +91,7 @@ async function confirmDelete(): Promise<void> {
 <template>
   <AppShell>
     <template #header>
-      <h1 class="truncate text-sm font-semibold">Миры</h1>
+      <h1 class="truncate text-sm font-semibold">Каталог миров</h1>
     </template>
 
     <div class="h-full overflow-y-auto p-4">

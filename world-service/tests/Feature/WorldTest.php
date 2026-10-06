@@ -128,6 +128,24 @@ final class WorldTest extends TestCase
         $mine->assertOk()->assertJsonCount(2, 'data');
     }
 
+    public function test_index_filters_by_owner_id(): void
+    {
+        World::factory()->public()->count(2)->create(['owner_id' => 9]);
+        World::factory()->create(['owner_id' => 9, 'visibility' => 'private']);
+        World::factory()->public()->create(['owner_id' => 2]);
+
+        // Чужой профиль: только публичные миры автора.
+        $this->getJson('/api/v1/worlds?owner_id=9')->assertOk()->assertJsonCount(2, 'data');
+
+        // Сам автор видит и свои приватные.
+        $this->withHeaders($this->asUser(9))->getJson('/api/v1/worlds?owner_id=9')
+            ->assertOk()->assertJsonCount(3, 'data');
+
+        // Пришедший в профиль автор не видит чужих приватных.
+        $this->withHeaders($this->asUser(2))->getJson('/api/v1/worlds?owner_id=9')
+            ->assertOk()->assertJsonCount(2, 'data');
+    }
+
     public function test_index_and_show_expose_owner_name(): void
     {
         config(['worlds.owners_enabled' => true]);

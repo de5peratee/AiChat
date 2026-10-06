@@ -31,6 +31,8 @@ final class WorldController extends Controller
             'genre' => ['sometimes', 'string', 'in:'.implode(',', World::GENRES)],
             'tag' => ['sometimes', 'string', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
             'search' => ['sometimes', 'string', 'max:200'],
+            // Витрина автора: чужие — только публичные, свои — все (следствие visibleTo).
+            'owner_id' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:50'],
         ]);
 
@@ -52,6 +54,9 @@ final class WorldController extends Controller
             }
             if (! empty($validated['search'])) {
                 $query->search($validated['search']);
+            }
+            if (! empty($validated['owner_id'])) {
+                $query->where('owner_id', (int) $validated['owner_id']);
             }
 
             return $query->paginate($validated['per_page'] ?? 20);

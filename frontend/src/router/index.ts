@@ -13,6 +13,7 @@ const router = createRouter({
     { path: '/worlds/:id(\\d+)/edit', name: 'world-edit', component: () => import('@/views/WorldEditView.vue'), meta: { requiresAuth: true } },
     { path: '/chat/:id(\\d+)', name: 'chat', component: () => import('@/views/ChatView.vue'), meta: { requiresAuth: true } },
     { path: '/profile', name: 'profile', component: () => import('@/views/ProfileView.vue'), meta: { requiresAuth: true } },
+    { path: '/u/:id(\\d+)', name: 'user-profile', component: () => import('@/views/UserProfileView.vue'), meta: { requiresAuth: true } },
     { path: '/settings', name: 'settings', component: () => import('@/views/SettingsView.vue'), meta: { requiresAuth: true } },
     { path: '/pro', name: 'pro', component: () => import('@/views/ProView.vue'), meta: { requiresAuth: true } },
     { path: '/prompts', name: 'prompts', component: () => import('@/views/PromptsView.vue'), meta: { requiresAuth: true } },

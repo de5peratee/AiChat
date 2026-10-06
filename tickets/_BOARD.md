@@ -138,6 +138,10 @@
 - [x] TICKET-067 — Играть только в своём мире — `tickets/backend/TICKET-067.md` (DONE 2026-10-06, chat 97)
 - [x] TICKET-068 — Витрина + форк, без drag&drop — `tickets/frontend/TICKET-068.md` (DONE 2026-10-06, vitest 40)
 
+## Sprint 18 — Каталог и профили авторов
+- [x] TICKET-069 — Публичный профиль автора и его публичные миры — `tickets/backend/TICKET-069.md` (DONE 2026-10-06, auth 29/world 80)
+- [x] TICKET-070 — «Каталог» и страница профиля `/u/:id` — `tickets/frontend/TICKET-070.md` (DONE 2026-10-06, vitest 40)
+
 ## Техдолг
 
 Реестр осознанно отложенного: `tickets/TECH_DEBT.md` (TD-001 — доменные статусы через backed-enum вместо мапперов).

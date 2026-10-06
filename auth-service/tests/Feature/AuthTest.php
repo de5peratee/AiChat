@@ -89,6 +89,27 @@ final class AuthTest extends TestCase
         $this->getJson('/api/v1/me')->assertUnauthorized();
     }
 
+    public function test_public_profile_exposes_only_safe_fields(): void
+    {
+        $viewer = User::factory()->create();
+        $author = User::factory()->create(['name' => 'Алиса', 'avatar_url' => 'https://cdn/a.png']);
+
+        $this->actingAs($viewer)->getJson("/api/v1/users/{$author->id}")
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Алиса')
+            ->assertJsonPath('data.avatar_url', 'https://cdn/a.png')
+            ->assertJsonMissingPath('data.email')
+            ->assertJsonMissingPath('data.plan')
+            ->assertJsonMissingPath('data.is_admin');
+    }
+
+    public function test_public_profile_requires_auth(): void
+    {
+        $author = User::factory()->create();
+
+        $this->getJson("/api/v1/users/{$author->id}")->assertUnauthorized();
+    }
+
     public function test_logout_revokes_current_token(): void
     {
         $user = User::factory()->create();

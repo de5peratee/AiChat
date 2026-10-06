@@ -30,6 +30,7 @@ final class DownstreamRouter
             'login' => 'auth',
             'me' => 'auth',
             'logout' => 'auth',
+            'users' => 'auth', // публичный профиль автора
             // world-service
             'worlds' => 'world',
             'personas' => 'world',

@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\InternalUserController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\UserPersonaController;
+use App\Http\Controllers\UserProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -25,6 +26,9 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/me/personas/{persona}/make-default', [UserPersonaController::class, 'makeDefault']);
 
         Route::post('/media', [MediaController::class, 'store'])->middleware('throttle:30,1');
+
+        // Публичный профиль автора (витрина миров): без приватных полей.
+        Route::get('/users/{user}', [UserProfileController::class, 'show']);
     });
 
     Route::middleware('internal.token')->group(function (): void {

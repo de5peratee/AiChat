@@ -274,13 +274,13 @@ function planLabel(): string {
               </button>
             </RouterLink>
             <RouterLink to="/worlds" class="flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm text-accent transition hover:bg-edge/40">
-              Все миры <ChevronRight class="h-3.5 w-3.5" />
+              Каталог <ChevronRight class="h-3.5 w-3.5" />
             </RouterLink>
           </section>
         </template>
 
         <template v-else>
-          <RouterLink to="/worlds" class="block rounded-lg py-2 text-center transition hover:bg-edge/40" aria-label="Миры"><Globe2 class="mx-auto h-4 w-4" /></RouterLink>
+          <RouterLink to="/worlds" class="block rounded-lg py-2 text-center transition hover:bg-edge/40" aria-label="Каталог"><Globe2 class="mx-auto h-4 w-4" /></RouterLink>
           <RouterLink to="/profile" class="block rounded-lg py-2 text-center transition hover:bg-edge/40" aria-label="Профиль"><UserRound class="mx-auto h-4 w-4" /></RouterLink>
           <RouterLink to="/settings" class="block rounded-lg py-2 text-center transition hover:bg-edge/40" aria-label="Настройки"><Settings class="mx-auto h-4 w-4" /></RouterLink>
         </template>

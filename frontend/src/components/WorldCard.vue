@@ -59,9 +59,15 @@ const router = useRouter();
       <p v-if="world.tagline" class="line-clamp-2 text-sm text-muted">{{ world.tagline }}</p>
       <div class="mt-auto flex items-center gap-1.5 pt-2">
         <span v-for="tag in world.tags.slice(0, 3)" :key="tag" class="chip">{{ tag }}</span>
-        <span v-if="!isOwner && world.owner" class="truncate text-xs text-muted" :title="`Создатель: ${world.owner.name}`">
+        <button
+          v-if="!isOwner && world.owner"
+          type="button"
+          class="truncate text-xs text-muted transition hover:text-accent"
+          :title="`Профиль ${world.owner.name}`"
+          @click.prevent.stop="router.push({ name: 'user-profile', params: { id: world.owner.id } })"
+        >
           от {{ world.owner.name }}
-        </span>
+        </button>
         <span class="ml-auto shrink-0 text-xs text-muted">{{ world.chats_count }} чатов</span>
       </div>
     </div>

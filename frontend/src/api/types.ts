@@ -34,6 +34,13 @@ export interface WorldOwner {
   avatar_url: string | null;
 }
 
+export interface PublicUser {
+  id: number;
+  name: string;
+  avatar_url: string | null;
+  created_at: string | null;
+}
+
 export interface World {
   id: number;
   owner_id: number;

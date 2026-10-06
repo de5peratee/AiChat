@@ -56,6 +56,14 @@ export const useWorldsStore = defineStore('worlds', () => {
     await load(1);
   }
 
+  /** Публичные миры автора для страницы профиля (не трогает каталог в `items`). */
+  async function listByOwner(ownerId: number): Promise<World[]> {
+    const { data } = await api.get<Paginated<World>>('/worlds', {
+      params: { owner_id: ownerId, per_page: 50 },
+    });
+    return data.data;
+  }
+
   async function open(id: number): Promise<World> {
     const { data } = await api.get<{ data: World }>(`/worlds/${id}`);
     current.value = data.data;
@@ -161,7 +169,7 @@ export const useWorldsStore = defineStore('worlds', () => {
     error, errorMessage, retry,
     createTemplate, updateTemplate, deleteTemplate, previewTemplate,
     items, meta, loading, filters, current, personas, locations, lore, templates,
-    load, open, loadPersonas, loadLocations, loadLore, loadTemplates,
+    load, listByOwner, open, loadPersonas, loadLocations, loadLore, loadTemplates,
     create, update, remove, fork, share, revokeShare, createPersona, createLocation, createLore,
   };
 });
