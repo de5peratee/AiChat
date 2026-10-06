@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue';
 import { Trash2 } from 'lucide-vue-next';
 import DrawerPanel from '@/components/DrawerPanel.vue';
+import UiSelect from "@/components/UiSelect.vue";
 import TagInput from '@/components/TagInput.vue';
 import { useWorldsStore } from '@/stores/worlds';
 import { useUiStore } from '@/stores/ui';
@@ -109,14 +110,10 @@ async function save(): Promise<void> {
       <label class="block text-sm">Название <input v-model="draft.title" class="input mt-1" maxlength="150" /></label>
       <label class="block text-sm">Слоган <input v-model="draft.tagline" class="input mt-1" maxlength="120" /></label>
       <label class="block text-sm">Жанр
-        <select v-model="draft.genre" class="input mt-1">
-          <option v-for="genre in GENRE_OPTIONS" :key="genre.value" :value="genre.value">{{ genre.label }}</option>
-        </select>
+        <UiSelect v-model="draft.genre" class="mt-1" :options="GENRE_OPTIONS" aria-label="Жанр" />
       </label>
       <label class="block text-sm">Тон
-        <select v-model="draft.tone" class="input mt-1">
-          <option v-for="tone in TONE_OPTIONS" :key="tone.value" :value="tone.value">{{ tone.label }}</option>
-        </select>
+        <UiSelect v-model="draft.tone" class="mt-1" :options="TONE_OPTIONS" aria-label="Тон" />
       </label>
       <div class="block text-sm">
         <span>Теги</span>
@@ -125,9 +122,7 @@ async function save(): Promise<void> {
       <label class="block text-sm">Описание <textarea v-model="draft.description" class="input mt-1 min-h-24" /></label>
       <label class="block text-sm">Правила <textarea v-model="draft.rules" class="input mt-1 min-h-16" /></label>
       <label class="block text-sm">Доступ
-        <select v-model="draft.visibility" class="input mt-1">
-          <option v-for="option in VISIBILITY_OPTIONS" :key="option.value" :value="option.value">{{ option.label }}</option>
-        </select>
+        <UiSelect v-model="draft.visibility" class="mt-1" :options="VISIBILITY_OPTIONS" aria-label="Доступ" />
       </label>
       <label class="block text-sm">Обложка (ссылка) <input v-model="draft.cover_image_url" class="input mt-1" maxlength="500" /></label>
       <label class="flex items-center gap-2 text-sm"><input v-model="draft.nsfw" type="checkbox" /> 18+</label>

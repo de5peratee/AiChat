@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Cpu } from 'lucide-vue-next';
 import { computed } from 'vue';
+import UiSelect from '@/components/UiSelect.vue';
 import { useChatStore } from '@/stores/chat';
 import { useUiStore } from '@/stores/ui';
 import type { Chat } from '@/api/types';
@@ -30,8 +31,7 @@ const options = computed(() => {
   return list;
 });
 
-async function onChange(event: Event): Promise<void> {
-  const value = (event.target as HTMLSelectElement).value;
+async function onSelect(value: string): Promise<void> {
   if (!props.chat) {
     ui.setDefaultModel(value);
     return;
@@ -43,17 +43,14 @@ async function onChange(event: Event): Promise<void> {
 <template>
   <div class="flex items-center gap-2 border-t border-edge/60 px-4 py-1.5 text-xs text-muted">
     <Cpu class="h-3.5 w-3.5 shrink-0" />
-    <label class="flex items-center gap-1.5">
+    <label class="flex flex-1 items-center gap-1.5">
       <span class="whitespace-nowrap">Модель</span>
-      <select
-        class="rounded-lg border border-edge bg-surface/70 px-2 py-1 text-xs text-ink"
-        :value="currentModel"
+      <UiSelect
+        :model-value="currentModel"
+        :options="options.length ? options : [{ value: currentModel, label: currentModel || 'нет доступных' }]"
         aria-label="Модель ИИ"
-        @change="onChange"
-      >
-        <option v-if="!options.length" :value="currentModel">{{ currentModel || 'нет доступных' }}</option>
-        <option v-for="option in options" :key="option.value" :value="option.value">{{ option.label }}</option>
-      </select>
+        @update:model-value="onSelect"
+      />
     </label>
     <span v-if="chat" class="ml-auto hidden truncate sm:inline">Применяется к этому чату</span>
   </div>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiSelect from '@/components/UiSelect.vue';
 import { Plus, Telescope } from 'lucide-vue-next';
 import { onMounted, ref, watch } from 'vue';
 import AppShell from '@/components/AppShell.vue';
@@ -86,9 +87,7 @@ async function confirmDelete(): Promise<void> {
     <div class="h-full overflow-y-auto p-4">
       <div class="mb-4 flex flex-wrap items-center gap-2">
         <input v-model="search" class="input max-w-xs" placeholder="Поиск: таверна, киберпанк…" aria-label="Поиск миров" />
-        <select v-model="worlds.filters.genre" class="input max-w-40" aria-label="Жанр">
-          <option v-for="genre in genres" :key="genre.value" :value="genre.value">{{ genre.label }}</option>
-        </select>
+        <UiSelect v-model="worlds.filters.genre" class="max-w-40" :options="genres" aria-label="Жанр" />
         <RouterLink to="/worlds/new" data-tour="create-world" class="btn-primary ml-auto"><Plus class="h-4 w-4" /> Создать мир</RouterLink>
       </div>
 

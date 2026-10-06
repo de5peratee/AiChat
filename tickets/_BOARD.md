@@ -105,8 +105,8 @@
 
 ## Sprint 11 — Провайдеры realtime + конструктор + селекты → `tickets/backend/` + `tickets/frontend/`
 - [x] TICKET-050 — Провайдер off → мгновенный перевод на дефолт + фронт — `tickets/backend/TICKET-050.md` (DONE 2026-10-06)
-- [ ] TICKET-051 — Конструктор мира: генерация всего — `tickets/frontend/TICKET-051.md`
-- [ ] TICKET-052 — Селекты в едином дизайне UiSelect — `tickets/frontend/TICKET-052.md`
+- [x] TICKET-051 — Конструктор мира: генерация всего — `tickets/frontend/TICKET-051.md` (DONE 2026-10-06, vitest 40)
+- [x] TICKET-052 — Селекты в едином дизайне UiSelect — `tickets/frontend/TICKET-052.md` (DONE 2026-10-06, 0 native)
 
 ## Sprint 12 — Медиа S3 + профиль + админка → `tickets/devops/` + `tickets/backend/` + `tickets/frontend/`
 - [ ] TICKET-053 — MinIO S3 включён по умолчанию — `tickets/devops/TICKET-053.md`

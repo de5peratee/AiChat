@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function (): void {
     // Пользовательские ручки (auth — на gateway): фиксированные промты сервера
     Route::post('/ai/lore-idea', [PublicAiController::class, 'loreIdea']);
+    Route::post('/ai/world-idea', [PublicAiController::class, 'worldIdea']);
     Route::get('/ai/providers', [InternalProviderController::class, 'available']);
 
     Route::middleware('internal.token')->prefix('internal')->group(function (): void {

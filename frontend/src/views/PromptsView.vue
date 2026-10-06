@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiSelect from '@/components/UiSelect.vue';
 import { computed, onMounted, ref } from 'vue';
 import { Copy, Info, Lock, Plus, ScrollText, Trash2, Wand2 } from 'lucide-vue-next';
 import AppShell from '@/components/AppShell.vue';
@@ -44,6 +45,10 @@ const draft = ref({
 const previewOpen = ref(false);
 const previewTarget = ref<PromptTemplate | null>(null);
 const previewWorldId = ref<number | null>(null);
+
+const previewWorldOptions = computed(() =>
+  worlds.items.map((world) => ({ value: String(world.id), label: world.title })),
+);
 const previewResult = ref<{ rendered: string; tokens: number; zone: string } | null>(null);
 const previewLoading = ref(false);
 
@@ -321,9 +326,7 @@ async function runPreview(): Promise<void> {
       <div class="space-y-3">
         <label class="block text-sm">
           <span class="flex items-center gap-1.5">Мир для превью <InfoHint text="Плейсхолдеры подставят данные выбранного мира." /></span>
-          <select v-model.number="previewWorldId" class="input mt-1">
-            <option v-for="world in worlds.items" :key="world.id" :value="world.id">{{ world.title }}</option>
-          </select>
+          <UiSelect :model-value="String(previewWorldId ?? '')" class="mt-1" :options="previewWorldOptions" aria-label="Мир для превью" @update:model-value="(v) => (previewWorldId = Number(v) || 0)" />
         </label>
         <button class="btn-primary" :disabled="previewLoading || !previewWorldId" @click="runPreview">
           {{ previewLoading ? 'Считаем…' : 'Показать' }}

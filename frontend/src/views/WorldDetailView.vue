@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiSelect from '@/components/UiSelect.vue';
 import { Drama, GitBranch, Link2, Map, MessagesSquare, Pencil, ScrollText, Trash2 } from 'lucide-vue-next';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -27,6 +28,10 @@ const shareOpen = ref(false);
 const shareUrl = ref('');
 const editOpen = ref(false);
 const personaForChat = ref<number | null>(null);
+
+const personaOptions = computed(() =>
+  worlds.personas.map((persona) => ({ value: String(persona.id), label: persona.name })),
+);
 
 const editDraft = reactive<{
   title: string; tagline: string; description: string; rules: string;
@@ -196,9 +201,7 @@ async function confirmRemove(): Promise<void> {
             <span v-for="tag in worlds.current?.tags ?? []" :key="tag" class="chip">{{ tag }}</span>
           </div>
           <div class="mt-4 flex flex-wrap items-center gap-2">
-            <select v-if="worlds.personas.length" v-model.number="personaForChat" class="input max-w-48" aria-label="Персона для чата">
-              <option v-for="persona in worlds.personas" :key="persona.id" :value="persona.id">{{ persona.name }}</option>
-            </select>
+            <UiSelect v-if="worlds.personas.length" :model-value="String(personaForChat)" class="max-w-48" :options="personaOptions" aria-label="Персона для чата" @update:model-value="(v) => (personaForChat = Number(v))" />
             <button class="btn-primary" @click="startChat">Начать чат</button>
             <template v-if="isOwner">
               <button class="btn-ghost" @click="editOpen = true"><Pencil class="h-4 w-4" /> Редактировать</button>
@@ -320,14 +323,10 @@ async function confirmRemove(): Promise<void> {
         <label class="block text-sm">Слоган <input v-model="editDraft.tagline" class="input mt-1" maxlength="120" /></label>
         <div class="grid gap-3 sm:grid-cols-2">
           <label class="block text-sm">Жанр
-            <select v-model="editDraft.genre" class="input mt-1">
-              <option v-for="genre in GENRE_OPTIONS" :key="genre.value" :value="genre.value">{{ genre.label }}</option>
-            </select>
+            <UiSelect v-model="editDraft.genre" class="mt-1" :options="GENRE_OPTIONS" aria-label="Жанр" />
           </label>
           <label class="block text-sm">Тон
-            <select v-model="editDraft.tone" class="input mt-1">
-              <option v-for="tone in TONE_OPTIONS" :key="tone.value" :value="tone.value">{{ tone.label }}</option>
-            </select>
+            <UiSelect v-model="editDraft.tone" class="mt-1" :options="TONE_OPTIONS" aria-label="Тон" />
           </label>
         </div>
         <div class="block text-sm">
@@ -337,9 +336,7 @@ async function confirmRemove(): Promise<void> {
         <label class="block text-sm">Описание <textarea v-model="editDraft.description" class="input mt-1 min-h-24" /></label>
         <label class="block text-sm">Правила <textarea v-model="editDraft.rules" class="input mt-1 min-h-16" /></label>
         <label class="block text-sm">Видимость
-          <select v-model="editDraft.visibility" class="input mt-1">
-            <option v-for="option in VISIBILITY_OPTIONS" :key="option.value" :value="option.value">{{ option.label }}</option>
-          </select>
+          <UiSelect v-model="editDraft.visibility" class="mt-1" :options="VISIBILITY_OPTIONS" aria-label="Видимость" />
         </label>
         <p v-if="editError" class="text-xs text-rose-400">{{ editError }}</p>
         <button class="btn-primary w-full" @click="saveEdit">Сохранить</button>

@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router';
 import AppShell from '@/components/AppShell.vue';
 import TagInput from '@/components/TagInput.vue';
 import InfoHint from '@/components/InfoHint.vue';
+import UiSelect from '@/components/UiSelect.vue';
 import WorldPromptPreview from '@/components/WorldPromptPreview.vue';
 import { useWorldsStore } from '@/stores/worlds';
 import { useChatStore } from '@/stores/chat';
@@ -134,6 +135,63 @@ async function generateLore(): Promise<void> {
   }
 }
 
+const generatingField = ref<string | null>(null);
+
+async function generateField(field: 'rules' | 'personality' | 'pitch' | 'greetings' | 'locations' | 'lore'): Promise<void> {
+  if (draft.title.trim().length < 2) {
+    ui.toast('Сначала введите название мира (минимум 2 символа).', 'error');
+    return;
+  }
+  generatingField.value = field;
+  try {
+    const contextMap: Record<string, string> = {
+      rules: draft.description,
+      personality: `${draft.personaName} ${draft.personaTagline}`,
+      pitch: `${draft.personaName} ${draft.personaPersonality}`,
+      greetings: `${draft.personaName} ${draft.personaPersonality}`,
+      locations: draft.description,
+      lore: draft.description,
+    };
+    const { data } = await api.post<{ data: { text: string } }>('/ai/world-idea', {
+      title: draft.title.trim(),
+      genre: draft.genre,
+      tone: draft.tone,
+      field,
+      context: contextMap[field] || null,
+    });
+    const text = data.data.text;
+    if (field === 'rules') draft.rules = text;
+    else if (field === 'personality') draft.personaPersonality = text;
+    else if (field === 'pitch') draft.personaPitch = text;
+    else if (field === 'greetings') {
+      const parts = text.split(/\n+/).filter(Boolean);
+      if (parts[0]) draft.greeting1 = parts[0].trim();
+      if (parts[1]) draft.greeting2 = parts[1].trim();
+      if (!parts[1]) draft.greeting1 = text;
+    } else if (field === 'locations') {
+      const lines = text.split(/\n+/).map((l) => l.replace(/^[-*\d.)\s]+/, '').trim()).filter(Boolean);
+      if (lines[0]) {
+        const [name, ...rest] = lines[0].split(/—|-/);
+        draft.location1 = (name ?? lines[0]).trim().slice(0, 120);
+        if (rest.length) draft.location1Description = rest.join('—').trim();
+      }
+      if (lines[1]) {
+        const [name, ...rest] = lines[1].split(/—|-/);
+        draft.location2 = (name ?? lines[1]).trim().slice(0, 120);
+        if (rest.length) draft.location2Description = rest.join('—').trim();
+      }
+    } else if (field === 'lore') {
+      draft.loreContent = text;
+      if (!draft.loreTitle) draft.loreTitle = 'Заметки мира';
+    }
+    ui.toast('Сгенерировано — отредактируйте под себя.', 'success');
+  } catch (error) {
+    ui.toast(apiErrorMessage(error), 'error');
+  } finally {
+    generatingField.value = null;
+  }
+}
+
 async function finish(): Promise<void> {
   if (tokenZone.value === 'over') {
     ui.toast('Слишком жирная персона: память посыпется. Сократите definition до 1500 токенов.', 'error');
@@ -223,15 +281,11 @@ async function finish(): Promise<void> {
           <div class="grid gap-3 sm:grid-cols-2">
             <label class="block text-sm">Жанр
               <InfoHint text="Жанр задаёт тон мира и подсказки для генерации лора." class="ml-1" />
-              <select v-model="draft.genre" class="input mt-1">
-                <option v-for="genre in GENRE_OPTIONS" :key="genre.value" :value="genre.value">{{ genre.label }}</option>
-              </select>
+              <UiSelect v-model="draft.genre" class="mt-1" :options="GENRE_OPTIONS" aria-label="Жанр" />
             </label>
             <label class="block text-sm">Тон
               <InfoHint text="Настроение повествования: от эпичного до уютного." class="ml-1" />
-              <select v-model="draft.tone" class="input mt-1">
-                <option v-for="tone in TONE_OPTIONS" :key="tone.value" :value="tone.value">{{ tone.label }}</option>
-              </select>
+              <UiSelect v-model="draft.tone" class="mt-1" :options="TONE_OPTIONS" aria-label="Тон" />
             </label>
           </div>
           <div class="block text-sm">
@@ -263,6 +317,10 @@ async function finish(): Promise<void> {
             <span class="flex items-center gap-1.5">Правила мира <InfoHint text="Что в мире возможно, а что запрещено. Например: «магия требует слов»." /></span>
             <textarea v-model="draft.rules" class="input mt-1 min-h-20" placeholder="Магия требует слов. Без лишней жестокости." />
           </label>
+          <button class="btn-ghost" :disabled="generatingField === 'rules'" @click="generateField('rules')">
+            <WandSparkles class="h-4 w-4" :class="{ 'animate-pulse-soft': generatingField === 'rules' }" />
+            {{ generatingField === 'rules' ? 'Генерируем…' : 'Сгенерировать правила' }}
+          </button>
           <WorldPromptPreview
             :title="draft.title"
             :tagline="draft.tagline"
@@ -288,8 +346,19 @@ async function finish(): Promise<void> {
             </div>
             <label class="block text-sm">
               <span class="flex items-center gap-1.5">Характер <InfoHint text="Конкретные черты с глаголами: что персонаж делает, а не просто «добрый»." /></span>
-              <textarea v-model="draft.personaPersonality" class="input mt-1 min-h-20" />
+              <textarea v-model="draft.personaPersonality" class="input mt-1 min-h-20" placeholder="Говорит негромко, замечает детали…" />
             </label>
+            <div class="flex flex-wrap gap-2">
+              <button class="btn-ghost text-xs" :disabled="generatingField === 'personality'" @click="generateField('personality')">
+                <WandSparkles class="h-3.5 w-3.5" /> {{ generatingField === 'personality' ? 'Генерируем…' : 'Характер' }}
+              </button>
+              <button class="btn-ghost text-xs" :disabled="generatingField === 'pitch'" @click="generateField('pitch')">
+                <WandSparkles class="h-3.5 w-3.5" /> {{ generatingField === 'pitch' ? 'Генерируем…' : 'Питч' }}
+              </button>
+              <button class="btn-ghost text-xs" :disabled="generatingField === 'greetings'" @click="generateField('greetings')">
+                <WandSparkles class="h-3.5 w-3.5" /> {{ generatingField === 'greetings' ? 'Генерируем…' : 'Приветствия' }}
+              </button>
+            </div>
             <label class="block text-sm">
               <span class="flex items-center gap-1.5">Манера речи <InfoHint text="Как персонаж говорит: длина фраз, тон, любимые словечки." /></span>
               <input v-model="draft.personaStyle" class="input mt-1" maxlength="255" />
@@ -310,6 +379,9 @@ async function finish(): Promise<void> {
 
           <div class="card space-y-4 p-4">
             <h3 class="font-semibold">Локации</h3>
+            <button class="btn-ghost text-xs" :disabled="generatingField === 'locations'" @click="generateField('locations')">
+              <WandSparkles class="h-3.5 w-3.5" /> {{ generatingField === 'locations' ? 'Генерируем…' : 'Сгенерировать локации' }}
+            </button>
             <label class="block text-sm">
               <span class="flex items-center gap-1.5">Стартовая локация <InfoHint text="Где начинается история — герой появится здесь." /></span>
               <input v-model="draft.location1" class="input mt-1" placeholder="Таверна у канала" />
@@ -324,6 +396,9 @@ async function finish(): Promise<void> {
 
           <div class="card space-y-4 p-4">
             <h3 class="font-semibold">Факт мира (лор)</h3>
+            <button class="btn-ghost text-xs" :disabled="generatingField === 'lore'" @click="generateField('lore')">
+              <WandSparkles class="h-3.5 w-3.5" /> {{ generatingField === 'lore' ? 'Генерируем…' : 'Сгенерировать факт' }}
+            </button>
             <label class="block text-sm">Заголовок
               <input v-model="draft.loreTitle" class="input mt-1" placeholder="Законы мира" />
             </label>
@@ -337,9 +412,7 @@ async function finish(): Promise<void> {
 
           <div class="card space-y-4 p-4">
             <h3 class="flex items-center gap-1.5">Видимость <InfoHint text="Кто увидит мир: только вы, по ссылке или все в каталоге." /></h3>
-            <select v-model="draft.visibility" class="input" aria-label="Видимость">
-              <option v-for="option in VISIBILITY_OPTIONS" :key="option.value" :value="option.value">{{ option.label }}</option>
-            </select>
+            <UiSelect v-model="draft.visibility" :options="VISIBILITY_OPTIONS" aria-label="Видимость" />
             <label class="flex items-center gap-2 text-sm">
               <input v-model="draft.nsfw" type="checkbox" /> NSFW-контент (18+)
               <InfoHint text="Помечает мир как 18+. Потребуется возрастное подтверждение в профиле." />

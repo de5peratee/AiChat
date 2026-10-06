@@ -17,38 +17,70 @@ final class PublicAiController extends Controller
 {
  public function __construct(private readonly LlmService $llm) {}
 
- /** «✨ Сгенерировать лор» в визарде мира: дешёвая модель, фиксированный промт. */
- public function loreIdea(Request $request): JsonResponse
- {
- $validated = $request->validate([
- 'title' => ['required', 'string', 'min:2', 'max:150'],
- 'genre' => ['required', 'string', 'max:30'],
- 'tone' => ['nullable', 'string', 'max:30'],
- 'description' => ['nullable', 'string', 'max:2000'],
- ]);
+  /** «✨ Сгенерировать лор» в визарде мира: дешёвая модель, фиксированный промт. */
+  public function loreIdea(Request $request): JsonResponse
+  {
+  $validated = $request->validate([
+  'title' => ['required', 'string', 'min:2', 'max:150'],
+  'genre' => ['required', 'string', 'max:30'],
+  'tone' => ['nullable', 'string', 'max:30'],
+  'description' => ['nullable', 'string', 'max:2000'],
+  ]);
 
- $context = sprintf(
- "Название: %s\nЖанр: %s\nТон: %s\nТекущее описание: %s",
- $validated['title'],
- $validated['genre'],
- $validated['tone'] ?? 'epic',
- $validated['description'] ?? '(пусто)',
- );
+  $context = sprintf(
+  "Название: %s\nЖанр: %s\nТон: %s\nТекущее описание: %s",
+  $validated['title'],
+  $validated['genre'],
+  $validated['tone'] ?? 'epic',
+  $validated['description'] ?? '(пусто)',
+  );
 
- $text = trim($this->llm->chatOnce(
- [
- ['role' => 'system', 'content' => Prompts::LORE_IDEA_PROMPT],
- ['role' => 'user', 'content' => $context],
- ],
- [
- 'model' => (string) config('ai.cheap_model'),
- 'temperature' => 0.9,
- 'max_tokens' => 400,
- 'purpose' => 'reply',
- ],
- ['purpose' => 'reply'],
- ));
+  $text = trim($this->llm->chatOnce(
+  [
+  ['role' => 'system', 'content' => Prompts::LORE_IDEA_PROMPT],
+  ['role' => 'user', 'content' => $context],
+  ],
+  [
+  'model' => (string) config('ai.cheap_model'),
+  'temperature' => 0.9,
+  'max_tokens' => 400,
+  'purpose' => 'reply',
+  ],
+  ['purpose' => 'reply'],
+  ));
 
- return response->json(['data' => ['text' => $text]]);
- }
+  return response->json(['data' => ['text' => $text]]);
+  }
+
+  public function worldIdea(Request $request): JsonResponse
+  {
+    $validated = $request->validate([
+      'title' => ['required', 'string', 'min:2', 'max:150'],
+      'genre' => ['required', 'string', 'max:30'],
+      'tone' => ['nullable', 'string', 'max:30'],
+      'field' => ['required', 'string', 'in:description,rules,personality,pitch,greetings,locations,lore'],
+      'context' => ['nullable', 'string', 'max:2000'],
+    ]);
+
+    $field = $validated['field'] === 'description' ? 'description' : $validated['field'];
+    $prompt = Prompts::worldIdeaPrompt($field);
+    $userContext = sprintf(
+      "Название: %s\nЖанр: %s\nТон: %s\nКонтекст: %s",
+      $validated['title'],
+      $validated['genre'],
+      $validated['tone'] ?? 'epic',
+      $validated['context'] ?? '(пусто)'
+    );
+
+    $text = trim($this->llm->chatOnce(
+      [
+        ['role' => 'system', 'content' => $prompt],
+        ['role' => 'user', 'content' => $userContext],
+      ],
+      ['model' => (string) config('ai.cheap_model'), 'temperature' => 0.9, 'max_tokens' => 400, 'purpose' => 'reply'],
+      ['purpose' => 'reply'],
+    ));
+
+    return response()->json(['data' => ['text' => $text, 'field' => $validated['field']]]);
+  }
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiSelect from '@/components/UiSelect.vue';
 import {
   Check,
   Compass,
@@ -55,8 +56,7 @@ watch(modelOptions, (options) => {
   if (!selectedModel.value && options.length) selectedModel.value = options[0].value;
 });
 
-function changeModel(event: Event): void {
-  const value = (event.target as HTMLSelectElement).value;
+function changeModelValue(value: string): void {
   selectedModel.value = value;
   ui.setDefaultModel(value);
 }
@@ -210,10 +210,7 @@ async function addPersona(): Promise<void> {
               </p>
               <label class="mt-4 block text-sm">
                 <span class="flex items-center gap-1.5">Модель <InfoHint text="Список формируется из моделей доступных провайдеров. Ввести вручную нельзя." /></span>
-                <select class="input mt-1" :value="selectedModel" aria-label="Модель по умолчанию" @change="changeModel">
-                  <option v-if="!modelOptions.length" value="">Нет доступных моделей</option>
-                  <option v-for="option in modelOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
-                </select>
+                <UiSelect :model-value="selectedModel" class="mt-1" :options="modelOptions.length ? modelOptions : [{ value: '', label: 'Нет доступных моделей' }]" aria-label="Модель по умолчанию" @update:model-value="changeModelValue" />
               </label>
               <p v-if="!auth.isPro" class="mt-3 text-xs text-muted">На Free доступна базовая модель; на Pro — все включённые провайдеры.</p>
             </section>

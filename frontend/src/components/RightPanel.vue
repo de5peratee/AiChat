@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiSelect from '@/components/UiSelect.vue';
 import { ArrowRight, Brain, Trees } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import type { Chat, Location, LocationEvent, Persona, PromptTemplate, World } from '@/api/types';
@@ -22,6 +23,19 @@ const tab = ref<'location' | 'world' | 'persona'>('location');
 const examplesOpen = ref(false);
 const selectedTemplate = ref<number | null>(props.chat?.prompt_snapshot?.source?.template_id as number ?? null);
 const temperature = ref(props.chat?.prompt_snapshot?.params.temperature ?? 0.8);
+
+const templateOptions = computed(() => [
+  { value: '', label: 'По умолчанию' },
+  ...props.templates.map((template) => ({
+    value: String(template.id),
+    label: `${template.name}${template.is_system ? ' · системный' : ''}`,
+  })),
+]);
+
+function onTemplateSelect(value: string): void {
+  selectedTemplate.value = value ? Number(value) : null;
+  emit('updateModel', { prompt_template_id: selectedTemplate.value ?? undefined });
+}
 
 const currentLocation = computed(() => props.locations.find((l) => l.id === props.chat?.current_location?.id) ?? null);
 const otherLocations = computed(() => props.locations.filter((l) => l.id !== currentLocation.value?.id));
@@ -143,17 +157,13 @@ function locationName(id: number | null): string {
         </template>
 
         <h4 class="mt-4 text-xs uppercase tracking-wide text-muted">Шаблон промта</h4>
-        <select
-          class="input mt-1"
-          :value="selectedTemplate ?? ''"
+        <UiSelect
+          :model-value="String(selectedTemplate ?? '')"
+          class="mt-1"
+          :options="templateOptions"
           aria-label="Шаблон промта"
-          @change="selectedTemplate = Number(($event.target as HTMLSelectElement).value) || null; emit('updateModel', { prompt_template_id: selectedTemplate ?? undefined })"
-        >
-          <option value="">По умолчанию</option>
-          <option v-for="template in templates" :key="template.id" :value="template.id">
-            {{ template.name }}{{ template.is_system ? ' · системный' : '' }}
-          </option>
-        </select>
+          @update:model-value="onTemplateSelect"
+        />
 
         <label class="mt-3 block text-xs uppercase tracking-wide text-muted" for="temperature">Температура: {{ temperature.toFixed(2) }}</label>
         <input

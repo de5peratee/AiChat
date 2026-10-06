@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import UiSelect from '@/components/UiSelect.vue';
 import { GitBranch, Globe2, MessageSquareDashed } from 'lucide-vue-next';
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api, apiErrorMessage } from '@/api/client';
 import { useAuthStore } from '@/stores/auth';
@@ -16,6 +17,10 @@ const ui = useUiStore();
 const world = ref<SharedWorld | null>(null);
 const state = ref<'loading' | 'ready' | 'gone' | 'missing'>('loading');
 const selectedPersona = ref<number | null>(null);
+
+const sharedPersonaOptions = computed(() =>
+  (world.value?.personas ?? []).map((persona) => ({ value: String(persona.id), label: persona.name })),
+);
 
 onMounted(async () => {
   try {
@@ -82,9 +87,7 @@ async function fork(): Promise<void> {
             <span v-for="tag in world.tags" :key="tag" class="chip">{{ tag }}</span>
           </div>
           <div class="mt-4 flex flex-wrap gap-2">
-            <select v-if="world.personas.length" v-model.number="selectedPersona" class="input max-w-xs" aria-label="Персона">
-              <option v-for="persona in world.personas" :key="persona.id" :value="persona.id">{{ persona.name }}</option>
-            </select>
+            <UiSelect v-if="world.personas.length" :model-value="String(selectedPersona)" class="max-w-xs" :options="sharedPersonaOptions" aria-label="Персона" @update:model-value="(v) => (selectedPersona = Number(v))" />
             <button class="btn-primary" @click="startChat"><MessageSquareDashed class="h-4 w-4" /> Начать чат в этом мире</button>
             <button class="btn-ghost" @click="fork"><GitBranch class="h-4 w-4" /> Форкнуть себе</button>
           </div>

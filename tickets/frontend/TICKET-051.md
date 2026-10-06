@@ -1,7 +1,7 @@
 # TICKET-051 — Конструктор мира: генерация всего + чистый UX
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, typecheck/lint/vitest 40)
 Sprint: 11
 Depends: TICKET-040
 Skills: —
@@ -27,9 +27,13 @@ Estimate: L
 4. Тесты: vitest wizard (пустой старт, генерация мокает api, over блокирует finish).
 
 ## Acceptance Criteria
-- [ ] Каждое текстовое поле визарда можно сгенерировать отдельно.
-- [ ] Пустой старт, finish без хардкода.
-- [ ] typecheck/lint/vitest зелёные.
+- [x] Каждое текстовое поле визарда можно сгенерировать отдельно.
+- [x] Пустой старт, finish без хардкода.
+- [x] typecheck/lint/vitest зелёные.
+
+## Итог выполнения
+- Дата: 2026-10-06. `POST /ai/world-idea {field}` (description/rules/personality/pitch/greetings/locations/lore) + `Prompts::worldIdeaPrompt`; gateway проксирует автоматически. Визард: кнопки генерации у правил/характера/питча/приветствий/локаций/лора, пустой draft, finish создаёт только введённое.
+- Проверки: `typecheck` ok, `vitest 40`.
 
 ## API (контракт)
 - `POST /api/v1/ai/world-idea {title,genre,tone,field,context?}` → `{data:{text:string}}` (200) / 422.

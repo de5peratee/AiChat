@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import UiSelect from '@/components/UiSelect.vue';
+import { computed, ref, watch } from 'vue';
 import DrawerPanel from '@/components/DrawerPanel.vue';
 import InfoHint from '@/components/InfoHint.vue';
 import { useAuthStore } from '@/stores/auth';
@@ -25,6 +26,11 @@ const summaryEnabled = ref(true);
 const loreEnabled = ref(true);
 const pinsEnabled = ref(true);
 const saving = ref(false);
+
+const providerOptions = computed(() => [
+  { value: '', label: 'По умолчанию' },
+  ...store.providers.map((item) => ({ value: item.slug, label: `${item.name}${item.is_default ? ' (базовый)' : ''}` })),
+]);
 
 watch(
   () => [props.open, props.chat?.id],
@@ -73,12 +79,7 @@ async function save(): Promise<void> {
 
       <label class="block text-sm">
         <span class="flex items-center gap-1.5">Провайдер <InfoHint text="Какая LLM генерирует ответы в этом чате. На Free доступен только базовый." /></span>
-        <select v-model="provider" class="input mt-1" :disabled="!auth.isPro">
-          <option value="">По умолчанию</option>
-          <option v-for="item in store.providers" :key="item.slug" :value="item.slug">
-            {{ item.name }}{{ item.is_default ? ' (базовый)' : '' }}
-          </option>
-        </select>
+        <UiSelect v-model="provider" class="mt-1" :options="providerOptions" aria-label="Провайдер" :disabled="!auth.isPro" />
         <span v-if="!auth.isPro" class="mt-1 block text-xs text-muted">
           Смена провайдера доступна на Pro — на Free используется базовый.
         </span>
