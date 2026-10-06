@@ -1,7 +1,7 @@
 # TICKET-096 — AI_PROJECT_GUIDE.md
 
 ```meta
-Status: TODO
+Status: DONE (2026-10-06, AI_PROJECT_GUIDE.md создан)
 Sprint: 30
 Depends: 073–095
 Skills: —
@@ -23,3 +23,9 @@ Known Technical Debt, Current Status.
 
 ## Risk
 Низкий.
+
+## Итог выполнения
+- Дата: 2026-10-06.
+- Создан `AI_PROJECT_GUIDE.md` (16 разделов: overview, repo/service map, architecture, important files,
+  data flow, commands, testing, DB, integrations, queues, caching, pitfalls, rules, tech debt, status).
+- Компактно, без копирования кода; пути соответствуют репозиторию.

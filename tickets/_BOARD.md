@@ -190,7 +190,7 @@
 - [x] TICKET-095 — мёртвый код/зависимости/конфиги — `tickets/release-qa/TICKET-095.md`
 
 ## Sprint 30 — Documentation → `tickets/release-qa/`
-- [ ] TICKET-096 — AI_PROJECT_GUIDE.md — `tickets/release-qa/TICKET-096.md`
+- [x] TICKET-096 — AI_PROJECT_GUIDE.md — `tickets/release-qa/TICKET-096.md`
 
 ## Техдолг
 
