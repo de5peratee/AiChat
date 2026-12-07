@@ -131,7 +131,7 @@ jobs:
         run: |
           for s in auth-service world-service chat-service ai-orchestrator admin-service gateway realtime-service; do
             echo "== $s =="
-            (cd "$s" && composer audit --no-interaction) || exit 1
+            (cd "$s" && composer audit --locked --no-interaction) || exit 1
           done
       - uses: actions/setup-node@v4
         with:
