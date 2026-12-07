@@ -1,10 +1,10 @@
 # AiChat
 
-**Multi-service LLM chat backend: streaming role-play chat, layered memory, and provider routing with retries and circuit breaking. One-command demo, no API key required.**
+A role-play chat app built as a Laravel microservice monorepo: streaming replies, pins and rolling summaries for memory, and one service that owns provider routing, retries, and circuit breaking.
 
-AiChat is a pet project and an active MVP. The product name in the UI is **Sopire**.
+Pet project, active MVP. The demo runs without an API key. The product name in the UI is **Sopire**.
 
-> Status: active development, MVP.
+**Status:** active development, MVP. **Stack:** Laravel, Reverb, PostgreSQL, Redis, Vue 3, Docker.
 
 ## What it is
 
@@ -25,6 +25,13 @@ The interesting part is the backend: a Laravel microservice monorepo with a dedi
 - MoonShine admin: users, worlds, chats, AI requests, credits, reports, health, audit.
 - Vue 3 SPA: chat, world wizard, voice input, prompt builder, Pro page.
 - Docker Compose demo with seed data, smoke tests, and a Postman collection.
+
+## Notes from building AiChat
+
+- Provider calls have timeouts, retries and a circuit breaker. When a provider fails, the error is handled and visible.
+- Memory is pins plus rolling summaries. The pgvector table is a stub; retrieval is not built yet.
+- The gateway has an OpenAPI spec and a smoke script with 65 checks.
+- Specs and tickets are in the repo. I use AI to draft; I review and verify.
 
 ## Architecture
 
