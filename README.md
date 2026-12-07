@@ -110,7 +110,7 @@ bash infra/scripts/smoke.sh   # end-to-end smoke: 65 checks through the gateway
 make test                     # auth-service tests
 ```
 
-- 52 PHP test files and 35 migrations.
+- Tests across seven services and 35 migrations.
 - CI: frontend typecheck, lint, and tests; backend tests for seven services; Larastan; Pint; dependency audit.
 - Postman collection: 52 requests with assertions.
 
