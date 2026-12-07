@@ -1,33 +1,32 @@
 # AiChat
 
-**AI chat platform with role-play worlds, long-term memory, and multi-provider LLM orchestration.**
+**Multi-service LLM chat backend: streaming role-play chat, layered memory, and provider routing with retries and circuit breaking. One-command demo, no API key required.**
 
-Пет-проект: AI-чат с мирами, персонажами и сюжетом на Laravel-микросервисах.
-Рабочее название продукта в интерфейсе: **Sopire**.
+AiChat is a pet project and an active MVP. The product name in the UI is **Sopire**.
 
-> Статус: активная разработка, MVP.
+> Status: active development, MVP.
 
-## Что это
+## What it is
 
-AiChat - веб-платформа, где пользователь создаёт мир, персонажей и общается с LLM-персонажами внутри сюжета. Сервис хранит историю, локации, лор и память диалога, умеет ветвить и перегенерировать ответы, отдавать их потоком по WebSocket и работать с несколькими LLM-провайдерами.
+AiChat lets users create a world, characters, and a story, then talk to LLM-driven characters. It stores history, locations, lore, and conversation memory, supports branching and regeneration, streams replies over WebSocket, and works with multiple LLM providers.
 
-Интересен здесь не экран чата, а архитектура: монорепо из Laravel-микросервисов, отдельный AI-orchestrator, очереди, realtime, модерация, кредиты, тарифы Free/Pro и админка MoonShine.
+The interesting part is the backend: a Laravel microservice monorepo with a dedicated AI orchestrator, queues, realtime, moderation, credits, Free/Pro limits, and a MoonShine admin panel.
 
-## Что уже работает
+## What works
 
-- Миры, персонажи, локации и лор.
-- AI-чат с потоковой генерацией ответов.
-- Память диалога: пины, саммари, importance scoring, ветвление и перегенерация.
-- LLM-оркестратор: OpenAI, OpenAI-compatible (OpenRouter и другие), Ollama, fake. Роутинг моделей, ретраи, таймауты, circuit breaker.
-- Realtime через Reverb WebSocket и приватные каналы.
-- Очереди Laravel Horizon: ответы AI, детект локаций, саммари, broadcast.
-- Модерация: жалобы, NSFW-флаги, скрытие по порогу.
-- Кредиты и лимиты Free/Pro.
-- Админка MoonShine: пользователи, миры, чаты, AI-запросы, кредиты, жалобы, health, аудит.
-- Vue 3 SPA: чат, визард мира, голосовой ввод, конструктор промптов, страница Pro.
-- Docker Compose стенд с демо-данными, smoke-тестами и Postman-коллекцией.
+- Worlds, characters, locations, and lore.
+- AI chat with streaming responses.
+- Layered memory: pins, summaries, importance scoring, branching, regeneration.
+- LLM orchestration: OpenAI, OpenAI-compatible (OpenRouter and others), Ollama, fake. Model routing, retries, timeouts, circuit breaker.
+- Realtime over Reverb WebSocket and private channels.
+- Laravel Horizon queues: AI replies, location detection, summaries, broadcasts.
+- Moderation: reports, NSFW flags, threshold-based hiding.
+- Credits and Free/Pro limits.
+- MoonShine admin: users, worlds, chats, AI requests, credits, reports, health, audit.
+- Vue 3 SPA: chat, world wizard, voice input, prompt builder, Pro page.
+- Docker Compose demo with seed data, smoke tests, and a Postman collection.
 
-## Архитектура
+## Architecture
 
 ```mermaid
 flowchart TB
@@ -49,28 +48,23 @@ flowchart TB
     Admin --> AIDB
 ```
 
-- **gateway** - единая точка входа: Sanctum introspect, rate limit, CORS, OpenAPI.
-- **auth-service** - пользователи, токены, тарифы и лимиты.
-- **world-service** - миры, персонажи, локации, лор.
-- **chat-service** - чаты, сообщения, память, модерация, очереди.
-- **ai-orchestrator** - LLM-шлюз: провайдеры, роутинг, ретраи, circuit breaker, `ai_requests`.
+- **gateway** - single entry point: Sanctum introspection, rate limiting, CORS, OpenAPI.
+- **auth-service** - users, tokens, plans, limits.
+- **world-service** - worlds, characters, locations, lore.
+- **chat-service** - chats, messages, memory, moderation, queues.
+- **ai-orchestrator** - LLM gateway: providers, routing, retries, circuit breaker, `ai_requests`.
 - **realtime-service** - Reverb WebSocket.
-- **admin-service** - MoonShine-админка.
+- **admin-service** - MoonShine admin.
 - **frontend** - Vue 3 + Vite + Tailwind.
 
-## Стек
+### Decisions and tradeoffs
 
-| Слой | Технологии |
-|---|---|
-| Backend | PHP 8.2+, Laravel 12, Sanctum, Horizon, Reverb |
-| AI | OpenAI API, OpenAI-compatible, Ollama, fake provider |
-| Data | PostgreSQL 16 + pgvector, Redis 7 |
-| Frontend | Vue 3, Vite, Tailwind CSS, Pinia, Vue Router, Laravel Echo |
-| Admin | MoonShine |
-| Infra | Docker Compose, S3Mock, MailHog |
-| Quality | PHPUnit, Larastan, Pint, ESLint, Vitest, smoke tests, Postman |
+- **Separate AI orchestrator.** Provider calls, retries, timeouts, and circuit breaking live in one service. Chat does not know which provider is used, and a provider outage does not take down chat. Cost: one more deployable and an internal API contract.
+- **PostgreSQL + pgvector, not a dedicated vector database.** One less service at this scale. If the corpus and QPS grow, moving retrieval to Qdrant or Typesense becomes a separate decision.
+- **Reverb instead of Pusher.** Self-hosted WebSocket keeps the demo keyless and the stack portable. Cost: one more process to operate.
+- **Seven services is more than a solo MVP needs.** The boundaries model a real product (auth, world, chat, AI, realtime, admin) and isolate failure domains. For a smaller team, I would collapse auth/world/chat into a modular monolith and keep the AI orchestrator separate.
 
-## Быстрый старт
+## Quick start
 
 ```bash
 git clone https://github.com/de5peratee/AiChat.git
@@ -80,17 +74,17 @@ make seed
 ```
 
 - SPA: http://localhost:5173 (`user@demo.local` / `password123`)
-- Админка: http://localhost:8086/admin (`admin@demo.local` / `password123`)
+- Admin: http://localhost:8086/admin (`admin@demo.local` / `password123`)
 - OpenAPI: http://localhost:8080/docs
 
-Требования: Docker и Docker Compose v2. PHP и Composer ставить не нужно, они живут в контейнерах.
+Requirements: Docker and Docker Compose v2. PHP and Composer are not required locally.
 
-По умолчанию `AI_PROVIDER=fake`, поэтому демо работает без API-ключей. Для реальной модели задайте `AI_PROVIDER`, `AI_API_KEY` и `AI_BASE_URL` в `ai-orchestrator/.env`.
+`AI_PROVIDER=fake` is the default, so the demo works without API keys. To use a real model, set `AI_PROVIDER`, `AI_API_KEY`, and `AI_BASE_URL` in `ai-orchestrator/.env`.
 
-## Структура репозитория
+## Repository layout
 
 ```text
-gateway/            # API gateway, auth introspect, rate limit, OpenAPI
+gateway/            # API gateway, auth introspection, rate limit, OpenAPI
 auth-service/       # users, tokens, plans, limits
 world-service/      # worlds, personas, locations, lore
 chat-service/       # chats, messages, memory, moderation, queues
@@ -102,33 +96,39 @@ infra/              # Docker Compose, scripts, events
 tickets/            # specs and implementation notes
 ```
 
-## Проверки
+## Quality checks
 
 ```bash
-bash infra/scripts/smoke.sh   # сквозной smoke: 42 проверки через gateway
-make test                     # тесты auth-service
+bash infra/scripts/smoke.sh   # end-to-end smoke: 42 checks through the gateway
+make test                     # auth-service tests
 ```
 
-Postman: импортируйте `postman_collection.json`, выставьте `gateway_url=http://localhost:8080`.
+- 52 PHP test files and 35 migrations.
+- CI: frontend typecheck, lint, and tests; backend tests for seven services; Larastan; Pint; dependency audit.
+- Postman collection: 52 requests with assertions.
 
-## Документация
+## Documentation
 
-- [USER_GUIDE.md](USER_GUIDE.md) - пользовательский сценарий.
-- [admin-service/ADMIN.md](admin-service/ADMIN.md) - админка.
-- [infra/EVENTS.md](infra/EVENTS.md) - WebSocket-события.
-- [tickets/](tickets/) - спеки и решения по спринтам.
+- [USER_GUIDE.md](USER_GUIDE.md) - user flows.
+- [admin-service/ADMIN.md](admin-service/ADMIN.md) - admin panel.
+- [infra/EVENTS.md](infra/EVENTS.md) - WebSocket events.
+- [tickets/](tickets/) - specs and implementation notes.
 - `http://localhost:8080/docs` - OpenAPI.
 
-## Ограничения
+## Limitations
 
-- Пет-проект, MVP, не production-ready.
-- Админка читает `auth_db`, `chat_db` и `ai_db` напрямую. Это MVP-упрощение.
-- Интерфейс на русском.
-- Часть сценариев ещё в разработке.
+- Pet project, MVP.
+- The admin service reads `auth_db`, `chat_db`, and `ai_db` directly. This is an MVP shortcut.
+- The UI is in Russian.
+- Some flows are still in development.
 
-## Планы
+## Roadmap
 
-- Вынести админские чтения в отдельный API.
-- Добавить больше тестов и наблюдаемости.
-- Улучшить память и RAG-контекст.
-- Подготовить production-деплой.
+- Move admin reads behind a dedicated API.
+- Add more tests and observability.
+- Improve memory and retrieval context.
+- Publish latency and cost benchmarks.
+
+## License
+
+Not specified yet. All rights reserved.
