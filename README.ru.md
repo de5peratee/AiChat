@@ -9,7 +9,7 @@
 
 ## Что это
 
-AiChat - веб-платформа, где пользователь создаёт мир, персонажей и общается с LLM-персонажами внутри сюжета. Сервис хранит историю, локации, лор и память диалога, умеет ветвить и перегенерировать ответы, отдавать их потоком по WebSocket и работать с несколькими LLM-провайдерами.
+AiChat - веб-платформа, где пользователь создаёт мир, персонажей и общается с LLM-персонажами внутри сюжета. Сервис хранит историю, локации, лор и память диалога, умеет ветвить и перегенерировать ответы, отдавать их потоком по SSE, а события — через Reverb, и работать с несколькими LLM-провайдерами.
 
 Интересен здесь не экран чата, а архитектура: монорепо из Laravel-микросервисов, отдельный AI-orchestrator, очереди, realtime, модерация, кредиты, тарифы Free/Pro и админка MoonShine.
 
@@ -17,12 +17,12 @@ AiChat - веб-платформа, где пользователь создаё
 
 - Миры, персонажи, локации и лор.
 - AI-чат с потоковой генерацией ответов.
-- Память диалога: пины, саммари, importance scoring, ветвление и перегенерация.
+- Память диалога: пины, саммари, ветвление и перегенерация.
 - LLM-оркестратор: OpenAI, OpenAI-compatible (OpenRouter и другие), Ollama, fake. Роутинг моделей, ретраи, таймауты, circuit breaker.
 - Realtime через Reverb WebSocket и приватные каналы.
 - Очереди Laravel Horizon: ответы AI, детект локаций, саммари, broadcast.
 - Модерация: жалобы, NSFW-флаги, скрытие по порогу.
-- Кредиты и лимиты Free/Pro.
+- Лимиты Free/Pro и кредитный ledger.
 - Админка MoonShine: пользователи, миры, чаты, AI-запросы, кредиты, жалобы, health, аудит.
 - Vue 3 SPA: чат, визард мира, голосовой ввод, конструктор промптов, страница Pro.
 - Docker Compose стенд с демо-данными, smoke-тестами и Postman-коллекцией.
@@ -64,7 +64,7 @@ flowchart TB
 |---|---|
 | Backend | PHP 8.2+, Laravel 12, Sanctum, Horizon, Reverb |
 | AI | OpenAI API, OpenAI-compatible, Ollama, fake provider |
-| Data | PostgreSQL 16 + pgvector, Redis 7 |
+| Data | PostgreSQL 16 (схема pgvector подготовлена), Redis 7 |
 | Frontend | Vue 3, Vite, Tailwind CSS, Pinia, Vue Router, Laravel Echo |
 | Admin | MoonShine |
 | Infra | Docker Compose, S3Mock, MailHog |
@@ -105,7 +105,7 @@ tickets/            # specs and implementation notes
 ## Проверки
 
 ```bash
-bash infra/scripts/smoke.sh   # сквозной smoke: 42 проверки через gateway
+bash infra/scripts/smoke.sh   # сквозной smoke: 65 проверок через gateway
 make test                     # тесты auth-service
 ```
 

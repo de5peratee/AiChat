@@ -8,7 +8,7 @@ AiChat is a pet project and an active MVP. The product name in the UI is **Sopir
 
 ## What it is
 
-AiChat lets users create a world, characters, and a story, then talk to LLM-driven characters. It stores history, locations, lore, and conversation memory, supports branching and regeneration, streams replies over WebSocket, and works with multiple LLM providers.
+AiChat lets users create a world, characters, and a story, then talk to LLM-driven characters. It stores history, locations, lore, and conversation memory, supports branching and regeneration, streams replies over SSE with Reverb for discrete events, and works with multiple LLM providers.
 
 The interesting part is the backend: a Laravel microservice monorepo with a dedicated AI orchestrator, queues, realtime, moderation, credits, Free/Pro limits, and a MoonShine admin panel.
 
@@ -16,12 +16,12 @@ The interesting part is the backend: a Laravel microservice monorepo with a dedi
 
 - Worlds, characters, locations, and lore.
 - AI chat with streaming responses.
-- Layered memory: pins, summaries, importance scoring, branching, regeneration.
+- Layered memory: pins, summaries, branching, regeneration.
 - LLM orchestration: OpenAI, OpenAI-compatible (OpenRouter and others), Ollama, fake. Model routing, retries, timeouts, circuit breaker.
 - Realtime over Reverb WebSocket and private channels.
 - Laravel Horizon queues: AI replies, location detection, summaries, broadcasts.
 - Moderation: reports, NSFW flags, threshold-based hiding.
-- Credits and Free/Pro limits.
+- Free/Pro plan limits and a credit ledger.
 - MoonShine admin: users, worlds, chats, AI requests, credits, reports, health, audit.
 - Vue 3 SPA: chat, world wizard, voice input, prompt builder, Pro page.
 - Docker Compose demo with seed data, smoke tests, and a Postman collection.
@@ -60,7 +60,7 @@ flowchart TB
 ### Decisions and tradeoffs
 
 - **Separate AI orchestrator.** Provider calls, retries, timeouts, and circuit breaking live in one service. Chat does not know which provider is used, and a provider outage does not take down chat. Cost: one more deployable and an internal API contract.
-- **PostgreSQL + pgvector, not a dedicated vector database.** One less service at this scale. If the corpus and QPS grow, moving retrieval to Qdrant or Typesense becomes a separate decision.
+- **PostgreSQL 16 with a pgvector schema prepared for future retrieval.** Retrieval is not implemented yet, so there is no vector database decision to make. If the corpus and QPS grow, adding retrieval will be a separate design decision.
 - **Reverb instead of Pusher.** Self-hosted WebSocket keeps the demo keyless and the stack portable. Cost: one more process to operate.
 - **Seven services is more than a solo MVP needs.** The boundaries model a real product (auth, world, chat, AI, realtime, admin) and isolate failure domains. For a smaller team, I would collapse auth/world/chat into a modular monolith and keep the AI orchestrator separate.
 
@@ -99,7 +99,7 @@ tickets/            # specs and implementation notes
 ## Quality checks
 
 ```bash
-bash infra/scripts/smoke.sh   # end-to-end smoke: 42 checks through the gateway
+bash infra/scripts/smoke.sh   # end-to-end smoke: 65 checks through the gateway
 make test                     # auth-service tests
 ```
 
