@@ -31,7 +31,7 @@ The interesting part is the backend: a Laravel microservice monorepo with a dedi
 - Provider calls have timeouts, retries and a circuit breaker. When a provider fails, the error is handled and visible.
 - Memory is pins plus rolling summaries. The pgvector table is a stub; retrieval is not built yet.
 - The gateway has an OpenAPI spec and a smoke script with 65 checks.
-- Specs and tickets are in the repo. I use AI to draft; I review and verify.
+- Specs and tickets are in the repo.
 
 ## Architecture
 
